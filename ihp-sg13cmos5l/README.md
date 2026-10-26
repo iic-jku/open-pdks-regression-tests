@@ -152,7 +152,7 @@ On top of the extraction the target does four things:
 - It keeps MIM and MOM capacitors as devices with their models (`--blackbox y`), which kpex would otherwise replace by the extracted capacitance of their plates.
 - It reduces the full-RC netlist with TICER (`KPEX_REDUCE`, default `ticer`), which leaves far fewer elements and a faster simulation. `floating` only merges the floating islands and removes the capacitor-only nodes, `none` keeps every node.
 - It keeps the substrate port `sub!` of the 2.5D netlist (`PEX_SUB_NET`, empty by default): the cells here name their bulk pin `B`, not `VSS`, so there is no net to tie it to. `PEX_SUB_NET=<net>` ties it to that port of the cell, as the chip templates tie it to `VSS`.
-- It stops on a device kpex has no model for, except on the cells of `KPEX_UNMAPPED_CELLS` (empty here), where it keeps the device with its LVS class name as model (`sak-pex.sh -u`).
+- It stops on a device kpex has no model for, except on the cells of `KPEX_UNMAPPED_CELLS`, where it keeps the device with its LVS class name as model (`sak-pex.sh -u`). The list holds the `lvsres` cells: the PDK has no SPICE model for the metal resistor, so kpex keeps it under its LVS class name (`res_topmetal1`, `res_metal4`). Their netlists check the extraction but do not simulate.
 
 Unlike the chip templates, the target passes no schematic to kpex (`sak-pex.sh -S`): its device check would fail the full-RC extraction of every cell whose layout and schematic differ, which is what the LVS steps report. A PEX step checks the extraction, not the cell.
 
@@ -350,6 +350,13 @@ Each cell has a matching layout (`layout/<cell>.gds`) and schematic (`schematic/
 - `sg13_rhigh` (PASS)
 - `sg13_rppd` (PASS)
 - `sg13_rsil` (PASS)
+
+**Inductors and baluns with metal resistors (`lvsres`)**
+
+The metal resistor `lvsres` comes with IHP-Open-PDK#1121, for ihp-sg13g2 only so far: this PDK has no Xschem symbol for it, see [KNOWN_ISSUES.md](KNOWN_ISSUES.md). [../scripts/gen_lvsres_cells.py](../scripts/gen_lvsres_cells.py) generates the layouts, [FINDINGS.md](FINDINGS.md) has what drawing them takes.
+
+- `sg13_ind_lvsres` (KNOWN FAIL: KLayout LVS, Magic + Netgen LVS, see [KNOWN_ISSUES.md](KNOWN_ISSUES.md)) - two-turn TopMetal1 spiral with a Metal4 underpass, an `lvsres` on each lead
+- `sg13_balun_lvsres` (KNOWN FAIL: KLayout LVS, Magic + Netgen LVS, see [KNOWN_ISSUES.md](KNOWN_ISSUES.md)) - stacked transformer, TopMetal1 primary, Metal4 secondary with centre tap
 
 **Diodes & antennas**
 

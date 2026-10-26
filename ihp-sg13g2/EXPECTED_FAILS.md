@@ -66,6 +66,34 @@ The gate contact with its pad, pin and label sits 0.30 um higher, and the gate p
 
 The layout is `sg13_lv_nmos_tap` unchanged, the schematic has `w=0.30u` instead of `0.15u`. KLayout LVS compares W and fails. Netgen matches the topology (`Final result: Circuits match uniquely.`) and reports the parameter separately, `w circuit1: 1.5e-07   circuit2: 3e-07   (delta=66.7%, cutoff=1%)` and `Property errors were found.`, and `sak-lvs.sh` fails the step on that. Both DRC steps pass.
 
+## The `sg13_*_lvsres_*` cells: one error each
+
+Copies of `sg13_ind_lvsres`, `sg13_balun_lvsres` and `sg13_line_lvsres` with one error each. A coil is one net from pin to pin, and only the metal resistors (`lvsres`) in its leads let LVS tell the pins apart. `sg13_ind_lvsres` is a two-turn TopMetal2 spiral with a TopMetal1 underpass and one `lvsres` on each lead, TopMetal2 on LA and TopMetal1 on LB. `sg13_balun_lvsres` is a stacked transformer: a TopMetal2 primary P1/P2 with an `lvsres` on the P1 lead, and a TopMetal1 secondary with the centre tap CT and an `lvsres` on each side of the ring, so the secondary reads S1, CT, S2 in a chain. `sg13_line_lvsres` is a straight TopMetal2 line, 4 um wide with a 4 um `lvsres` on the LA half and 3 um wide with a 3 um `lvsres` on the LB half. Each copy keeps the schematic of its base cell. [../scripts/gen_lvsres_cells.py](../scripts/gen_lvsres_cells.py) generates all seven layouts, and every one passes the three DRC steps.
+
+## `sg13_ind_lvsres_short`: coil without metal resistors
+
+`EXPECTED_FAILS` entries: `sg13_ind_lvsres_short:klayout-lvs`, `sg13_ind_lvsres_short:magic-lvs`
+
+`sg13_ind_lvsres` without its two `lvsres`, so LA and LB are one net through the coil, which is what every RF block without metal resistors looks like to LVS. The schematic has two resistors between the pins. KLayout reports `Netlists don't match`, Netgen ends with `Top level cell failed pin matching`.
+
+## `sg13_ind_lvsres_swap`: LA and LB labels swapped
+
+`EXPECTED_FAILS` entry: `sg13_ind_lvsres_swap:klayout-lvs`
+
+The LA label sits on the underpass lead and LB on the outer lead. KLayout extracts one device class per metal (`lvsres layer=TopMetal2` and `lvsres layer=TopMetal1`), so the TopMetal2 resistor ends on LB instead of LA and the netlists do not match. Magic + Netgen LVS misses it, see `KNOWN_FALSE_PASSES` in [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
+
+## `sg13_line_lvsres_swap`: LA and LB labels swapped on a line
+
+`EXPECTED_FAILS` entry: `sg13_line_lvsres_swap:klayout-lvs`
+
+The LA label sits on the 3 um half and LB on the 4 um half. Both resistors are TopMetal2, so only their widths tell the ends apart. KLayout merges `lvsres` in series only at equal W, keeps both devices and pairs the 4 um resistor with LB instead of LA, so the netlists do not match. A deck that merges them whatever their widths, as the one of IHP-Open-PDK#1121 up to 3df647eb does, makes one resistor without a direction of them, and the step passes. Magic + Netgen LVS misses the swap, see `KNOWN_FALSE_PASSES` in [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
+
+## `sg13_balun_lvsres_swap`: S1 and CT labels swapped
+
+`EXPECTED_FAILS` entries: `sg13_balun_lvsres_swap:klayout-lvs`, `sg13_balun_lvsres_swap:magic-lvs`
+
+The S1 label sits on the centre tap and CT on the S1 lead. The centre tap is the net between the two secondary resistors and a lead is not, so both flows see the swap: KLayout reports `Netlists don't match`, Netgen pairs S1 with CT (`**Mismatch**`) and ends with `Top level cell failed pin matching`.
+
 <!--
 Template for a new cell:
 
