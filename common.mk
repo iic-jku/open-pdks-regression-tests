@@ -110,7 +110,7 @@ MINDELAY ?= 1
 # Override with: make <target> DRC_LEVEL=<precheck|macro|regular>
 DRC_LEVEL ?= macro
 
-# gdscheck suite, replaces the one DRC_LEVEL selects (sak-drc.sh -s, only used by gdscheck-drc; default: empty = precheck runs precheck, macro core, regular main)
+# gdscheck suite, replaces the one DRC_LEVEL selects (sak-drc.sh -s, only used by gdscheck-drc; default: empty = precheck runs precheck, macro core, regular main, on gf180mcuD precheck and macro run core)
 # Override with: make <target> GDSCHECK_SUITE=<precheck|core|main|density|antenna|recommended>
 GDSCHECK_SUITE ?=
 
@@ -118,7 +118,7 @@ GDSCHECK_SUITE ?=
 # Override with: make <target> GDSCHECK_DECKS=<deck>[,<deck>...]
 GDSCHECK_DECKS ?=
 
-# Parallel DRC jobs, the KLayout processes and gdscheck threads (sak-drc.sh -j, only used by klayout-drc and gdscheck-drc; default: empty = 4 KLayout processes or fewer, on sky130A one per rule deck, gdscheck on every CPU)
+# Parallel DRC jobs, the KLayout processes and gdscheck threads (sak-drc.sh -j, only used by klayout-drc and gdscheck-drc; default: empty = 4 KLayout processes or fewer, on sky130A one per rule deck, on gf180mcuD the threads of one KLayout process, gdscheck on every CPU)
 # Override with: make <target> DRC_JOBS=<n>
 DRC_JOBS ?=
 
@@ -126,6 +126,11 @@ DRC_JOBS ?=
 _GDSCHECK_SUITE_OPT = $(if $(GDSCHECK_SUITE),-s "$(GDSCHECK_SUITE)")
 _GDSCHECK_DECKS_OPT = $(if $(GDSCHECK_DECKS),-D "$(GDSCHECK_DECKS)")
 _DRC_JOBS_OPT = $(if $(DRC_JOBS),-j $(DRC_JOBS))
+
+# Help texts of the three variables above, as they hold on the IHP PDKs. The gf180mcuD and sky130A Makefiles set their own.
+GDSCHECK_SUITE_HELP ?= precheck|core|main|density|antenna|recommended
+GDSCHECK_DECKS_HELP ?= activ,gatpoly
+DRC_JOBS_HELP ?= caps the KLayout DRC processes and sets the gdscheck threads (default: 4 KLayout processes or fewer, gdscheck on every CPU)
 
 # Port net that klayout-pex ties the substrate port of the kpex 2.5D netlist to (sak-pex.sh -g): sub! on the IHP PDKs, SUB on gf180mcuD, sky130_gnd on sky130A. Empty keeps the substrate port: the cells here name their bulk pin B, not VSS, and the port check accepts the extra port as long as elements connect to it.
 # Override with: make klayout-pex PEX_SUB_NET=<net>
@@ -169,7 +174,7 @@ SCRIPTS_DIR := $(patsubst %/,%,$(dir $(realpath $(lastword $(MAKEFILE_LIST)))))/
 
 # File name the KLayout LVS wrapper writes the extracted netlist to, inside its run dir.
 # The PDK wrappers disagree: ihp-sg13g2 and ihp-sg13cmos5l write <cell>_extracted.cir
-# (run_lvs.py:605), gf180mcuD writes <cell>.cir (run_lvs.py:347).
+# (run_lvs.py:605), gf180mcuD writes <cell>.cir (sak-lvs.sh runs its deck directly with target_netlist=<cell>.cir).
 KLAYOUT_EXT_CIR ?= $(CELL)_extracted.cir
 
 # Same for the Magic+Netgen LVS run dir.
@@ -299,9 +304,9 @@ help: ## Show this help message
 	@echo 'CTHRESH is the capacitance threshold of magic-pex in fF in every EXT_MODE, smaller capacitors are left out of the netlist (default 0.01 = 10 aF).'
 	@echo 'THRESHOLD/MINRES/MINDELAY are full-RC (EXT_MODE=3) extresist settings for magic-pex (defaults 10000 mOhm / 1000 mOhm / 1 ps).'
 	@echo 'DRC_LEVEL defaults to macro. Sets the DRC level for klayout-drc and gdscheck-drc (precheck|macro|regular).'
-	@echo 'GDSCHECK_SUITE replaces the gdscheck suite of DRC_LEVEL for gdscheck-drc (precheck|core|main|density|antenna|recommended).'
-	@echo 'GDSCHECK_DECKS runs gdscheck rule decks instead of a suite, comma-separated (e.g. activ,gatpoly).'
-	@echo 'DRC_JOBS caps the KLayout DRC processes and sets the gdscheck threads (default: 4 KLayout processes or fewer, on sky130A one per rule deck, gdscheck on every CPU).'
+	@echo 'GDSCHECK_SUITE replaces the gdscheck suite of DRC_LEVEL for gdscheck-drc ($(GDSCHECK_SUITE_HELP)).'
+	@echo 'GDSCHECK_DECKS runs gdscheck rule decks instead of a suite, comma-separated (e.g. $(GDSCHECK_DECKS_HELP)).'
+	@echo 'DRC_JOBS $(DRC_JOBS_HELP).'
 	@echo 'PEX_SUB_NET defaults to empty, which keeps the substrate port of the kpex 2.5D netlist of klayout-pex. A port net ties the substrate port to that net.'
 	@echo 'KPEX_REDUCE defaults to ticer. Sets the RC network reduction of klayout-pex in EXT_MODE=3 (none|floating|ticer).'
 	@echo 'EV_PRECISION defaults to 5 significant digits for Xschem ev function.'

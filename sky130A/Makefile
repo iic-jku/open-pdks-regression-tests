@@ -19,6 +19,9 @@ CELL ?= sky130_nfet_01v8_tap
 # gdscheck 0.2.2 has no rule decks for sky130A, so the regression leaves its step out.
 GDSCHECK_STEP :=
 
+# make help: sky130A runs every KLayout rule deck as its own process.
+DRC_JOBS_HELP := caps the KLayout DRC processes running at once (default: one per rule deck)
+
 # Steps of regression that do not simply pass. ../common.mk has the entry syntax and what
 # each outcome is reported as.
 #   KNOWN_FAILS         tool bug: the step fails although it should pass (KNOWN_ISSUES.md)

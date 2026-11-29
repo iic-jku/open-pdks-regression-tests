@@ -16,9 +16,14 @@ REQUIRED_PDK := gf180mcuD
 # Override with: make <target> CELL=<cellname>
 CELL ?= gf180_nfet_03v3_tap
 
-# The gf180mcuD KLayout LVS wrapper writes <cell>.cir, not <cell>_extracted.cir
-# like the IHP wrappers do (libs.tech/klayout/tech/lvs/run_lvs.py:347).
+# sak-lvs.sh -k runs the gf180mcuD KLayout deck directly, which writes <cell>.cir, not <cell>_extracted.cir
+# like the IHP wrappers do.
 KLAYOUT_EXT_CIR = $(CELL).cir
+
+# make help: gf180mcuD has no gdscheck precheck suite, and its KLayout DRC runs as one process with DRC_JOBS threads.
+GDSCHECK_SUITE_HELP := core|main|density|antenna|recommended
+GDSCHECK_DECKS_HELP := contact,via
+DRC_JOBS_HELP := sets the KLayout DRC and gdscheck threads (default: 4 for KLayout or fewer, gdscheck on every CPU)
 
 # Steps of regression that do not simply pass. ../common.mk has the entry syntax and what
 # each outcome is reported as.
