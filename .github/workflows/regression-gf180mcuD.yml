@@ -22,7 +22,7 @@ on:
   workflow_dispatch:
     inputs:
       image:
-        description: 'IIC-OSIC-TOOLS image, for example hpretl/iic-osic-tools:2026.11'
+        description: 'IIC-OSIC-TOOLS image, for example hpretl/iic-osic-tools:2026.12'
         type: string
         default: ghcr.io/iic-jku/iic-osic-tools:nightly
 
