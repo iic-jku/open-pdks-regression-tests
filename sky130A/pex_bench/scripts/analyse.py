@@ -18,21 +18,21 @@ PEX = os.path.join(BENCH, "netlist", "pex")
 MULT = {"f": 1e-15, "p": 1e-12, "a": 1e-18, "n": 1e-9, "": 1.0}
 
 # aF/um^2 and aF/um.
-# All coefficients from the nominal "variants ()" blocks of libs.tech/magic/sky130A.tech.
-# The extract section opens at line 5006 with "style ngspice variants (),(orig),(si),(hrhc),
-# (lrhc),(hrlc),(lrlc)"; the resistances follow in the "variants (),(orig),(si)" block at 5095
-# and the capacitances in the one at 5266. As in gf180mcuD the extraction rules live in the
-# main tech file, not a separate <pdk>-extract.tech.
+# All coefficients from the nominal "variants ()" blocks of libs.tech/magic/sky130A-extract.tech
+# (open_pdks 1.0.620, which moved the extract section out of the main tech file). The style
+# opens at line 6 with "style ngspice variants (),(orig),(si),(hrhc),(lrhc),(hrlc),(lrlc)"; the
+# resistances follow in the "variants (),(orig),(si)" block at 94 and the capacitances in the
+# one at 264.
 # This stack has six conductors: li1, the local interconnect, sits below Metal1 and is a
 # conductor in its own right, with a sheet resistance two orders of magnitude above the metals.
 # aF/um^2 and aF/um.
-AREA = {"li1": 36.99, "m1": 25.78, "m2": 17.5, "m3": 12.37, "m4": 8.42, "m5": 6.32}
-PERI = {"li1": 40.70, "m1": 40.57, "m2": 37.76, "m3": 40.99, "m4": 36.68, "m5": 38.85}
+AREA = {"li1": 36.888, "m1": 26.009, "m2": 18.430, "m3": 13.292, "m4": 9.153, "m5": 6.785}
+PERI = {"li1": 35.149, "m1": 36.253, "m2": 32.926, "m3": 36.470, "m4": 32.609, "m5": 36.431}
 # defaultoverlap / defaultsideoverlap (upper edge down to the lower plate)
-OVER = [(("li1", "m1"), 114.20, 59.50), (("m1", "m2"), 133.86, 67.05),
-        (("m2", "m3"), 86.19, 69.85), (("m3", "m4"), 84.03, 70.52),
-        (("m4", "m5"), 68.33, 82.82), (("m1", "m3"), 34.54, 54.81),
-        (("m1", "m5"), 9.48, 43.19)]
+OVER = [(("li1", "m1"), 116.950, 54.599), (("m1", "m2"), 147.570, 57.285),
+        (("m2", "m3"), 88.540, 61.869), (("m3", "m4"), 93.081, 62.163),
+        (("m4", "m5"), 70.131, 74.635), (("m1", "m3"), 36.034, 48.005),
+        (("m1", "m5"), 10.011, 40.634)]
 # mOhm/square. li1 is 12.8 Ohm/square, a hundred times the metals: res_li1 comes out at 1.27 kOhm.
 RSH = {"li1": 12800, "m1": 125, "m2": 125, "m3": 47, "m4": 47, "m5": 29}
 # mOhm/cut. Deck names: mcon, m2c, m3c, via3, via4. Four distinct values over five levels,
@@ -43,7 +43,7 @@ RVIA = {("li1", "m1"): 9300, ("m1", "m2"): 4500, ("m2", "m3"): 3410,
 # gf180mcuD, so every level is a vc_* chain and there is no gen_via3.py.
 VIA_CELL = {("li1", "m1"): "vc", ("m1", "m2"): "vc", ("m2", "m3"): "vc",
             ("m3", "m4"): "vc", ("m4", "m5"): "vc"}
-SIDEWALL_M1 = (44.0, 0.25)
+SIDEWALL_M1 = (45.560, 0.268)
 SPACINGS = ((0.2, "0p2"), (0.4, "0p4"), (0.8, "0p8"), (1.6, "1p6"), (3.2, "3p2"))
 
 ROWS = []   # (table, key, source, value) for --json
