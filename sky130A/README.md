@@ -192,12 +192,13 @@ Each cell has a matching layout (`layout/<cell>.gds`) and schematic (`schematic/
 
 The layouts are built from the `skywater130` KLayout PCells of the PDK, the 16 V MOS from its Magic generator, the BJTs, the photodiode and the VPP capacitors from its fixed layouts. Where a PCell draws something that breaks a design rule, the cell repairs it and [FINDINGS.md](FINDINGS.md) says what and why.
 
-MOS cells come as `_tap` (the PCell's butted bulk tie strapped to the source, pins D/S/G), `_ring` (the PCell's own guard ring, pins D/S/G/B) and `_ring_pcell` (the device inside a `guard_ring_gen` ring, pins D/S/G/B).
+MOS cells come as `_tap` (the PCell's butted bulk tie strapped to the source, pins D/S/G), `_ring` (the PCell's own guard ring, pins D/S/G/B) `_ring_pcell` (the device inside a `guard_ring_gen` ring, pins D/S/G/B), and `_nf<n>` (the PCell with `n` fingers and its butted bulk tie strapped to the source in li1, sources and gates strapped in met1, drains in met2, pins D/S/G).
 
 **MOS transistors**
 
 - `sky130_nfet_01v8_*`, `sky130_nfet_01v8_lvt_*`, `sky130_nfet_03v3_nvt_*`, `sky130_nfet_05v0_nvt_*`, `sky130_nfet_g5v0d10v5_*` (PASS, each as `_tap`, `_ring` and `_ring_pcell`)
 - `sky130_pfet_01v8_*`, `sky130_pfet_01v8_lvt_*`, `sky130_pfet_01v8_hvt_*`, `sky130_pfet_g5v0d10v5_*` as `_tap` and `_ring` (PASS)
+- `sky130_nfet_01v8_nf4`, `sky130_pfet_01v8_nf3` (PASS): 4 and 3 fingers
 - `sky130_pfet_01v8_ring_pcell`, `sky130_pfet_01v8_lvt_ring_pcell`, `sky130_pfet_01v8_hvt_ring_pcell`, `sky130_pfet_g5v0d10v5_ring_pcell` (KNOWN FAIL: Magic DRC, Magic + Netgen LVS, see [KNOWN_ISSUES.md](KNOWN_ISSUES.md))
 - `sky130_nfet_g5v0d16v0` (KNOWN FAIL: KLayout LVS), `sky130_pfet_g5v0d16v0` (KNOWN FAIL: Magic DRC, KLayout LVS): drawn with the Magic generator, the KLayout deck has no extraction for them
 - `sky130_nfet_01v8_tap_licon15` (broken on purpose, KNOWN FALSE PASS: KLayout DRC, Magic DRC, see [EXPECTED_FAILS.md](EXPECTED_FAILS.md)): NPC of the PCell (`licon.15`)

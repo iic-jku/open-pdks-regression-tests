@@ -321,6 +321,7 @@ Each cell has a matching layout (`layout/<cell>.gds`) and schematic (`schematic/
 - `sg13_lv_pmos_ring_pcell` (PASS)
 - `sg13_lv_rf_nmos` (PASS)
 - `sg13_lv_rf_pmos` (PASS)
+- `sg13_lv_nmos_ng4`, `sg13_lv_pmos_ng3` (PASS): the PCell with 4 and 3 gates (`ng`), sources strapped in Metal1, drains in Metal2, gates through a GatPoly bar with a contact per gate and a Metal1 bar, a separate tap for pin B
 
 **High-voltage MOS transistors**
 
