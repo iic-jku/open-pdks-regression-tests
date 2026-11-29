@@ -183,7 +183,7 @@ The target auto-discovers every cell from the `.gds` files in `layout/`, then ru
 `REGRESSION_STEPS` picks the steps, and `LAYOUT_CELLS` restricts the run to some cells:
 
 ```sh
-make regression LAYOUT_CELLS="gf180_rm1 gf180_rm2" REGRESSION_STEPS="klayout-lvs magic-lvs klayout-pex2"
+make regression LAYOUT_CELLS="gf180_nwell gf180_rm2" REGRESSION_STEPS="klayout-lvs magic-lvs klayout-pex2"
 ```
 
 `STEPS` runs only the default steps that match, `%` matches any text. Both LVS steps:
@@ -199,10 +199,10 @@ Each cell prints a `PASSED` or `FAILED` line, or one line per listed outcome (se
 ```
 [REGRESSION] PASSED: gf180_nfet_03v3_tap
 ...
-[REGRESSION] KNOWN FAIL (tool bug, ignored): gf180_rm1 (magic-lvs)
+[REGRESSION] KNOWN FAIL (tool bug, ignored): gf180_nwell (magic-lvs)
 ...
 ========================================
-[REGRESSION] SUMMARY: KNOWN FAIL cells (tool bug, ignored): gf180_rm1(magic-lvs)
+[REGRESSION] SUMMARY: KNOWN FAIL cells (tool bug, ignored): gf180_nwell(magic-lvs)
 [REGRESSION] SUMMARY: No unexpected failures
 ========================================
 ```
@@ -300,8 +300,7 @@ The layouts are built from the `gf180mcu` KLayout PCells of the PDK, the BJTs fr
 - `gf180_nwell` (KNOWN FAIL: Magic + Netgen LVS, see [KNOWN_ISSUES.md](KNOWN_ISSUES.md))
 - `gf180_npolyf_u`, `gf180_npolyf_s`, `gf180_ppolyf_u`, `gf180_ppolyf_s` (PASS)
 - `gf180_ppolyf_u_1k`, `gf180_ppolyf_u_1k_6p0` (PASS)
-- `gf180_rm1` (KNOWN FAIL: Magic + Netgen LVS, see [KNOWN_ISSUES.md](KNOWN_ISSUES.md))
-- `gf180_rm2`, `gf180_rm3` (KNOWN FAIL: Magic + Netgen LVS, see [KNOWN_ISSUES.md](KNOWN_ISSUES.md))
+- `gf180_rm1`, `gf180_rm2`, `gf180_rm3` (PASS)
 
 **Diodes**
 
@@ -314,8 +313,7 @@ The layouts are built from the `gf180mcu` KLayout PCells of the PDK, the BJTs fr
 
 - `gf180_npn_00p54x02p00`, `gf180_npn_00p54x08p00`, `gf180_npn_00p54x16p00`, `gf180_npn_05p00x05p00` (KNOWN FAIL: Magic DRC, Magic full-RC PEX, see [KNOWN_ISSUES.md](KNOWN_ISSUES.md))
 - `gf180_npn_00p54x04p00`, `gf180_npn_10p00x10p00` (KNOWN FAIL: Magic DRC, Magic full-RC PEX, see [KNOWN_ISSUES.md](KNOWN_ISSUES.md))
-- `gf180_pnp_10p00x00p42` (KNOWN FAIL: Magic DRC, see [KNOWN_ISSUES.md](KNOWN_ISSUES.md))
-- `gf180_pnp_05p00x00p42`, `gf180_pnp_05p00x05p00`, `gf180_pnp_10p00x10p00` (KNOWN FAIL: Magic DRC, Magic + Netgen LVS, see [KNOWN_ISSUES.md](KNOWN_ISSUES.md))
+- `gf180_pnp_10p00x00p42`, `gf180_pnp_05p00x00p42`, `gf180_pnp_05p00x05p00`, `gf180_pnp_10p00x10p00` (PASS)
 
 "Magic full-RC PEX" stands for `magic-pex3`. The kpex 2.5D engine (`klayout-pex3`) passes these cells.
 
