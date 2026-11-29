@@ -74,45 +74,6 @@ The Magic tech file extracts these resistors from the tile types `rnds`, `rpds` 
 
 KLayout LVS extracts all three and passes.
 
-## Magic + Netgen LVS fails on `gf180_rm1`
-
-`KNOWN_FAILS` entry: `gf180_rm1:magic-lvs`
-
-The GDS layer map of the Magic tech file reads `Metal1_Res` (110/11) into the wrong CIF layer: `calma MET2RES 110 11` (line 2610), followed by `calma MET2RES 110 12`. `MET1RES` never gets any data, so `layer rm1 MET1 and RESDEF and MET1RES` (line 2308) is always empty and `layer m1 MET1,MET1TXT and-not MET1RES` keeps the whole resistor as Metal1. The two ends are one net and Netgen reports `(no matching pin)` for `R0`. Magic's own GDS output writes `rm1` as 110/11 (`layer MET1RES rm1`, `calma 110 11`, line 1134), so a layout written by Magic does not survive a round trip either. With line 2610 changed to `calma MET1RES 110 11` in a copy of the tech file, the resistor body of a flattened copy of this cell imports as `rmetal1` instead of `metal1`. In the cell itself `RES_MK` is drawn in the top cell, which Magic does not see either, see the next section.
-
-KLayout LVS passes on all three metal resistors.
-
-## Magic + Netgen LVS fails on `gf180_rm2` and `gf180_rm3`
-
-`KNOWN_FAILS` entries: `gf180_rm2:magic-lvs`, `gf180_rm3:magic-lvs`
-
-The cells are the `metal_resistor` PCell plus `RES_MK` (110/5) over its `Metal<n>_Res` marker, drawn in the top cell (see [FINDINGS.md](FINDINGS.md), "Metal resistors"). Magic applies the rules of its GDS import within each cell: `layer rm2 MET2 and RESDEF and MET2RES` (lines 2327-2329, `rm3` alike at line 2342) needs `RESDEF`, which only 110/5 feeds (`calma RESDEF 110 *`, line 2654), and in the PCell there is none. So no resistor is built, while `layer m2 MET2,MET2TXT and-not MET2RES` (lines 2331-2332) still takes the marked part out of the metal. The extracted cell has the pins R0 and R1 and nothing between them, and Netgen reports `has no elements and/or nodes. Not checked.`
-
-The same layout flattened, with `RES_MK` and the metal in one cell, passes Magic + Netgen LVS (tested outside the regression). KLayout LVS passes on both.
-
-The PEX steps pass, but on a wrong netlist: in all three modes R0 and R1 are two nets with a capacitance each and no resistor (`C0 R1 VSUBS`, `C1 R0 VSUBS`). `scripts/check_pex_ports.py` finds an element on every port, and `scripts/check_pex_modes.py` finds the full-RC netlist connected like the C-coupled one, so neither has anything to report.
-
-Upstream: [magic#465](https://github.com/RTimothyEdwards/magic/issues/465) reports the same for a MOSFET whose poly sits in the parent cell. The answer there: Magic builds devices with boolean rules on the layers of one cell, so all layers that define a device must be in the same cell, which is "in the fundamental nature of magic's database". The PCell drawing `RES_MK` itself would avoid it.
-
-## Magic + Netgen LVS fails on `gf180_pnp_05p00x00p42`, `gf180_pnp_05p00x05p00` and `gf180_pnp_10p00x10p00`
-
-`KNOWN_FAILS` entries: `gf180_pnp_05p00x00p42:magic-lvs`, `gf180_pnp_05p00x05p00:magic-lvs`, `gf180_pnp_10p00x10p00:magic-lvs`
-
-The Magic tech file tells the four vertical PNPs apart by the area of their second terminal (lines 4135-4138):
-
-```
-device msubcircuit pnp_10p00x00p42 pnp pwell,space/w *pdiff error a2>4.1 a2<4.3
-device msubcircuit pnp_05p00x00p42 pnp pwell,space/w *pdiff error a2>2.0 a2<2.2
-device msubcircuit pnp_10p00x10p00 pnp pwell,space/w *pdiff error a2>99.0 a2<101.0
-device msubcircuit pnp_05p00x05p00 pnp pwell,space/w *pdiff error a2>24.0 a2<26.0
-```
-
-After the GDS import that terminal has zero area and perimeter: the `.ext` record of every PNP reads `device msubckt pnp_10p00x00p42 ... "w_160_160#" 0 0 "a_44_44#" 0 0`, while the NPNs carry their emitter area (`"a_1320_1320#" 0 1000000,4000` for `npn_05p00x05p00`). No `a2` condition holds, and Magic falls back to the first line. Every PNP is extracted as `pnp_10p00x00p42`, and Netgen reports a device mismatch.
-
-`gf180_pnp_10p00x00p42` passes only because it is the first line. KLayout LVS passes on all four.
-
-Upstream: [open_pdks#543](https://github.com/fossi-foundation/open-pdks/issues/543), fixed by [open_pdks#559](https://github.com/fossi-foundation/open-pdks/pull/559) and [open_pdks#561](https://github.com/fossi-foundation/open-pdks/pull/561) on 2026-10-20: the device lines now select by the emitter area `a1`. The PDK of this image (open_pdks `1689ac3`, 2026-08-27) is older.
-
 ## Magic + Netgen LVS and Magic DRC fail on `gf180_sc_diode`
 
 `KNOWN_FAILS` entries: `gf180_sc_diode:magic-lvs`, `gf180_sc_diode:magic-drc`
@@ -159,14 +120,6 @@ Magic reports `Diffusion contact width < 0.23um (CO.1 + 2 * CO.6)` at the corner
 `KNOWN_FAILS` entries: `gf180_npn_00p54x02p00:magic-drc`, `gf180_npn_00p54x04p00:magic-drc`, `gf180_npn_00p54x08p00:magic-drc`, `gf180_npn_00p54x16p00:magic-drc`, `gf180_npn_05p00x05p00:magic-drc`, `gf180_npn_10p00x10p00:magic-drc`
 
 The NPN cells are the fixed layouts of the PDK. Magic reports `P-well must surround N-diffusion inside deep N-well by 0.43um (DF.8)` once in each (`cifmaxwidth ndiff_missing_pwell 0`, lines 2806-2807). In every one of them the emitter lies 0.90 um inside the LVPWELL, more than the 0.43 um (3.3 V) or 0.60 um (5/6 V) the rule asks for. KLayout DRC passes all six. Why Magic misses the LVPWELL is not known.
-
-## Magic DRC reports the PNP diffusions outside an Nwell
-
-`KNOWN_FAILS` entries: `gf180_pnp_05p00x00p42:magic-drc`, `gf180_pnp_05p00x05p00:magic-drc`, `gf180_pnp_10p00x00p42:magic-drc`, `gf180_pnp_10p00x10p00:magic-drc`
-
-The PNP cells are the fixed layouts of the PDK. Magic reports `P-diffusion and N-ohmic must be over N-well or deep N-well` five times in each (`cifmaxwidth missing_nwell 0`, lines 2799-2800). In all four the P+ emitter and the N+ base ring lie entirely inside the NWELL. KLayout DRC passes them.
-
-Upstream: [open_pdks#560](https://github.com/fossi-foundation/open-pdks/issues/560), fixed by [open_pdks#559](https://github.com/fossi-foundation/open-pdks/pull/559) on 2026-10-20, which takes the PNP out of the check (`templayer missing_nwell ...` / `and-not dnwell,nwell,pnp`). The PDK of this image is older.
 
 ## Magic DRC reports errors in some PCells only below the top cell
 

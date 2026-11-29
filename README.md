@@ -13,10 +13,10 @@
 Institute for Integrated Circuits and Quantum Computing, Johannes Kepler University (JKU), Linz, Austria
 
 > [!IMPORTANT]
-> This repository requires the [IIC-OSIC-TOOLS](https://github.com/iic-jku/IIC-OSIC-TOOLS) container with tag `2026.11` or later.
+> This repository requires the [IIC-OSIC-TOOLS](https://github.com/iic-jku/IIC-OSIC-TOOLS) container with tag `2026.12` or later. Until that tag is out, use the nightly image `ghcr.io/iic-jku/iic-osic-tools:nightly`.
 
 > [!NOTE]
-> The lists of known failures follow the nightly image `ghcr.io/iic-jku/iic-osic-tools:nightly`, which the [CI](#continuous-integration) tests. On the tag `2026.11` (Magic 8.3.706, kpex 0.11.1) five steps that a newer image changed are therefore reported as FAILED: `sky130_short1:magic-pex3` (fixed in Magic 8.3.707), `gf180_sc_diode:klayout-pex3` (fixed in kpex 0.12.0), and `klayout-lvs` of `gf180_sc_diode`, `gf180_nfet_03v3_nf4` and `gf180_pfet_03v3_nf3`, which the `combine` switch of the `sak-lvs.sh` of [iic-jku/IIC-OSIC-TOOLS#491](https://github.com/iic-jku/IIC-OSIC-TOOLS/pull/491) lets pass.
+> The lists of known failures follow the nightly image `ghcr.io/iic-jku/iic-osic-tools:nightly`, which the [CI](#continuous-integration) tests. The tag `2026.11` is too old for them: its open_pdks `1689ac3` predates the 1.0.620 that the `gf180mcuD` and `sky130A` lists and PEX benches follow, its Magic 8.3.706 and kpex 0.11.1 predate the fixes of `sky130_short1:magic-pex3` and `gf180_sc_diode:klayout-pex3`, and its `sak-lvs.sh` runs the `gf180mcuD` KLayout deck without the `combine` switch of [iic-jku/IIC-OSIC-TOOLS#491](https://github.com/iic-jku/IIC-OSIC-TOOLS/pull/491).
 
 <table>
   <tr>

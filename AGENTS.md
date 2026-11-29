@@ -8,7 +8,7 @@ The tests check the tools and the PDK decks, not a design. The cells under `<pdk
 
 ## Environment
 
-- Run every target inside the IIC-OSIC-TOOLS container (https://github.com/iic-jku/IIC-OSIC-TOOLS), tag `2026.11` or later (`README.md`). CI uses `ghcr.io/iic-jku/iic-osic-tools:nightly`, and the lists in the Makefiles follow that image.
+- Run every target inside the IIC-OSIC-TOOLS container (https://github.com/iic-jku/IIC-OSIC-TOOLS), tag `2026.12` or later, the nightly image until that tag is out (`README.md`). CI uses `ghcr.io/iic-jku/iic-osic-tools:nightly`, and the lists in the Makefiles follow that image.
 - The PDK guard of `common.mk` switches the environment of make to the PDK of the folder (`REQUIRED_PDK`) with `sak-pdk-script.sh` when make parses its `Makefile`, so the PDK of the container does not matter. The chip templates abort instead, and the shell itself keeps its PDK. `PDK_ROOT` must be set.
 - Run make inside the folder or with `make -C <pdk> <target>`. `make -f <pdk>/Makefile` resolves the relative paths against the current directory and does not work.
 

@@ -241,7 +241,7 @@ MOS cells come as `_tap` (the PCell's butted bulk tie strapped to the source, pi
 **Combined test cells**
 
 - `sky130_combined` (KNOWN FAIL: Magic DRC, KLayout LVS, Magic + Netgen LVS): 16 of the cells above side by side, flattened, on VDD, VSS and G, after `sg13_combined`
-- `sky130_short1` (PASS): 1.8 V and 5 V NMOS and PMOS with every terminal on VDD. On the `2026.11` tag `magic-pex3` still fails, fixed in Magic 8.3.707
+- `sky130_short1` (PASS): 1.8 V and 5 V NMOS and PMOS with every terminal on VDD.
 
 ### Devices without a cell
 
