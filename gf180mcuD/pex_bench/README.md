@@ -52,7 +52,7 @@ Vias: `Via1` 35/0 m1-m2, `Via2` 38/0 m2-m3, `Via3` 40/0 m3-m4, `Via4` 41/0 m4-m5
 
 Where Magic and kpex 2.5D disagree, exactly one of them has a bug, and FasterCap arbitrates.
 
-This PDK keeps its extraction rules in the main tech file rather than a separate `<pdk>-extract.tech`. The extract section opens at line 3252 with `style ngspice variants (),(hrhc),(lrhc),(hrlc),(lrlc)`. The nominal resistances are the `variants ()` block at 3311 and the nominal capacitances the one at 3490. Every coefficient is repeated per corner, so a value taken from the wrong block is a plausible-looking wrong number. The hand-maintained tables in `scripts/analyse.py` and `scripts/compare_engines.py` are transcribed from those two blocks only.
+Since open_pdks 1.0.620 the extraction rules are in `libs.tech/magic/gf180mcuD-extract.tech`, before that they were part of the main tech file. The style opens at line 6 with `style ngspice variants (),(hrhc),(lrhc),(hrlc),(lrlc)`. The nominal resistances are the `variants ()` block at 63 and the nominal capacitances the one at 242. Every coefficient is repeated per corner, so a value taken from the wrong block is a plausible-looking wrong number. The hand-maintained tables in `scripts/analyse.py` and `scripts/compare_engines.py` are transcribed from those two blocks only.
 
 ## Structures
 

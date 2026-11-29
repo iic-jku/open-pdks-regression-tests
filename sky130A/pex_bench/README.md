@@ -53,7 +53,7 @@ Until then the mode 3 netlists of these ten chains also failed `scripts/check_pe
 
 Where Magic and kpex 2.5D disagree, exactly one of them has a bug, and FasterCap arbitrates.
 
-This PDK keeps its extraction rules in the main tech file rather than a separate `<pdk>-extract.tech`. The extract section opens at line 5006 with `style ngspice variants (),(orig),(si),(hrhc),(lrhc),(hrlc),(lrlc)`. The nominal resistances are the `variants (),(orig),(si)` block at 5095 and the nominal capacitances the one at 5266. Every coefficient is repeated per corner, so a value taken from the wrong block is a plausible-looking wrong number. The hand-maintained tables in `scripts/analyse.py` and `scripts/compare_engines.py` are transcribed from those two blocks only.
+Since open_pdks 1.0.620 the extraction rules are in `libs.tech/magic/sky130A-extract.tech`, before that they were part of the main tech file. The style opens at line 6 with `style ngspice variants (),(orig),(si),(hrhc),(lrhc),(hrlc),(lrlc)`. The nominal resistances are the `variants (),(orig),(si)` block at 94 and the nominal capacitances the one at 264. Every coefficient is repeated per corner, so a value taken from the wrong block is a plausible-looking wrong number. The hand-maintained tables in `scripts/analyse.py` and `scripts/compare_engines.py` are transcribed from those two blocks only.
 
 Unlike `ihp-sg13cmos5l` and `gf180mcuD`, this PDK's `klayout_pex_protobuf/sky130A_tech.pb.json` is consistent with its deck: every `sidewalls` and `substrates` value matches, and the computed-layer names resolve to layers the parasitics tables know.
 

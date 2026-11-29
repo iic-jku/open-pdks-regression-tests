@@ -3,289 +3,289 @@
   "table": "A",
   "key": "li1_plate",
   "source": "deck",
-  "value": 100.61500000000001
+  "value": 99.24980000000001
  },
  {
   "table": "A",
   "key": "li1_plate",
   "source": "magic",
-  "value": 100.61
+  "value": 99.24980000000001
  },
  {
   "table": "A",
   "key": "li1_wire",
   "source": "deck",
-  "value": 5.035450000000001
+  "value": 4.472249
  },
  {
   "table": "A",
   "key": "li1_wire",
   "source": "magic",
-  "value": 5.03545
+  "value": 4.47225
  },
  {
   "table": "A",
   "key": "m1_plate",
   "source": "deck",
-  "value": 72.56400000000001
+  "value": 72.27310000000001
  },
  {
   "table": "A",
   "key": "m1_plate",
   "source": "magic",
-  "value": 72.564
+  "value": 72.2731
  },
  {
   "table": "A",
   "key": "m1_wire",
   "source": "deck",
-  "value": 4.74207
+  "value": 4.311778
  },
  {
   "table": "A",
   "key": "m1_wire",
   "source": "magic",
-  "value": 4.74207
+  "value": 4.31178
  },
  {
   "table": "A",
   "key": "m2_plate",
   "source": "deck",
-  "value": 51.302
+  "value": 52.660199999999996
  },
  {
   "table": "A",
   "key": "m2_plate",
   "source": "magic",
-  "value": 51.30200000000001
+  "value": 52.66020000000001
  },
  {
   "table": "A",
   "key": "m2_wire",
   "source": "deck",
-  "value": 4.25126
+  "value": 3.7862760000000004
  },
  {
   "table": "A",
   "key": "m2_wire",
   "source": "magic",
-  "value": 4.25126
+  "value": 3.7862800000000005
  },
  {
   "table": "A",
   "key": "m3_plate",
   "source": "deck",
-  "value": 39.123
+  "value": 40.524
  },
  {
   "table": "A",
   "key": "m3_plate",
   "source": "magic",
-  "value": 39.123
+  "value": 40.52400000000001
  },
  {
   "table": "A",
   "key": "m3_wire",
   "source": "deck",
-  "value": 4.44924
+  "value": 4.01577
  },
  {
   "table": "A",
   "key": "m3_wire",
   "source": "magic",
-  "value": 4.44924
+  "value": 4.01577
  },
  {
   "table": "A",
   "key": "m4_plate",
   "source": "deck",
-  "value": 28.386
+  "value": 29.4043
  },
  {
   "table": "A",
   "key": "m4_plate",
   "source": "magic",
-  "value": 28.386
+  "value": 29.404300000000003
  },
  {
   "table": "A",
   "key": "m4_wire",
   "source": "deck",
-  "value": 3.91518
+  "value": 3.522334
  },
  {
   "table": "A",
   "key": "m4_wire",
   "source": "magic",
-  "value": 3.91518
+  "value": 3.5223300000000006
  },
  {
   "table": "A",
   "key": "m5_plate",
   "source": "deck",
-  "value": 23.57
+  "value": 24.2487
  },
  {
   "table": "A",
   "key": "m5_plate",
   "source": "magic",
-  "value": 23.57
+  "value": 24.248700000000003
  },
  {
   "table": "A",
   "key": "m5_wire",
   "source": "deck",
-  "value": 4.08185
+  "value": 3.8491560000000002
  },
  {
   "table": "A",
   "key": "m5_wire",
   "source": "magic",
-  "value": 4.081850000000001
+  "value": 3.8491600000000004
  },
  {
   "table": "B",
   "key": "m1_over_li1",
   "source": "deck",
-  "value": 13.8
+  "value": 13.87896
  },
  {
   "table": "B",
   "key": "m1_over_li1",
   "source": "magic",
-  "value": 13.717100000000002
+  "value": 13.8047
  },
  {
   "table": "B",
   "key": "m2_over_m1",
   "source": "deck",
-  "value": 16.068
+  "value": 17.0484
  },
  {
   "table": "B",
   "key": "m2_over_m1",
   "source": "magic",
-  "value": 15.988300000000002
+  "value": 16.986600000000003
  },
  {
   "table": "B",
   "key": "m3_over_m2",
   "source": "deck",
-  "value": 11.413
+  "value": 11.32876
  },
  {
   "table": "B",
   "key": "m3_over_m2",
   "source": "magic",
-  "value": 11.284200000000002
+  "value": 11.2177
  },
  {
   "table": "B",
   "key": "m4_over_m3",
   "source": "deck",
-  "value": 11.223799999999999
+  "value": 11.794620000000002
  },
  {
   "table": "B",
   "key": "m4_over_m3",
   "source": "magic",
-  "value": 11.090400000000002
+  "value": 11.688400000000001
  },
  {
   "table": "B",
   "key": "m5_over_m4",
   "source": "deck",
-  "value": 10.1458
+  "value": 9.9985
  },
  {
   "table": "B",
   "key": "m5_over_m4",
   "source": "magic",
-  "value": 9.95333
+  "value": 9.829480000000002
  },
  {
   "table": "B",
   "key": "m3_over_m1",
   "source": "deck",
-  "value": 5.6464
+  "value": 5.5236
  },
  {
   "table": "B",
   "key": "m3_over_m1",
   "source": "magic",
-  "value": 5.39649
+  "value": 5.31361
  },
  {
   "table": "B",
   "key": "m5_over_m1",
   "source": "deck",
-  "value": 2.6755999999999998
+  "value": 2.6264600000000002
  },
  {
   "table": "B",
   "key": "m5_over_m1",
   "source": "magic",
-  "value": 2.0345100000000005
+  "value": 2.04894
  },
  {
   "table": "C",
   "key": "s0p2",
   "source": "deck",
-  "value": 4.888888888888888
+  "value": 4.867521367521367
  },
  {
   "table": "C",
   "key": "s0p2",
   "source": "magic",
-  "value": 4.888890000000001
+  "value": 4.86752
  },
  {
   "table": "C",
   "key": "s0p4",
   "source": "deck",
-  "value": 3.3846153846153846
+  "value": 3.4101796407185625
  },
  {
   "table": "C",
   "key": "s0p4",
   "source": "magic",
-  "value": 3.38462
+  "value": 3.41018
  },
  {
   "table": "C",
   "key": "s0p8",
   "source": "deck",
-  "value": 2.095238095238095
+  "value": 2.1329588014981273
  },
  {
   "table": "C",
   "key": "s0p8",
   "source": "magic",
-  "value": 2.09524
+  "value": 2.13296
  },
  {
   "table": "C",
   "key": "s1p6",
   "source": "deck",
-  "value": 1.1891891891891893
+  "value": 1.2194860813704498
  },
  {
   "table": "C",
   "key": "s1p6",
   "source": "magic",
-  "value": 1.1891900000000002
+  "value": 1.21949
  },
  {
   "table": "C",
   "key": "s3p2",
   "source": "deck",
-  "value": 0.6376811594202899
+  "value": 0.6568627450980392
  },
  {
   "table": "C",
   "key": "s3p2",
   "source": "magic",
-  "value": 0.63768
+  "value": 0.6568600000000001
  },
  {
   "table": "D",
@@ -603,13 +603,13 @@
   "table": "F",
   "key": "li1_plate",
   "source": "deck",
-  "value": 100.61500000000001
+  "value": 99.24980000000001
  },
  {
   "table": "F",
   "key": "li1_plate",
   "source": "magic",
-  "value": 100.61
+  "value": 99.24980000000001
  },
  {
   "table": "F",
@@ -621,13 +621,13 @@
   "table": "F",
   "key": "li1_wire",
   "source": "deck",
-  "value": 5.035450000000001
+  "value": 4.472249000000001
  },
  {
   "table": "F",
   "key": "li1_wire",
   "source": "magic",
-  "value": 5.03545
+  "value": 4.47225
  },
  {
   "table": "F",
@@ -639,13 +639,13 @@
   "table": "F",
   "key": "m1_plate",
   "source": "deck",
-  "value": 72.56400000000001
+  "value": 72.27310000000001
  },
  {
   "table": "F",
   "key": "m1_plate",
   "source": "magic",
-  "value": 72.564
+  "value": 72.2731
  },
  {
   "table": "F",
@@ -657,13 +657,13 @@
   "table": "F",
   "key": "m1_wire",
   "source": "deck",
-  "value": 4.74207
+  "value": 4.311778
  },
  {
   "table": "F",
   "key": "m1_wire",
   "source": "magic",
-  "value": 4.74207
+  "value": 4.31178
  },
  {
   "table": "F",
@@ -675,13 +675,13 @@
   "table": "F",
   "key": "m2_plate",
   "source": "deck",
-  "value": 51.30200000000001
+  "value": 52.6602
  },
  {
   "table": "F",
   "key": "m2_plate",
   "source": "magic",
-  "value": 51.30200000000001
+  "value": 52.66020000000001
  },
  {
   "table": "F",
@@ -693,13 +693,13 @@
   "table": "F",
   "key": "m2_wire",
   "source": "deck",
-  "value": 4.25126
+  "value": 3.7862760000000004
  },
  {
   "table": "F",
   "key": "m2_wire",
   "source": "magic",
-  "value": 4.25126
+  "value": 3.7862800000000005
  },
  {
   "table": "F",
@@ -711,13 +711,13 @@
   "table": "F",
   "key": "m3_plate",
   "source": "deck",
-  "value": 39.123000000000005
+  "value": 40.524
  },
  {
   "table": "F",
   "key": "m3_plate",
   "source": "magic",
-  "value": 39.123
+  "value": 40.52400000000001
  },
  {
   "table": "F",
@@ -729,13 +729,13 @@
   "table": "F",
   "key": "m3_wire",
   "source": "deck",
-  "value": 4.4492400000000005
+  "value": 4.01577
  },
  {
   "table": "F",
   "key": "m3_wire",
   "source": "magic",
-  "value": 4.44924
+  "value": 4.01577
  },
  {
   "table": "F",
@@ -747,13 +747,13 @@
   "table": "F",
   "key": "m4_plate",
   "source": "deck",
-  "value": 28.386000000000003
+  "value": 29.404300000000003
  },
  {
   "table": "F",
   "key": "m4_plate",
   "source": "magic",
-  "value": 28.386
+  "value": 29.404300000000003
  },
  {
   "table": "F",
@@ -765,13 +765,13 @@
   "table": "F",
   "key": "m4_wire",
   "source": "deck",
-  "value": 3.91518
+  "value": 3.5223340000000003
  },
  {
   "table": "F",
   "key": "m4_wire",
   "source": "magic",
-  "value": 3.91518
+  "value": 3.5223300000000006
  },
  {
   "table": "F",
@@ -783,13 +783,13 @@
   "table": "F",
   "key": "m5_plate",
   "source": "deck",
-  "value": 23.57
+  "value": 24.248700000000003
  },
  {
   "table": "F",
   "key": "m5_plate",
   "source": "magic",
-  "value": 23.57
+  "value": 24.248700000000003
  },
  {
   "table": "F",
@@ -801,13 +801,13 @@
   "table": "F",
   "key": "m5_wire",
   "source": "deck",
-  "value": 4.081850000000001
+  "value": 3.8491560000000002
  },
  {
   "table": "F",
   "key": "m5_wire",
   "source": "magic",
-  "value": 4.081850000000001
+  "value": 3.8491600000000004
  },
  {
   "table": "F",
@@ -819,13 +819,13 @@
   "table": "G",
   "key": "m1_over_li1",
   "source": "deck",
-  "value": 13.8
+  "value": 13.87896
  },
  {
   "table": "G",
   "key": "m1_over_li1",
   "source": "magic",
-  "value": 13.717100000000002
+  "value": 13.8047
  },
  {
   "table": "G",
@@ -837,13 +837,13 @@
   "table": "G",
   "key": "m2_over_m1",
   "source": "deck",
-  "value": 16.068
+  "value": 17.0484
  },
  {
   "table": "G",
   "key": "m2_over_m1",
   "source": "magic",
-  "value": 15.988300000000002
+  "value": 16.986600000000003
  },
  {
   "table": "G",
@@ -855,13 +855,13 @@
   "table": "G",
   "key": "m3_over_m2",
   "source": "deck",
-  "value": 11.413000000000002
+  "value": 11.32876
  },
  {
   "table": "G",
   "key": "m3_over_m2",
   "source": "magic",
-  "value": 11.284200000000002
+  "value": 11.2177
  },
  {
   "table": "G",
@@ -873,13 +873,13 @@
   "table": "G",
   "key": "m4_over_m3",
   "source": "deck",
-  "value": 11.2238
+  "value": 11.794620000000002
  },
  {
   "table": "G",
   "key": "m4_over_m3",
   "source": "magic",
-  "value": 11.090400000000002
+  "value": 11.688400000000001
  },
  {
   "table": "G",
@@ -891,13 +891,13 @@
   "table": "G",
   "key": "m5_over_m4",
   "source": "deck",
-  "value": 10.1458
+  "value": 9.9985
  },
  {
   "table": "G",
   "key": "m5_over_m4",
   "source": "magic",
-  "value": 9.95333
+  "value": 9.829480000000002
  },
  {
   "table": "G",
@@ -909,13 +909,13 @@
   "table": "G",
   "key": "m3_over_m1",
   "source": "deck",
-  "value": 5.646400000000001
+  "value": 5.523600000000001
  },
  {
   "table": "G",
   "key": "m3_over_m1",
   "source": "magic",
-  "value": 5.39649
+  "value": 5.31361
  },
  {
   "table": "G",
@@ -927,13 +927,13 @@
   "table": "G",
   "key": "m5_over_m1",
   "source": "deck",
-  "value": 2.6755999999999998
+  "value": 2.6264600000000002
  },
  {
   "table": "G",
   "key": "m5_over_m1",
   "source": "magic",
-  "value": 2.0345100000000005
+  "value": 2.04894
  },
  {
   "table": "G",
@@ -945,13 +945,13 @@
   "table": "H",
   "key": "s0p2",
   "source": "deck",
-  "value": 4.888888888888889
+  "value": 4.867521367521368
  },
  {
   "table": "H",
   "key": "s0p2",
   "source": "magic",
-  "value": 4.888890000000001
+  "value": 4.86752
  },
  {
   "table": "H",
@@ -963,13 +963,13 @@
   "table": "H",
   "key": "s0p4",
   "source": "deck",
-  "value": 3.3846153846153846
+  "value": 3.4101796407185625
  },
  {
   "table": "H",
   "key": "s0p4",
   "source": "magic",
-  "value": 3.38462
+  "value": 3.41018
  },
  {
   "table": "H",
@@ -981,13 +981,13 @@
   "table": "H",
   "key": "s0p8",
   "source": "deck",
-  "value": 2.0952380952380953
+  "value": 2.1329588014981273
  },
  {
   "table": "H",
   "key": "s0p8",
   "source": "magic",
-  "value": 2.09524
+  "value": 2.13296
  },
  {
   "table": "H",
@@ -999,13 +999,13 @@
   "table": "H",
   "key": "s1p6",
   "source": "deck",
-  "value": 1.1891891891891893
+  "value": 1.2194860813704498
  },
  {
   "table": "H",
   "key": "s1p6",
   "source": "magic",
-  "value": 1.1891900000000002
+  "value": 1.21949
  },
  {
   "table": "H",
@@ -1017,13 +1017,13 @@
   "table": "H",
   "key": "s3p2",
   "source": "deck",
-  "value": 0.6376811594202899
+  "value": 0.6568627450980392
  },
  {
   "table": "H",
   "key": "s3p2",
   "source": "magic",
-  "value": 0.63768
+  "value": 0.6568600000000001
  },
  {
   "table": "H",
