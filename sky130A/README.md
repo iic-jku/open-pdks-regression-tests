@@ -192,7 +192,7 @@ Each cell has a matching layout (`layout/<cell>.gds`) and schematic (`schematic/
 
 The layouts are built from the `skywater130` KLayout PCells of the PDK, the 16 V MOS from its Magic generator, the BJTs, the photodiode and the VPP capacitors from its fixed layouts. Where a PCell draws something that breaks a design rule, the cell repairs it and [FINDINGS.md](FINDINGS.md) says what and why.
 
-MOS cells come as `_tap` (the PCell's butted bulk tie strapped to the source, pins D/S/G), `_ring` (the PCell's own guard ring, pins D/S/G/B) `_ring_pcell` (the device inside a `guard_ring_gen` ring, pins D/S/G/B), and `_nf<n>` (the PCell with `n` fingers and its butted bulk tie strapped to the source in li1, sources and gates strapped in met1, drains in met2, pins D/S/G).
+MOS cells come as `_tap` (the PCell's butted bulk tie strapped to the source, pins D/S/G), `_ring` (the PCell's own guard ring, pins D/S/G/B), `_ring_pcell` (the device inside a `guard_ring_gen` ring, pins D/S/G/B), and `_nf<n>` (the PCell with `n` fingers and its butted bulk tie strapped to the source in li1, sources and gates strapped in met1, drains in met2, pins D/S/G).
 
 **MOS transistors**
 

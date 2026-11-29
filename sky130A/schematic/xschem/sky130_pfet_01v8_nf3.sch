@@ -12,7 +12,7 @@ N 380 -300 380 -290 {lab=S}
 N 380 -290 380 -280 {lab=S}
 N 320 -250 340 -250 {lab=G}
 N 380 -220 380 -200 {lab=D}
-C {devices/title.sym} 160 -30 0 0 {name=l5 author="Julian Schwarz 2026"}
+C {devices/title.sym} 160 -30 0 0 {name=l5 author="Simon Dorrer 2026"}
 C {sky130_fd_pr/pfet_01v8.sym} 360 -250 0 0 {name=M1
 W=1.26
 L=0.5

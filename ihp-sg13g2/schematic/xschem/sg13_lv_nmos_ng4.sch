@@ -10,7 +10,7 @@ N 380 -220 380 -200 {lab=S}
 N 320 -250 340 -250 {lab=G}
 N 380 -300 380 -280 {lab=D}
 N 480 -250 480 -220 {lab=#net1}
-C {devices/title.sym} 160 -30 0 0 {name=l5 author="Julian Schwarz 2026"}
+C {devices/title.sym} 160 -30 0 0 {name=l5 author="Simon Dorrer 2026"}
 C {sg13g2_pr/sg13_lv_nmos.sym} 360 -250 0 0 {name=M1
 l=0.13u
 w=2.0u

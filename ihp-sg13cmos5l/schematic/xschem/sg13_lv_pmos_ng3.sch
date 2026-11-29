@@ -10,7 +10,7 @@ N 380 -220 380 -200 {lab=S}
 N 320 -250 340 -250 {lab=G}
 N 380 -300 380 -280 {lab=D}
 N 480 -250 480 -220 {lab=#net1}
-C {devices/title.sym} 160 -30 0 0 {name=l5 author="Julian Schwarz 2026"}
+C {devices/title.sym} 160 -30 0 0 {name=l5 author="Simon Dorrer 2026"}
 C {iopin.sym} 380 -300 3 0 {name=p1 lab=D}
 C {iopin.sym} 380 -200 1 0 {name=p2 lab=S}
 C {iopin.sym} 320 -250 2 0 {name=p3 lab=G}
