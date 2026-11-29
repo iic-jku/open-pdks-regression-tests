@@ -16,7 +16,7 @@ Institute for Integrated Circuits and Quantum Computing, Johannes Kepler Univers
 > This repository requires the [IIC-OSIC-TOOLS](https://github.com/iic-jku/IIC-OSIC-TOOLS) container with tag `2026.11` or later.
 
 > [!NOTE]
-> The lists of known failures follow the nightly image `ghcr.io/iic-jku/iic-osic-tools:nightly`, which the [CI](#continuous-integration) tests. On the tag `2026.11` (Magic 8.3.706, kpex 0.11.1) two steps that a newer tool fixed are therefore reported as FAILED: `sky130_short1:magic-pex3` (fixed in Magic 8.3.707) and `gf180_sc_diode:klayout-pex3` (fixed in kpex 0.12.0).
+> The lists of known failures follow the nightly image `ghcr.io/iic-jku/iic-osic-tools:nightly`, which the [CI](#continuous-integration) tests. On the tag `2026.11` (Magic 8.3.706, kpex 0.11.1) three steps that a newer image changed are therefore reported as FAILED: `sky130_short1:magic-pex3` (fixed in Magic 8.3.707), `gf180_sc_diode:klayout-pex3` (fixed in kpex 0.12.0), and `gf180_sc_diode:klayout-lvs`, which the `combine` switch of the `sak-lvs.sh` of [iic-jku/IIC-OSIC-TOOLS#491](https://github.com/iic-jku/IIC-OSIC-TOOLS/pull/491) lets pass.
 
 <table>
   <tr>

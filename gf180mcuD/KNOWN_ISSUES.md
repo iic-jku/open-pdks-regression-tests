@@ -113,13 +113,13 @@ After the GDS import that terminal has zero area and perimeter: the `.ext` recor
 
 Upstream: [open_pdks#543](https://github.com/fossi-foundation/open-pdks/issues/543), fixed by [open_pdks#559](https://github.com/fossi-foundation/open-pdks/pull/559) and [open_pdks#561](https://github.com/fossi-foundation/open-pdks/pull/561) on 2026-10-20: the device lines now select by the emitter area `a1`. The PDK of this image (open_pdks `1689ac3`, 2026-08-27) is older.
 
-## KLayout LVS, Magic + Netgen LVS and Magic DRC fail on `gf180_sc_diode`
+## Magic + Netgen LVS and Magic DRC fail on `gf180_sc_diode`
 
-`KNOWN_FAILS` entries: `gf180_sc_diode:klayout-lvs`, `gf180_sc_diode:magic-lvs`, `gf180_sc_diode:magic-drc`
+`KNOWN_FAILS` entries: `gf180_sc_diode:magic-lvs`, `gf180_sc_diode:magic-drc`
 
 The cell is kept as a finding: the `gf180mcu` `sc_diode` PCell, the KLayout deck and Magic disagree on what the Schottky diode is. The PCell draws the anode, 0.62 x 1.0 um of COMP without implant, between two N+ cathode stripes with a 0.28 um gap on each side, all under the Schottky marker (241/0) in DNWELL. The schematic follows that geometry: one `sc_diode` with the anode area, `r_w=0.62u r_l=1u`.
 
-- **KLayout** (`rule_decks/diode_extraction.lvs`, lines 209-224) takes the marker as the P terminal and each cathode stripe as an N terminal and extracts two diodes, `D$1 A C sc_diode A=0.36P P=2.72U` and `D$2` alike: the areas are those of the cathode stripes, and `combine` is off.
+- **KLayout** (`rule_decks/diode_extraction.lvs`, lines 209-224) takes the marker as the P terminal and each cathode stripe as an N terminal and extracts two diodes, `D$1 A C sc_diode A=0.36P P=2.72U` and `D$2` alike: the areas are those of the cathode stripes. Since [iic-jku/IIC-OSIC-TOOLS#491](https://github.com/iic-jku/IIC-OSIC-TOOLS/pull/491) `sak-lvs.sh` sets the deck's `combine` switch, which folds the two into one diode, and KLayout LVS passes because it does not compare the diode area (see below). The pass says nothing about the extracted area.
 - **Magic** builds `schottky` as `SCHOTTKY and DIFF` without implants, then `grow 140` / `shrink 140` (`libs.tech/magic/gf180mcuD.tech`, line 1598), which closes exactly the 0.28 um gaps. It extracts three diodes: `D0 A C sc_diode area=0.18p` and two more, `area=0.28p` each, whose anodes are the gaps, on nets of their own.
 
 The PDK has neither a Magic generator nor an LVS test case for this device.

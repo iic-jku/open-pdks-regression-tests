@@ -89,7 +89,7 @@ make magic-lvs-netlist CELL=gf180_nfet_03v3_tap
 
 Exports the schematic netlist from Xschem, then runs LVS. Compares the GDS layout in `layout/` against the schematic netlist in `netlist/schematic/`. Both flows use `sak-lvs.sh` and write their reports into per-cell run folders: `verification/lvs/<CELL>.magic.lvs/` (Magic + Netgen) and `verification/lvs/<CELL>.klayout.lvs/` (KLayout, `.lvsdb`). The run folders are wiped at the start of each run, so they always reflect the latest run only. The extracted layout netlist is moved to `netlist/layout/`.
 
-**KLayout LVS** uses `sak-lvs.sh` (KLayout mode `-k`), which runs the PDK's `gf180mcu.lvs` deck directly rather than its `run_lvs.py` wrapper, with the variant D stack, `check_ports=false` and the deck's other defaults. `combine` is one of them and is off, so a multi-finger layout only matches a schematic with one instance per finger. It writes the extracted netlist as `<CELL>.cir`, not `<CELL>_extracted.cir` as for the IHP PDKs, which is what `KLAYOUT_EXT_CIR` in the [Makefile](Makefile) is for.
+**KLayout LVS** uses `sak-lvs.sh` (KLayout mode `-k`), which runs the PDK's `gf180mcu.lvs` deck directly rather than its `run_lvs.py` wrapper, with the variant D stack, `check_ports=false` and the deck's other defaults. Since [iic-jku/IIC-OSIC-TOOLS#491](https://github.com/iic-jku/IIC-OSIC-TOOLS/pull/491) it also sets `combine=true`, which folds parallel devices into one in both netlists. With the `sak-lvs.sh` of an older image `combine` is off. It writes the extracted netlist as `<CELL>.cir`, not `<CELL>_extracted.cir` as for the IHP PDKs, which is what `KLAYOUT_EXT_CIR` in the [Makefile](Makefile) is for.
 
 ```sh
 make klayout-lvs
@@ -309,7 +309,7 @@ The layouts are built from the `gf180mcu` KLayout PCells of the PDK, the BJTs fr
 - `gf180_diode_nd2ps_03v3`, `gf180_diode_nd2ps_06v0`, `gf180_diode_pd2nw_03v3`, `gf180_diode_pd2nw_06v0` (schematic with the PCell parameters, smaller than the drawn diode: EXPECTED FAIL: Magic + Netgen LVS, KNOWN FALSE PASS: KLayout LVS, see [EXPECTED_FAILS.md](EXPECTED_FAILS.md))
 - `gf180_diode_nw2ps_03v3`, `gf180_diode_nw2ps_06v0` (KNOWN FAIL: Magic + Netgen LVS, see [KNOWN_ISSUES.md](KNOWN_ISSUES.md))
 - `gf180_diode_pw2dw`, `gf180_diode_dw2ps` (KNOWN FAIL: KLayout LVS, Magic + Netgen LVS, Magic DRC, see [KNOWN_ISSUES.md](KNOWN_ISSUES.md))
-- `gf180_sc_diode` (KNOWN FAIL: KLayout LVS, Magic + Netgen LVS, Magic DRC, see [KNOWN_ISSUES.md](KNOWN_ISSUES.md)): kept as a finding, the PCell and both decks disagree on the device. On the `2026.11` tag `klayout-pex3` fails as well, fixed in kpex 0.12.0
+- `gf180_sc_diode` (KNOWN FAIL: Magic + Netgen LVS, Magic DRC, see [KNOWN_ISSUES.md](KNOWN_ISSUES.md)): kept as a finding, the PCell and both decks disagree on the device. KLayout LVS passes only because it does not compare the diode area. On the `2026.11` tag `klayout-pex3` and `klayout-lvs` fail as well, fixed in kpex 0.12.0 and by [iic-jku/IIC-OSIC-TOOLS#491](https://github.com/iic-jku/IIC-OSIC-TOOLS/pull/491)
 
 **Bipolar transistors**
 
