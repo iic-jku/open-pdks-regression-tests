@@ -1,0 +1,5 @@
+# Commits that only reflow text, skipped by git blame.
+# GitHub reads this file by itself. For a local git blame: git config blame.ignoreRevsFile .git-blame-ignore-revs
+
+# Unwrap comments and docstrings in common.mk, scripts and all PDKs
+c8d0942774cf0ae7fb3796dc4ea039ee2e0c55d4

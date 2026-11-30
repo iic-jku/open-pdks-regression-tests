@@ -4,7 +4,7 @@ version = 1
 # Scripts, Makefiles and workflows carry their own SPDX headers, so the license check still catches a new script without licensing information.
 
 [[annotations]]
-path = [".designinit", ".gitattributes", ".gitignore", "AGENTS.md", "CITATION.cff", "README.md"]
+path = [".designinit", ".git-blame-ignore-revs", ".gitattributes", ".gitignore", "AGENTS.md", "CITATION.cff", "README.md"]
 SPDX-FileCopyrightText = "2026 Julian Schwarz, Simon Dorrer, and Harald Pretl"
 SPDX-License-Identifier = "Apache-2.0"
 
