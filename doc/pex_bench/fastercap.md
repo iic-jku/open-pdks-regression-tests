@@ -48,6 +48,45 @@ g3_$2     -3.24395e-15  -6.2196e-15    9.62465e-15
 
 Aim for a reference an order tighter than the 5 % that `check_results.py` allows the FasterCap column to drift. A reference that is itself only good to 5 % makes the check unable to tell a real change from its own noise.
 
+The calibrate table prints two values per point: the coupling between the two signal nets (tables G to I) and the largest coupling to the substrate (table F). Read the first for a sidewall cell and the second for a plate, whose pair is only the stray to the wire 60 um away. When the two classes need different settings, produce the set in two runs with `--cells`. `PROVENANCE.md` lists every filed solve, whichever run made it.
+
+## The committed sets
+
+All four sets were solved on 2026-11-30 with kpex 0.12.0 in the IIC-OSIC-TOOLS nightly of that day, at `--tolerance 0.01` and `--delaunay_b 0.5`, in two runs per bench: the five sidewall cells at `--amax "0.1 0.5 2 10 50"`, which table I shows in full, and the plates (`capsub_*`, `overlap_*`) at `--amax "2 50"`. Each bench's `PROVENANCE.md` lists every solve with its wall time and asymmetry.
+
+The settings come from `--calibrate` on the tightest gap, `sidewall_m1_s0p2`, and on the plate `capsub_m1`, at `--threads 8` and `--timeout 3600` on a 64-thread host shared with other jobs. Coupling of the tightest gap in fF:
+
+| amax, tolerance | ihp-sg13g2 | ihp-sg13cmos5l | gf180mcuD | sky130A |
+|---|---|---|---|---|
+| 50, 0.01 | 5.8973 | 5.9026 | 6.9499 | 5.6314 |
+| 10, 0.01 | 5.8916 | 5.8971 | 6.9493 | 5.6282 |
+| 2, 0.01 | 5.8876 | 5.8933 | 6.9516 | 5.6503 |
+| 0.5, 0.05 | 6.0354 | 6.0413 | 7.1400 | 5.7471 |
+| 0.5, 0.01 | 6.0898 | 6.0957 | 7.1741 | 5.7788 |
+| 0.5, 0.005 | 6.1739 | 6.1798 | 7.1741 | 5.7788 |
+| 0.1, 0.05 | 6.1879 | 6.1939 | 7.2417 | timeout |
+| 0.1, 0.01 | 6.2196 | 6.2256 | 7.2417 | stopped |
+| 0.1, 0.005 | timeout | timeout | 7.2417 | not run |
+
+Plate to substrate of `capsub_m1` in fF, at tolerance 0.01 (0.05 changes it by less than 0.001 %). The `sky130A` plate was not calibrated.
+
+| amax | ihp-sg13g2 | ihp-sg13cmos5l | gf180mcuD |
+|---|---|---|---|
+| 50 | 98.8726 | 98.5053 | 84.0358 |
+| 10 | 98.7489 | 98.3976 | 83.7935 |
+| 2 | 96.6750 | 96.2854 | 82.2062 |
+| 0.5 | stopped | stopped | timeout at tolerance 0.05 |
+
+"stopped" marks a point ended by hand once the timeouts next to it had settled the question.
+
+What that means for the committed values:
+
+- The sidewall coupling still rises from amax 0.5 to 0.1, by 2.1 % on the IHP stacks and 0.9 % on `gf180mcuD`, and at amax 0.1 the tolerance still moves the IHP value by 0.5 %. The quoted sidewall values are within about 1 % of converged, not the 0.5 % aimed for.
+- The plate falls by about 2 % from amax 10 to 2 on every stack measured and does not solve at amax 0.5: the `gf180mcuD` plate there has 290898 panels, its first iteration took 10455 CPU seconds, and the solve timed out after an hour. The plate values are the amax 2 solve, with an error of the order of that last step, about 2 %.
+- `sky130A` costs about 3.7 times the other stacks at the same amax, because its stack has more dielectric interfaces: at amax 50 the tightest gap has 11534 panels, 10644 of them dielectric, against 4333 and 3635 on `ihp-sg13g2`. Its sidewall solves at amax 0.1 (261444 panels, 13801 CPU seconds in the first iteration) did not finish within an hour, so its set solved them last, alone, with a longer timeout.
+- The `Iteration time` in FasterCap's log is CPU time summed over the threads, not wall time.
+- The `ihp-sg13g2` set of 2026-09 (kpex 0.3.15) gave the same tightest-gap coupling at amax 0.1 and tolerance 0.01 (6.2195 against 6.2196 fF), but its coarser solves and its plates differ by up to 7.2 % (`capsub_m1` at amax 2: 90.19 against 96.68 fF). Never mix kpex versions in one set.
+
 ## Running kpex FasterCap correctly
 
 `--mesh` has no effect: kpex calls FasterCap in auto mode (`-a<tolerance>`), and FasterCap prints "Auto option overrides all other Manual settings". kpex 0.12.0 marks the option deprecated for that reason. The knobs that matter are `--delaunay_amax` and `--tolerance`.

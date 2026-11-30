@@ -15,9 +15,9 @@ import csv
 import os
 import sys
 
-# The net kpex puts the substrate capacitances on. Up to 0.5.x it was always VSUBS, as in the
-# matrices under expected/fastercap/. Since 0.6.1 it is the substrate net of the PDK's LVS
-# deck: sky130_gnd (sky130A), sub! (ihp-sg13g2, ihp-sg13cmos5l), SUB (gf180mcuD).
+# The net kpex puts the substrate capacitances on. Up to 0.5.x it was always VSUBS. Since
+# 0.6.1 it is the substrate net of the PDK's LVS deck: sky130_gnd (sky130A), sub!
+# (ihp-sg13g2, ihp-sg13cmos5l), SUB (gf180mcuD).
 SUBSTRATE = {"VSUBS", "sky130_gnd", "sub!", "SUB"}
 
 

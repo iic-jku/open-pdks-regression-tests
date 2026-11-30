@@ -23,8 +23,8 @@ AMAX_GIVEN=0
 TOL_GIVEN=0
 # 0.01, not the bench's KPEX_TOL default of 0.05. The FasterCap auto tolerance moves the
 # answer as much as the triangulation does: at amax 0.5 the sg13g2 sidewall coupling shifts
-# 2 % across tol 0.05 / 0.01 / 0.005. The committed sg13g2 reference is a0.1_b0.5_t0.01, so
-# a reference produced at 0.05 would not be comparable to it.
+# 2 % across tol 0.05 / 0.01 / 0.005. The committed sets are solved at 0.01, so a reference
+# produced at 0.05 would not be comparable to them.
 TOL=0.01
 DELAUNAY_B=0.5
 CELLS=""
@@ -86,8 +86,7 @@ Usage: $(basename "$0") [options] [<pdk> ...]
   --threads <n>    passed to kpex as --threads, which becomes OMP_NUM_THREADS for
                    FasterCap. kpex's own default is os.cpu_count() * 4, so 128 threads on
                    a 32-core machine, four times oversubscribed - set it explicitly there.
-                   Empty keeps kpex's default, which is what the committed sg13g2
-                   matrices were solved with.
+                   Empty keeps kpex's default.
   --repo <path>    regression-test checkout. default: $REPO
   -n, --dry-run    print what would run, solve nothing
   -h, --help       this text
@@ -236,8 +235,8 @@ TOTAL_WARN=0
 #
 # Calibrate on two cells, not one. They fail differently: the tightest sidewall gap sets the
 # resolution the mesh has to reach, while a 50 x 50 um capsub plate sets the cost and may
-# not converge at that resolution at all. That is why the committed sg13g2 set quotes the
-# sidewall cells at amax 0.1 and the plates at amax 2. Use --timeout on the plates.
+# not converge at that resolution at all. That is why the committed sets quote the sidewall
+# cells at amax 0.1 and the plates at amax 2. Use --timeout on the plates.
 if [ -n "$CALIBRATE" ]; then
 	# --amax and --tol name the ladder here, not a single production setting
 	[ "$AMAX_GIVEN" -eq 1 ] && CAL_AMAX=$AMAX_LIST
@@ -413,8 +412,7 @@ for PDK in $PDKS; do
 			fi
 			rm -rf "$out"
 			mkdir -p "$out"
-			# /usr/bin/time on the child, as scripts/kpex_run.sh in the sg13g2 bench does, so
-			# the secs file means the same thing as in the committed sg13g2 matrices
+			# /usr/bin/time on the child, as scripts/kpex_run.sh in the sg13g2 bench does
 			if /usr/bin/time -f "%e" -o "$out/secs" \
 					${LIMIT[@]+"${LIMIT[@]}"} make -C "$BENCH" --no-print-directory pex-bench-fastercap \
 					KPEX_CELLS="$cell" KPEX_AMAX="$amax" KPEX_TOL="$TOL" KPEX_THREADS="$THREADS" \
