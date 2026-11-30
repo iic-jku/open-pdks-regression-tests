@@ -44,14 +44,14 @@ The tests check the tools and the PDK decks, not a design. The cells under `<pdk
 
 ## Schematics
 
-A schematic change is graphical only and leaves every netlist byte for byte as it was.
+A graphical rework of the schematics leaves every netlist byte for byte as it was.
 
 - Every sheet carries `title-3.sym` at the origin, `C {title-3.sym} 0 0 0 0 {name=l1 author="<name>" rev=1.0 lock=true}`, with the person who drew the cell as author and Julian Schwarz where nobody is named. One title sits above the drawing, `T {<title>} 1250 -1690 0 0 1 1 {hcenter=true}`, naming the device like the existing sheets (`Cap. MOMf`, `LV NMOS with Substrate Tap`) and, for a cell broken on purpose, the rule it breaks.
-- The drawing is centered in the frame: the bounding box of its wires, its ports with their labels and its device bodies, without the parameter texts, is centered on (1260, -910), where `sg13_cmomf` sits, on the grid of 10.
-- Each port sits at the terminal it belongs to: drain or source on top and bottom, gate on the left, a bulk or substrate port on the right at the height of the bulk pin and past the parameter texts. A bulk tied to the source loops around the texts. An NMOS has its drain on top and a PMOS its source, by mirroring, never by rotating.
+- The drawing is centered in the frame: the middle of its wires, ports and device symbols, not counting the device parameter texts, sits at x 1260, y -910, where the capacitor of `sg13_cmomf` sits, on the grid of 10.
+- Each port sits on a short stub at the pin it belongs to, above, below or left of the device. A bulk or substrate port of a MOS or bipolar sits on the right at the height of its pin, past the parameter texts, and a bulk tied to the source loops around them. The IHP MOS symbols put `ng` and `m` at the height of the bulk pin, so there the bulk wire crosses them. An NMOS has its drain on top and a PMOS its source, by mirroring, never by rotating.
 - Nets are wired, not connected by label. A supply label is used only where a wire would cross the drawing, as for the inner supplies of the stacked inverters of the combined cells.
-- Xschem names a net without label or port `net<n>` in the order of the wires in the file, so reordering wires renames those nets. The combined sheets rely on that order. Netlist every changed sheet with `make klayout-lvs-netlist` and `make magic-lvs-netlist` before and after the edit and diff the files without the `** sch_path` line: the diff must be empty.
-- The IHP `xschemrc` sets `autotrim_wires`, which splits a wire at every T junction and joins collinear pieces when a sheet is opened, and then asks to save a sheet nobody changed. Split wires at their T junctions, join collinear pieces, and check that a GUI load and save reproduces the file.
+- Xschem names a net without label or port `net<n>` in the order of the wires in the file, so reordering wires renames those nets. The combined sheets of all four PDKs have such nets. Netlist every changed sheet with `make klayout-lvs-netlist` and `make magic-lvs-netlist` before and after the edit and diff the files without the `** sch_path` line: the diff must be empty.
+- The IHP `xschemrc` sets `autotrim_wires`, which on opening a sheet splits a wire at every T junction and joins collinear pieces, also across a device pin on the joint, and then asks to save a sheet nobody changed. Split and join the wires that way yourself, and check that a GUI load and `xschem saveas` reproduces the file (`xschem save` writes nothing on an unchanged sheet).
 
 ## PEX bench
 
