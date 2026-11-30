@@ -1,7 +1,6 @@
 # Combined Magic issue
 
-One issue covering everything the bench found, as an alternative to the per-finding drafts in
-[upstream_issues.md](upstream_issues.md). Copy the title, then everything below the rule.
+One issue covering everything the bench found, as an alternative to the per-finding drafts in [upstream_issues.md](upstream_issues.md). Copy the title, then everything below the rule.
 
 **Title**
 

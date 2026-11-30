@@ -1,12 +1,8 @@
 # Combined kpex issue
 
-One issue covering the two kpex-side findings, as an alternative to the per-finding drafts in
-[upstream_issues_kpex.md](upstream_issues_kpex.md). Copy the title, then everything below the rule.
+One issue covering the two kpex-side findings, as an alternative to the per-finding drafts in [upstream_issues_kpex.md](upstream_issues_kpex.md). Copy the title, then everything below the rule.
 
-The sidewall deviation of [klayout-pex#197](https://github.com/iic-jku/klayout-pex/issues/197) is
-deliberately not repeated here: it is a Magic-side regression, filed as
-[magic#557](https://github.com/RTimothyEdwards/magic/issues/557), and kpex 2.5D is the correct one.
-This issue only points at it.
+The sidewall deviation of [klayout-pex#197](https://github.com/iic-jku/klayout-pex/issues/197) is deliberately not repeated here: it is a Magic-side regression, filed as [magic#557](https://github.com/RTimothyEdwards/magic/issues/557), and kpex 2.5D is the correct one. This issue only points at it.
 
 **Title**
 
