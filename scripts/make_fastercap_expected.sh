@@ -1,11 +1,8 @@
 #!/bin/bash
-# Produce the FasterCap reference matrices for one or more PEX benches and file them under
-# <pdk>/pex_bench/expected/fastercap/, so the FasterCap column of tables F to I has a
-# converged answer without a multi-hour run on every check.
+# Produce the FasterCap reference matrices for one or more PEX benches and file them under <pdk>/pex_bench/expected/fastercap/, so the FasterCap column of tables F to I has a converged answer without a multi-hour run on every check.
 #
 # This is the expensive half of the bench. It belongs on a machine with cores and memory:
-# on a 4-core laptop the 50 x 50 um plates did not converge at amax 0.5 within an hour of
-# CPU and 6.6 GB, while amax 2 over 20 cells took about 230 s.
+# on a 4-core laptop the 50 x 50 um plates did not converge at amax 0.5 within an hour of CPU and 6.6 GB, while amax 2 over 20 cells took about 230 s.
 #
 # Runs INSIDE the IIC-OSIC-TOOLS container and starts none. Open a container shell first.
 #
@@ -21,10 +18,7 @@ REPO=$(cd "$(dirname "$(realpath "${BASH_SOURCE[0]}")")/.." && pwd)
 AMAX_LIST="2 50"
 AMAX_GIVEN=0
 TOL_GIVEN=0
-# 0.01, not the bench's KPEX_TOL default of 0.05. The FasterCap auto tolerance moves the
-# answer as much as the triangulation does: at amax 0.5 the sg13g2 sidewall coupling shifts
-# 2 % across tol 0.05 / 0.01 / 0.005. The committed sg13g2 reference is a0.1_b0.5_t0.01, so
-# a reference produced at 0.05 would not be comparable to it.
+# 0.01, not the bench's KPEX_TOL default of 0.05. The FasterCap auto tolerance moves the answer as much as the triangulation does: at amax 0.5 the sg13g2 sidewall coupling shifts 2 % across tol 0.05 / 0.01 / 0.005. The committed sg13g2 reference is a0.1_b0.5_t0.01, so a reference produced at 0.05 would not be comparable to it.
 TOL=0.01
 DELAUNAY_B=0.5
 CELLS=""
@@ -153,9 +147,7 @@ if [ ! -f "$REPO/common.mk" ]; then
 fi
 
 KPEX_VERSION=$(kpex --version 2>&1 | head -1)
-# Which kpex actually runs. A user install in ~/.local/bin shadows the system wheel, and the
-# two can ship different PDK payloads: the wheel drops the 47 symlinked cmos5l LVS rule decks,
-# so the same version string can mean "LVS works" on one machine and not on the next.
+# Which kpex actually runs. A user install in ~/.local/bin shadows the system wheel, and the two can ship different PDK payloads: the wheel drops the 47 symlinked cmos5l LVS rule decks, so the same version string can mean "LVS works" on one machine and not on the next.
 KPEX_PATH=$(command -v kpex 2>/dev/null || echo "not found")
 MAGIC_VERSION=$(magic --version 2>/dev/null | head -1)
 TOOLS_VERSION=${IIC_OSIC_TOOLS_VERSION:-unknown}
@@ -179,11 +171,8 @@ echo " magic     : $MAGIC_VERSION"
 [ "$DRY_RUN" -eq 1 ] && echo " MODE      : dry run, nothing is solved"
 echo
 
-# Command prefix for a solve, so a timeout can be asked for. This has to be a prefix and
-# not a shell function: the produce path runs it behind /usr/bin/time, which execs its
-# argument and cannot run a function ('/usr/bin/time: cannot run limit', exit 127).
-# timeout returns 124 on expiry, which the produce path treats as a plain failure and the
-# calibrate table shows as TIMEOUT.
+# Command prefix for a solve, so a timeout can be asked for. This has to be a prefix and not a shell function: the produce path runs it behind /usr/bin/time, which execs its argument and cannot run a function ('/usr/bin/time: cannot run limit', exit 127).
+# timeout returns 124 on expiry, which the produce path treats as a plain failure and the calibrate table shows as TIMEOUT.
 if [ "$TIMEOUT" -gt 0 ] 2>/dev/null; then
 	LIMIT=(timeout "$TIMEOUT")
 else
@@ -198,10 +187,7 @@ mkvar() {
 
 TOTAL_FAIL=0
 
-# Ctrl+C or a kill has to take the solves with it. The jobs below are subshells started with
-# "&", and a non-interactive shell puts them in its own process group rather than each in one
-# of their own, so there is no group to signal per job: the make, kpex and FasterCap under a
-# job are plain descendants and survive a kill of the job alone. Walk the tree instead.
+# Ctrl+C or a kill has to take the solves with it. The jobs below are subshells started with "&", and a non-interactive shell puts them in its own process group rather than each in one of their own, so there is no group to signal per job: the make, kpex and FasterCap under a job are plain descendants and survive a kill of the job alone. Walk the tree instead.
 kill_tree() {
 	local p=$1 c
 	for c in $(pgrep -P "$p" 2>/dev/null); do kill_tree "$c"; done
@@ -222,20 +208,12 @@ trap abort INT TERM
 TOTAL_WARN=0
 
 # ------------------------------------------------------------------ calibrate
-# One cell over the full ladder, so the settings for a whole set are chosen from measured
-# convergence rather than assumed. Two rules that look reasonable and are not:
-#   - "stop when two successive amax agree": the sequence is not monotone. In the sg13g2
-#     study the s=0.2 coupling runs 5.6198 -> 5.9185 -> 5.7760 -> 6.0584 -> 6.2195 fF, so
-#     two errors that happen to cancel look exactly like convergence.
-#   - "stop when the asymmetry is small": amax 50 is the most self-consistent of the coarse
-#     runs there and the furthest from the answer.
-# Read the value column and take the setting past which it stops moving, then check that its
-# asymmetry is also small.
+# One cell over the full ladder, so the settings for a whole set are chosen from measured convergence rather than assumed. Two rules that look reasonable and are not:
+#   - "stop when two successive amax agree": the sequence is not monotone. In the sg13g2 study the s=0.2 coupling runs 5.6198 -> 5.9185 -> 5.7760 -> 6.0584 -> 6.2195 fF, so two errors that happen to cancel look exactly like convergence.
+#   - "stop when the asymmetry is small": amax 50 is the most self-consistent of the coarse runs there and the furthest from the answer.
+# Read the value column and take the setting past which it stops moving, then check that its asymmetry is also small.
 #
-# Calibrate on two cells, not one. They fail differently: the tightest sidewall gap sets the
-# resolution the mesh has to reach, while a 50 x 50 um capsub plate sets the cost and may
-# not converge at that resolution at all. That is why the committed sg13g2 set quotes the
-# sidewall cells at amax 0.1 and the plates at amax 2. Use --timeout on the plates.
+# Calibrate on two cells, not one. They fail differently: the tightest sidewall gap sets the resolution the mesh has to reach, while a 50 x 50 um capsub plate sets the cost and may not converge at that resolution at all. That is why the committed sg13g2 set quotes the sidewall cells at amax 0.1 and the plates at amax 2. Use --timeout on the plates.
 if [ -n "$CALIBRATE" ]; then
 	# --amax and --tol name the ladder here, not a single production setting
 	[ "$AMAX_GIVEN" -eq 1 ] && CAL_AMAX=$AMAX_LIST
@@ -245,8 +223,7 @@ if [ -n "$CALIBRATE" ]; then
 	for PDK in $PDKS; do
 		BENCH=$REPO/$PDK/pex_bench
 		[ -f "$BENCH/Makefile" ] || { echo "[SKIP] no bench in $BENCH"; continue; }
-		# same reason as in the produce path: do not run a ladder of solves against a bench
-		# whose tooling cannot field-solve at all
+		# same reason as in the produce path: do not run a ladder of solves against a bench whose tooling cannot field-solve at all
 		cal_engines=$(mkvar "$BENCH" PEX_ENGINES)
 		if [ -n "$cal_engines" ]; then
 			case " $cal_engines " in
@@ -281,8 +258,7 @@ if [ -n "$CALIBRATE" ]; then
 						KPEX_CELLS="$CALIBRATE" KPEX_AMAX="$amax" KPEX_TOL="$tol" KPEX_THREADS="$THREADS" \
 						> "$BENCH/netlist/calibrate_${CALIBRATE}_a${amax}_t${tol}.log" 2>&1; then
 					secs=$(( $(date +%s) - t0 ))
-					# read_kpex.summary() returns (names, coupling, residual, asymmetry). The signal is
-					# the coupling that does not involve the substrate (read_kpex.SUBSTRATE).
+					# read_kpex.summary() returns (names, coupling, residual, asymmetry). The signal is the coupling that does not involve the substrate (read_kpex.SUBSTRATE).
 					read=$(python3 -c "import sys;sys.path.insert(0,'$BENCH/scripts');from read_kpex import SUBSTRATE,summary as S;r=S('$d');c=[v for k,v in r[1].items() if not SUBSTRATE.intersection(k)] if r else [];print('%.4f %.2f'%((max(c)*1e15 if c else 0.0),(r[3] if r else 0.0)))" 2>/dev/null)
 					val=${read%% *}
 					asym=${read##* }
@@ -306,10 +282,7 @@ if [ -n "$CALIBRATE" ]; then
 	exit $((TOTAL_FAIL != 0))
 fi
 
-# One line saying why a solve failed, so a sweep that dies overnight is readable without
-# opening 32 logs. The bench Makefile only prints a pointer: the traceback itself sits in
-# kpex's own log one level down, and make's "*** [Makefile:NN: target] Error 1" is never
-# the reason. Takes the logs to search, innermost first.
+# One line saying why a solve failed, so a sweep that dies overnight is readable without opening 32 logs. The bench Makefile only prints a pointer: the traceback itself sits in kpex's own log one level down, and make's "*** [Makefile:NN: target] Error 1" is never the reason. Takes the logs to search, innermost first.
 fail_reason() {
 	local l
 	for l in "$@"; do
@@ -336,10 +309,7 @@ for PDK in $PDKS; do
 		continue
 	fi
 
-	# A bench states in PEX_ENGINES what its tooling can actually run. Solving a PDK that
-	# cannot run kpex at all would produce one failed solve per cell and per amax and nothing
-	# else, so ask first instead of finding out sixteen times. An older bench answers empty,
-	# so assume it can, and let the solve itself say otherwise.
+	# A bench states in PEX_ENGINES what its tooling can actually run. Solving a PDK that cannot run kpex at all would produce one failed solve per cell and per amax and nothing else, so ask first instead of finding out sixteen times. An older bench answers empty, so assume it can, and let the solve itself say otherwise.
 	engines=$(mkvar "$BENCH" PEX_ENGINES)
 	if [ -n "$engines" ]; then
 		case " $engines " in
@@ -367,12 +337,9 @@ for PDK in $PDKS; do
 	DEST=$BENCH/expected/fastercap
 	if [ "$DRY_RUN" -eq 0 ]; then
 		mkdir -p "$DEST"
-		# make creates netlist/ itself, but the shell opens the log redirect of every solve
-		# below before make ever starts, so on a checkout where this bench has never run
-		# each one dies with "No such file or directory" in no time at all.
+		# make creates netlist/ itself, but the shell opens the log redirect of every solve below before make ever starts, so on a checkout where this bench has never run each one dies with "No such file or directory" in no time at all.
 		mkdir -p "$BENCH/netlist"
-		# fc() in compare_engines.py looks in netlist/pex/kpex/fastercap/ BEFORE the filed
-		# matrices, so anything stale left there wins and would be pinned by --refresh.
+		# fc() in compare_engines.py looks in netlist/pex/kpex/fastercap/ BEFORE the filed matrices, so anything stale left there wins and would be pinned by --refresh.
 		if [ "$KEEP_RUNS" -eq 0 ] && [ -d "$BENCH/netlist/pex/kpex/fastercap" ]; then
 			echo "[PLAN] clearing netlist/pex/kpex/fastercap/ so no stale run is picked up"
 			rm -rf "$BENCH/netlist/pex/kpex/fastercap"
@@ -394,14 +361,12 @@ for PDK in $PDKS; do
 				continue
 			fi
 
-			# One cell per job. The slot wait keeps at most $JOBS kpex processes alive. With
-			# --jobs 1 the parent waits immediately, so the run is sequential as before.
+			# One cell per job. The slot wait keeps at most $JOBS kpex processes alive. With --jobs 1 the parent waits immediately, so the run is sequential as before.
 			while [ "$(jobs -rp | wc -l)" -ge "$JOBS" ]; do wait -n 2>/dev/null || break; done
 			(
 			tag=$(printf "[SOLVE] %-34s amax=%-4s" "$cell" "$amax")
 			# A finished point is skipped, so a sweep that dies after hours can be restarted.
-			# The marker carries the kpex version it was solved with, so an upgraded kpex
-			# resolves instead of silently keeping a stale matrix under a fresh PROVENANCE.
+			# The marker carries the kpex version it was solved with, so an upgraded kpex resolves instead of silently keeping a stale matrix under a fresh PROVENANCE.
 			# Delete the directory, or just its done marker, to force a resolve anyway.
 			if [ "$(cat "$out/done" 2>/dev/null)" = "0 $KPEX_VERSION" ]; then
 				printf "%s %8ss  (already done)\n" "$tag" "$(tail -1 "$out/secs" 2>/dev/null)"
@@ -409,21 +374,16 @@ for PDK in $PDKS; do
 			fi
 			rm -rf "$out"
 			mkdir -p "$out"
-			# /usr/bin/time on the child, as scripts/kpex_run.sh in the sg13g2 bench does, so
-			# the secs file means the same thing as in the committed sg13g2 matrices
+			# /usr/bin/time on the child, as scripts/kpex_run.sh in the sg13g2 bench does, so the secs file means the same thing as in the committed sg13g2 matrices
 			if /usr/bin/time -f "%e" -o "$out/secs" \
 					${LIMIT[@]+"${LIMIT[@]}"} make -C "$BENCH" --no-print-directory pex-bench-fastercap \
 					KPEX_CELLS="$cell" KPEX_AMAX="$amax" KPEX_TOL="$TOL" KPEX_THREADS="$THREADS" \
 					> "$BENCH/netlist/fastercap_${cell}_a${amax}.log" 2>&1; then
-				# /usr/bin/time -o prepends "Command exited with non-zero status N" when the
-				# child fails, so the file can hold two lines. The time is always the last.
+				# /usr/bin/time -o prepends "Command exited with non-zero status N" when the child fails, so the file can hold two lines. The time is always the last.
 				secs=$(tail -1 "$out/secs" 2>/dev/null)
 				echo "$secs" > "$out/secs"
-				# Keep the matrices, the netlist and the wall time. The meshes, geometries and
-				# LVS intermediates are inputs, are large, and any rerun regenerates them.
-				# kpex writes the matrices into a <cell>__<cell>/ subdirectory. The committed
-				# sg13g2 set has them flattened, and read_kpex.py expects them flat, so find
-				# them wherever kpex put them rather than assuming a depth.
+				# Keep the matrices, the netlist and the wall time. The meshes, geometries and LVS intermediates are inputs, are large, and any rerun regenerates them.
+				# kpex writes the matrices into a <cell>__<cell>/ subdirectory. The committed sg13g2 set has them flattened, and read_kpex.py expects them flat, so find them wherever kpex put them rather than assuming a depth.
 				find "$src" -name '*Result_Matrix_*.csv' -exec cp {} "$out"/ \; 2>/dev/null
 				cp "$src"/out.spice "$out"/ 2>/dev/null
 				if ! ls "$out"/*Result_Matrix_Raw.csv > /dev/null 2>&1; then
@@ -443,8 +403,7 @@ for PDK in $PDKS; do
 			else
 				rc=$?
 				echo "$rc $KPEX_VERSION" > "$out/done"
-				# 124 is timeout(1) expiry. Worth naming: after an overnight sweep it decides
-				# whether to raise --timeout or to go read a traceback.
+				# 124 is timeout(1) expiry. Worth naming: after an overnight sweep it decides whether to raise --timeout or to go read a traceback.
 				[ "$rc" -eq 124 ] && why="TIMEOUT after ${TIMEOUT}s" || why="FAILED"
 				echo "$tag  $why, see netlist/fastercap_${cell}_a${amax}.log"
 				reason=$(fail_reason "$src/log" "$BENCH/netlist/fastercap_${cell}_a${amax}.log")

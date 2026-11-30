@@ -18,8 +18,7 @@ PEX = os.path.join(BENCH, "netlist", "pex")
 MULT = {"f": 1e-15, "p": 1e-12, "a": 1e-18, "n": 1e-9, "": 1.0}
 
 # aF/um^2 and aF/um, from ihp-sg13cmos5l-extract.tech, variants () - the block at line 170.
-# The deck names the top layer allm5; it is stored here as tm1, the name the KLayout map and
-# the sg13g2 bench both use for that same GDS 126 thick metal.
+# The deck names the top layer allm5; it is stored here as tm1, the name the KLayout map and the sg13g2 bench both use for that same GDS 126 thick metal.
 AREA = {"m1": 35.015, "m2": 18.180, "m3": 11.994, "m4": 8.948, "tm1": 6.727}
 PERI = {"m1": 39.549, "m2": 34.747, "m3": 31.260, "m4": 29.037, "tm1": 38.975}
 # defaultoverlap / defaultsideoverlap (upper edge down to the lower plate)
@@ -30,10 +29,7 @@ OVER = [(("m1", "m2"), 67.225, 49.513), (("m2", "m3"), 67.225, 49.498),
 RSH = {"m1": 110, "m2": 88, "m3": 88, "m4": 88, "tm1": 18}
 # mOhm/cut: via1 to via3 are all 9000, via4 is the one that differs
 RVIA = {("m1", "m2"): 9000, ("m2", "m3"): 9000, ("m3", "m4"): 9000, ("m4", "tm1"): 2200}
-# Which via-chain family table E reads per level. Two families exist: vc has 12 um wide landing
-# metal on both sides, vp a 2 um arm plus a 16 um pad. Both are generated for the top level, as
-# in the sg13g2 bench, and as there the pad variant is the one compared. Spelled out rather
-# than derived from the layer name, which differs in every PDK.
+# Which via-chain family table E reads per level. Two families exist: vc has 12 um wide landing metal on both sides, vp a 2 um arm plus a 16 um pad. Both are generated for the top level, as in the sg13g2 bench, and as there the pad variant is the one compared. Spelled out rather than derived from the layer name, which differs in every PDK.
 VIA_CELL = {("m1", "m2"): "vc", ("m2", "m3"): "vc", ("m3", "m4"): "vc", ("m4", "tm1"): "vp"}
 SIDEWALL_M1 = (27.218, 0.031)
 SPACINGS = ((0.2, "0p2"), (0.4, "0p4"), (0.8, "0p8"), (1.6, "1p6"), (3.2, "3p2"))

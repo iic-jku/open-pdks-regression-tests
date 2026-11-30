@@ -18,13 +18,8 @@ PEX = os.path.join(BENCH, "netlist", "pex")
 MULT = {"f": 1e-15, "p": 1e-12, "a": 1e-18, "n": 1e-9, "": 1.0}
 
 # aF/um^2 and aF/um.
-# All coefficients from the nominal "variants ()" blocks of libs.tech/magic/sky130A-extract.tech
-# (open_pdks 1.0.620, which moved the extract section out of the main tech file). The style
-# opens at line 6 with "style ngspice variants (),(orig),(si),(hrhc),(lrhc),(hrlc),(lrlc)"; the
-# resistances follow in the "variants (),(orig),(si)" block at 94 and the capacitances in the
-# one at 264.
-# This stack has six conductors: li1, the local interconnect, sits below Metal1 and is a
-# conductor in its own right, with a sheet resistance two orders of magnitude above the metals.
+# All coefficients from the nominal "variants ()" blocks of libs.tech/magic/sky130A-extract.tech (open_pdks 1.0.620, which moved the extract section out of the main tech file). The style opens at line 6 with "style ngspice variants (),(orig),(si),(hrhc),(lrhc),(hrlc),(lrlc)"; the resistances follow in the "variants (),(orig),(si)" block at 94 and the capacitances in the one at 264.
+# This stack has six conductors: li1, the local interconnect, sits below Metal1 and is a conductor in its own right, with a sheet resistance two orders of magnitude above the metals.
 # aF/um^2 and aF/um.
 AREA = {"li1": 36.888, "m1": 26.009, "m2": 18.430, "m3": 13.292, "m4": 9.153, "m5": 6.785}
 PERI = {"li1": 35.149, "m1": 36.253, "m2": 32.926, "m3": 36.470, "m4": 32.609, "m5": 36.431}
@@ -35,12 +30,10 @@ OVER = [(("li1", "m1"), 116.950, 54.599), (("m1", "m2"), 147.570, 57.285),
         (("m1", "m5"), 10.011, 40.634)]
 # mOhm/square. li1 is 12.8 Ohm/square, a hundred times the metals: res_li1 comes out at 1.27 kOhm.
 RSH = {"li1": 12800, "m1": 125, "m2": 125, "m3": 47, "m4": 47, "m5": 29}
-# mOhm/cut. Deck names: mcon, m2c, m3c, via3, via4. Four distinct values over five levels,
-# the widest spread of any of the four PDKs.
+# mOhm/cut. Deck names: mcon, m2c, m3c, via3, via4. Four distinct values over five levels, the widest spread of any of the four PDKs.
 RVIA = {("li1", "m1"): 9300, ("m1", "m2"): 4500, ("m2", "m3"): 3410,
         ("m3", "m4"): 3410, ("m4", "m5"): 380}
-# Which via-chain family table E reads per level. One via family per level in this PDK, as in
-# gf180mcuD, so every level is a vc_* chain and there is no gen_via3.py.
+# Which via-chain family table E reads per level. One via family per level in this PDK, as in gf180mcuD, so every level is a vc_* chain and there is no gen_via3.py.
 VIA_CELL = {("li1", "m1"): "vc", ("m1", "m2"): "vc", ("m2", "m3"): "vc",
             ("m3", "m4"): "vc", ("m4", "m5"): "vc"}
 SIDEWALL_M1 = (45.560, 0.268)

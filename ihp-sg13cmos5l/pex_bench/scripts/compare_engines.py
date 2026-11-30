@@ -9,13 +9,9 @@
   Magic       netlist/pex/<cell>_magic_pex_2.spice        (make pex-bench-magic)
   kpex 2.5D   netlist/pex/kpex/2.5D/<cell>/out.spice       (make pex-bench-2.5d)
   FasterCap   netlist/pex/kpex/fastercap/<cell>_a<amax>/   (make pex-bench-fastercap)
-              falling back to expected/fastercap/<cell>_a<amax>*/, the converged study
-              results shipped with the bench
+              falling back to expected/fastercap/<cell>_a<amax>*/, the converged study results shipped with the bench
 
-kpex numbers the dummy nets ($1/$2 or $2/$3, it is not stable, there is no schematic to match
-against), so nets are never looked up by name: the pair is whichever two nets are not the
-substrate (read_kpex.SUBSTRATE: VSUBS, or the deck's substrate net since kpex 0.6.1), and on
-capsub the plate is the larger of the two substrate couplings, the wire the smaller.
+kpex numbers the dummy nets ($1/$2 or $2/$3, it is not stable, there is no schematic to match against), so nets are never looked up by name: the pair is whichever two nets are not the substrate (read_kpex.SUBSTRATE: VSUBS, or the deck's substrate net since kpex 0.6.1), and on capsub the plate is the larger of the two substrate couplings, the wire the smaller.
 With --json <file> every compared value is written for check_results.py.
 """
 import glob

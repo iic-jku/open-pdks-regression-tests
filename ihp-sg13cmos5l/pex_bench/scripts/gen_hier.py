@@ -2,14 +2,12 @@
 # Johannes Kepler University, Department for Integrated Circuits
 # SPDX-License-Identifier: Apache-2.0
 #
-# A real transistor with a long, unambiguous wire on its gate, to test whether
-# "ext2spice hierarchy on" drops the wire's substrate capacitance.
+# A real transistor with a long, unambiguous wire on its gate, to test whether "ext2spice hierarchy on" drops the wire's substrate capacitance.
 # The wire is on Metal2 (unused inside the standard cell), reached by one Via1 in the A pin.
 import os
 import pya
 
-# KLayout stamps the wall clock into the GDS header unless this is off, which would make every
-# regenerated layout differ from the committed one. "make layouts-check" asserts they match.
+# KLayout stamps the wall clock into the GDS header unless this is off, which would make every regenerated layout differ from the committed one. "make layouts-check" asserts they match.
 GDS_OPTS = pya.SaveLayoutOptions()
 GDS_OPTS.gds2_write_timestamps = False
 
@@ -56,10 +54,7 @@ LAY = os.path.join(os.path.dirname(os.path.realpath(__file__)), "..", "layout")
 out.write(os.path.join(LAY, "hier_test.gds"), GDS_OPTS)
 print("wrote layout/hier_test.gds")
 
-# The bare standard cell as well, as the device-bearing reference next to hier_test. In the
-# sg13g2 bench this layout is committed without a generator, so "make layouts" never
-# reproduces it and "make layouts-check" cannot notice: it diffs a copy of layout/ against the
-# regenerated one, and a file nothing rewrites matches itself. Writing it here closes that.
+# The bare standard cell as well, as the device-bearing reference next to hier_test. In the sg13g2 bench this layout is committed without a generator, so "make layouts" never reproduces it and "make layouts-check" cannot notice: it diffs a copy of layout/ against the regenerated one, and a file nothing rewrites matches itself. Writing it here closes that.
 bare = pya.Layout()
 bare.dbu = src.dbu
 bare_top = bare.create_cell(CELL)

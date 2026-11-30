@@ -2,14 +2,12 @@
 # Johannes Kepler University, Department for Integrated Circuits
 # SPDX-License-Identifier: Apache-2.0
 #
-# A real transistor with a long, unambiguous wire on its gate, to test whether
-# "ext2spice hierarchy on" drops the wire's substrate capacitance.
+# A real transistor with a long, unambiguous wire on its gate, to test whether "ext2spice hierarchy on" drops the wire's substrate capacitance.
 # The wire is on Metal2 (unused inside the standard cell), reached by one Via1 in the A pin.
 import os
 import pya
 
-# KLayout stamps the wall clock into the GDS header unless this is off, which would make every
-# regenerated layout differ from the committed one. "make layouts-check" asserts they match.
+# KLayout stamps the wall clock into the GDS header unless this is off, which would make every regenerated layout differ from the committed one. "make layouts-check" asserts they match.
 GDS_OPTS = pya.SaveLayoutOptions()
 GDS_OPTS.gds2_write_timestamps = False
 

@@ -8,8 +8,7 @@
 
 MAKEFILE_DIR := $(patsubst %/,%,$(dir $(realpath $(firstword $(MAKEFILE_LIST)))))
 
-# PDK this design is verified against. common.mk switches the environment to it
-# via sak-pdk, so make in here can never verify against another PDK.
+# PDK this design is verified against. common.mk switches the environment to it via sak-pdk, so make in here can never verify against another PDK.
 REQUIRED_PDK := sky130A
 
 # Cell name for the single-cell targets (default: top-level cell)
@@ -22,12 +21,10 @@ GDSCHECK_STEP :=
 # make help: sky130A runs every KLayout rule deck as its own process.
 DRC_JOBS_HELP := caps the KLayout DRC processes running at once (default: one per rule deck)
 
-# Steps of regression that do not simply pass. ../common.mk has the entry syntax and what
-# each outcome is reported as.
+# Steps of regression that do not simply pass. ../common.mk has the entry syntax and what each outcome is reported as.
 #   KNOWN_FAILS         tool bug: the step fails although it should pass (KNOWN_ISSUES.md)
 #   EXPECTED_FAILS      the cell is broken on purpose, the step has to fail (EXPECTED_FAILS.md)
-#   KNOWN_FALSE_PASSES  the cell is broken on purpose, but a tool bug lets the step pass
-#                       (KNOWN_ISSUES.md)
+#   KNOWN_FALSE_PASSES  the cell is broken on purpose, but a tool bug lets the step pass (KNOWN_ISSUES.md)
 KNOWN_FAILS ?= sky130_diode_pd2nw_05v5_lvt:magic-lvs sky130_diode_pd2nw_05v5_hvt:magic-lvs \
 	sky130_diode_pd2nw_05v5_lvt:magic-drc sky130_diode_pd2nw_05v5_hvt:magic-drc \
 	sky130_npn_11v0_W1p00L1p00:magic-lvs sky130_npn_11v0_W1p00L1p00:magic-drc \
@@ -63,8 +60,7 @@ KNOWN_FALSE_PASSES ?= sky130_nfet_05v0_nvt_tap_hvdifftap16:klayout-drc sky130_di
 
 include $(MAKEFILE_DIR)/../common.mk
 
-# PEX bench: dummy metal layouts with hand-computable parasitics, extracted with Magic and the
-# kpex engines and checked against expected values. Everything else lives in pex_bench/Makefile.
+# PEX bench: dummy metal layouts with hand-computable parasitics, extracted with Magic and the kpex engines and checked against expected values. Everything else lives in pex_bench/Makefile.
 FASTERCAP ?= 0
 
 pex-bench: ## Run the PEX bench, Magic and kpex 2.5D against expected values (usage: make pex-bench [FASTERCAP=1])

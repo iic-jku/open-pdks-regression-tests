@@ -8,16 +8,13 @@
 The Maxwell matrix is the honest source. For net i:
   coupling to net j = -M[i][j]
   residual to the far field = M[i][i] - sum_{j!=i} -M[i][j]
-kpex attaches that residual to the substrate net in the netlist, so the effective
-node-to-ground capacitance in the emitted netlist is coupling_to_substrate + residual.
+kpex attaches that residual to the substrate net in the netlist, so the effective node-to-ground capacitance in the emitted netlist is coupling_to_substrate + residual.
 """
 import csv
 import os
 import sys
 
-# The net kpex puts the substrate capacitances on. Up to 0.5.x it was always VSUBS, as in the
-# matrices under expected/fastercap/. Since 0.6.1 it is the substrate net of the PDK's LVS
-# deck: sky130_gnd (sky130A), sub! (ihp-sg13g2, ihp-sg13cmos5l), SUB (gf180mcuD).
+# The net kpex puts the substrate capacitances on. Up to 0.5.x it was always VSUBS, as in the matrices under expected/fastercap/. Since 0.6.1 it is the substrate net of the PDK's LVS deck: sky130_gnd (sky130A), sub! (ihp-sg13g2, ihp-sg13cmos5l), SUB (gf180mcuD).
 SUBSTRATE = {"VSUBS", "sky130_gnd", "sub!", "SUB"}
 
 
@@ -54,8 +51,7 @@ def summary(run_dir):
                 coup[tuple(sorted((names[i], names[j])))] = c
         resid[names[i]] = m[i][i] - off
 
-    # raw-matrix asymmetry, weighted by magnitude and thresholded at 0.1 fF,
-    # is the convergence tell (a sign flip on a near-zero entry is not an error)
+    # raw-matrix asymmetry, weighted by magnitude and thresholded at 0.1 fF, is the convergence tell (a sign flip on a near-zero entry is not an error)
     asym = 0.0
     if raw:
         _, r = read_matrix(raw)

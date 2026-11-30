@@ -5,8 +5,7 @@
 import os, pya
 OUT = os.path.join(os.path.dirname(os.path.realpath(__file__)), "..", "layout")
 
-# KLayout stamps the wall clock into the GDS header unless this is off, which would make every
-# regenerated layout differ from the committed one. "make layouts-check" asserts they match.
+# KLayout stamps the wall clock into the GDS header unless this is off, which would make every regenerated layout differ from the committed one. "make layouts-check" asserts they match.
 GDS_OPTS = pya.SaveLayoutOptions()
 GDS_OPTS.gds2_write_timestamps = False
 M = {"m5":(67,0,67,2),"tm1":(126,0,126,2),"tm2":(134,0,134,2)}

@@ -1,10 +1,8 @@
 # Shared DRC / LVS / PEX regression logic for the Open-PDK regression designs.
 #
-# Included by the per-PDK Makefile, which selects the PDK and lists that PDK's
-# known failures. Always run it from the design directory:
+# Included by the per-PDK Makefile, which selects the PDK and lists that PDK's known failures. Always run it from the design directory:
 #     cd <pdk-dir> && make <target>      or      make -C <pdk-dir> <target>
-# "make -f <pdk-dir>/Makefile" does NOT work: the relative paths below would
-# then resolve against the current directory instead of the design directory.
+# "make -f <pdk-dir>/Makefile" does NOT work: the relative paths below would then resolve against the current directory instead of the design directory.
 #
 # SPDX-FileCopyrightText: 2026 Julian Schwarz, Simon Dorrer, and Harald Pretl
 # Johannes Kepler University, Department for Integrated Circuits
@@ -15,9 +13,7 @@
 
 # ================================================================================================
 # Settings the per-PDK Makefile defines before including this file:
-#   REQUIRED_PDK      PDK this design is written for. common.mk switches the environment
-#                     to it (see "PDK Guard" below), so a design can never be
-#                     silently verified against the wrong PDK.
+#   REQUIRED_PDK      PDK this design is written for. common.mk switches the environment to it (see "PDK Guard" below), so a design can never be silently verified against the wrong PDK.
 #   CELL              Default cell for the single-cell targets.
 #   KNOWN_FAILS       Steps that fail because of a tool bug, see below.
 #   EXPECTED_FAILS    Steps that have to fail, the cell is broken on purpose (see below).
@@ -31,16 +27,9 @@
 # ================================================================================================
 # PDK Guard
 #
-# The design has to be verified against REQUIRED_PDK, so common.mk selects that PDK itself
-# instead of trusting the PDK the shell happens to have. sak-pdk stays the single source of
-# truth: the blank call lists the installed PDKs, and "sak-pdk <pdk>" prints the variables of
-# that PDK, which are imported here and exported to every recipe (PDK, PDKPATH,
-# STD_CELL_LIBRARY, KLAYOUT_PATH, ...). A PDK that sak-pdk does not offer cannot be selected
-# and is an error, reported by check-pdk.
+# The design has to be verified against REQUIRED_PDK, so common.mk selects that PDK itself instead of trusting the PDK the shell happens to have. sak-pdk stays the single source of truth: the blank call lists the installed PDKs, and "sak-pdk <pdk>" prints the variables of that PDK, which are imported here and exported to every recipe (PDK, PDKPATH, STD_CELL_LIBRARY, KLAYOUT_PATH, ...). A PDK that sak-pdk does not offer cannot be selected and is an error, reported by check-pdk.
 #
-# sak-pdk itself is a shell alias for "source sak-pdk-script.sh", and aliases do not exist in
-# a make recipe, so the script is called directly. Its exit code is unusable (it ends on an
-# optional test), a "PDK=" line in its output is what marks success.
+# sak-pdk itself is a shell alias for "source sak-pdk-script.sh", and aliases do not exist in a make recipe, so the script is called directly. Its exit code is unusable (it ends on an optional test), a "PDK=" line in its output is what marks success.
 # ================================================================================================
 
 # PDK the environment had before common.mk switched it (empty if it was unset).
@@ -53,8 +42,7 @@ SAK_PDK_SCRIPT := $(firstword $(shell command -v sak-pdk-script.sh 2>/dev/null) 
 SAK_PDK_VARS := PDK_ROOT PDK PDKPATH STD_CELL_LIBRARY SPICE_USERINIT_DIR \
 			KLAYOUT_PATH KLAYOUT_PYTHONPATH GF_PDK_OPTION
 
-# Empty once the PDK is selected, reason and hint otherwise. check-pdk turns them into an
-# error, rather than $(error) right here, so that "make help" keeps working without the PDK.
+# Empty once the PDK is selected, reason and hint otherwise. check-pdk turns them into an error, rather than $(error) right here, so that "make help" keeps working without the PDK.
 # Always set both, and free of quotes: check-pdk echoes them unconditionally.
 PDK_ERROR :=
 PDK_ERROR_HINT :=
@@ -64,8 +52,7 @@ PDK_ERROR := REQUIRED_PDK is not set.
 PDK_ERROR_HINT := The PDK Makefile has to define it before it includes common.mk.
 else ifneq ($(INCOMING_PDK),$(REQUIRED_PDK))
 # PDKs installed in $PDK_ROOT, from the "Available PDKs:" block of the blank sak-pdk call.
-# That call lists every entry of $PDK_ROOT, files (versions.txt) included, so keep the
-# entries that are directories.
+# That call lists every entry of $PDK_ROOT, files (versions.txt) included, so keep the entries that are directories.
 AVAILABLE_PDKS := $(filter $(notdir $(patsubst %/,%,$(wildcard $(PDK_ROOT)/*/))),\
 			$(shell $(SAK_PDK_SCRIPT) 2>/dev/null | sed -n '/^Available PDKs:/,$$p' | tail -n +2))
 ifeq ($(filter $(REQUIRED_PDK),$(AVAILABLE_PDKS)),)
@@ -173,8 +160,7 @@ DRC_RPT_DIR     := verification/drc
 SCRIPTS_DIR := $(patsubst %/,%,$(dir $(realpath $(lastword $(MAKEFILE_LIST)))))/scripts
 
 # File name the KLayout LVS wrapper writes the extracted netlist to, inside its run dir.
-# The PDK wrappers disagree: ihp-sg13g2 and ihp-sg13cmos5l write <cell>_extracted.cir
-# (run_lvs.py:605), gf180mcuD writes <cell>.cir (sak-lvs.sh runs its deck directly with target_netlist=<cell>.cir).
+# The PDK wrappers disagree: ihp-sg13g2 and ihp-sg13cmos5l write <cell>_extracted.cir (run_lvs.py:605), gf180mcuD writes <cell>.cir (sak-lvs.sh runs its deck directly with target_netlist=<cell>.cir).
 KLAYOUT_EXT_CIR ?= $(CELL)_extracted.cir
 
 # Same for the Magic+Netgen LVS run dir.
@@ -199,8 +185,7 @@ DEFAULT_STEPS := $(strip klayout-drc klayout-lvs \
 			klayout-pex1 klayout-pex2 klayout-pex3)
 REGRESSION_STEPS ?= $(DEFAULT_STEPS)
 
-# Every step the regression target knows. The lists below may name any of them, also a step
-# that REGRESSION_STEPS leaves out.
+# Every step the regression target knows. The lists below may name any of them, also a step that REGRESSION_STEPS leaves out.
 ALL_STEPS := klayout-drc klayout-lvs klayout-pex1 klayout-pex2 klayout-pex3 \
 			magic-drc magic-lvs magic-pex1 magic-pex2 magic-pex3 gdscheck-drc
 
@@ -213,8 +198,7 @@ STEPS_UNKNOWN := $(foreach s,$(STEPS),$(if $(filter $(s),$(ALL_STEPS)),,$(s)))
 override REGRESSION_STEPS := $(filter $(STEPS),$(REGRESSION_STEPS))
 endif
 
-# A run with fewer cells (LAYOUT_CELLS) or steps (STEPS, REGRESSION_STEPS) than the full
-# regression says so at the start and in the summary. Empty for a full run.
+# A run with fewer cells (LAYOUT_CELLS) or steps (STEPS, REGRESSION_STEPS) than the full regression says so at the start and in the summary. Empty for a full run.
 comma := ,
 CELLS_LEFT_OUT = $(filter-out $(LAYOUT_CELLS),$(ALL_CELLS))
 STEPS_LEFT_OUT = $(filter-out $(REGRESSION_STEPS),$(DEFAULT_STEPS))
@@ -222,8 +206,7 @@ RUN_CELLS = $(if $(CELLS_LEFT_OUT),$(words $(LAYOUT_CELLS)) of $(words $(ALL_CEL
 RUN_STEPS = $(if $(STEPS_LEFT_OUT),$(words $(REGRESSION_STEPS)) of $(words $(DEFAULT_STEPS)) steps ($(strip $(REGRESSION_STEPS))),all $(words $(REGRESSION_STEPS)) steps)
 PARTIAL_RUN = $(if $(CELLS_LEFT_OUT)$(STEPS_LEFT_OUT),$(RUN_CELLS)$(comma) $(RUN_STEPS))
 
-# Steps that are not supposed to simply pass. A tool bug is "known" and expected to be fixed one
-# day, a cell that is broken on purpose is "expected" to fail for good.
+# Steps that are not supposed to simply pass. A tool bug is "known" and expected to be fixed one day, a cell that is broken on purpose is "expected" to fail for good.
 #
 #     the right verdict is PASS     					the right verdict is FAIL
 #     tool gets it right  (no entry)                    EXPECTED_FAILS
@@ -231,36 +214,22 @@ PARTIAL_RUN = $(if $(CELLS_LEFT_OUT)$(STEPS_LEFT_OUT),$(RUN_CELLS)$(comma) $(RUN
 #
 # Entry syntax, the same in all three lists:
 #   <cell>:<step>   that step only, one entry per step
-#   <cell>          the whole cell, same as <cell>:*. In KNOWN_FAILS every step of the cell. In
-#                   EXPECTED_FAILS and KNOWN_FALSE_PASSES every DRC and LVS step: a PEX step
-#                   checks the extraction, not the cell. It fails when it writes no netlist,
-#                   or one with a port that no element connects to (scripts/check_pex_ports.py),
-#                   or a full-RC netlist that connects devices or ports otherwise than the
-#                   C-coupled netlist of the cell (scripts/check_pex_modes.py).
-# Step names: see REGRESSION_STEPS above. A step may be covered by one list only, and the two
-# lists for cells broken on purpose take DRC and LVS steps only.
+#   <cell>          the whole cell, same as <cell>:*. In KNOWN_FAILS every step of the cell. In EXPECTED_FAILS and KNOWN_FALSE_PASSES every DRC and LVS step: a PEX step checks the extraction, not the cell. It fails when it writes no netlist, or one with a port that no element connects to (scripts/check_pex_ports.py), or a full-RC netlist that connects devices or ports otherwise than the C-coupled netlist of the cell (scripts/check_pex_modes.py).
+# Step names: see REGRESSION_STEPS above. A step may be covered by one list only, and the two lists for cells broken on purpose take DRC and LVS steps only.
 #
 # KNOWN_FAILS: the step should pass but fails because of a tool or PDK bug (KNOWN_ISSUES.md).
 #   fails   KNOWN FAIL, tolerated
-#   passes  UNEXPECTED PASS, fails the regression: the bug is gone, remove the entry. For a
-#           whole-cell entry this is the case once every step of the cell passes.
+#   passes  UNEXPECTED PASS, fails the regression: the bug is gone, remove the entry. For a whole-cell entry this is the case once every step of the cell passes.
 # EXPECTED_FAILS: the cell is broken on purpose and the step has to catch it (EXPECTED_FAILS.md).
 #   fails with a finding     EXPECTED FAIL, fine
 #   passes                   FALSE PASS, fails the regression: the tool missed the error
 #   fails without a finding  BROKEN, fails the regression: the check did not run to the end
-# KNOWN_FALSE_PASSES: the cell is broken on purpose, but the step passes because of a tool bug
-# (KNOWN_ISSUES.md).
+# KNOWN_FALSE_PASSES: the cell is broken on purpose, but the step passes because of a tool bug (KNOWN_ISSUES.md).
 #   passes                   KNOWN FALSE PASS, tolerated
-#   fails with a finding     UNEXPECTED FAIL, fails the regression: the tool catches it now, move
-#                            the entry to EXPECTED_FAILS. For a whole-cell entry a step that
-#                            catches it counts as EXPECTED FAIL until every step does.
+#   fails with a finding     UNEXPECTED FAIL, fails the regression: the tool catches it now, move the entry to EXPECTED_FAILS. For a whole-cell entry a step that catches it counts as EXPECTED FAIL until every step does.
 #   fails without a finding  BROKEN, fails the regression
 #
-# A finding or a breakdown: sak-drc.sh and sak-lvs.sh exit with 1 when the check ran and found
-# DRC violations or a mismatch, and with another code when it could not run (missing file, no
-# report, ...). make turns both into its own exit code 2, so every DRC and LVS target writes the
-# exit code of its sak script to <report dir>/<cell>.<step>.rc. A step that fails without that
-# file never reached the check, e.g. because the schematic could not be netlisted.
+# A finding or a breakdown: sak-drc.sh and sak-lvs.sh exit with 1 when the check ran and found DRC violations or a mismatch, and with another code when it could not run (missing file, no report, ...). make turns both into its own exit code 2, so every DRC and LVS target writes the exit code of its sak script to <report dir>/<cell>.<step>.rc. A step that fails without that file never reached the check, e.g. because the schematic could not be netlisted.
 # gdscheck-drc is a DRC step like the other two: sak-drc.sh -g exits with 1 on violations as well.
 #
 # Override with: make regression KNOWN_FAILS="<entry> ..." EXPECTED_FAILS="..." KNOWN_FALSE_PASSES="..."
@@ -275,9 +244,7 @@ step_rc = $(1)/$(CELL).$(2).rc
 # Shell helpers of the regression target.
 #   is_check <step>                        DRC or LVS step?
 #   in_list "<entries>" <cell> <step> all|checks
-#                                          is <cell>:<step> covered by the list? A whole-cell
-#                                          entry covers every step (all) or the DRC and LVS
-#                                          steps only (checks).
+#                                          is <cell>:<step> covered by the list? A whole-cell entry covers every step (all) or the DRC and LVS steps only (checks).
 #   whole_cell "<entries>" <cell>          does the list name the whole cell?
 REGRESSION_SH = \
 	is_check() { case $$1 in *-drc|*-lvs) return 0 ;; esac; return 1; }; \
@@ -321,10 +288,7 @@ help: ## Show this help message
 .PHONY: help
 # ================================================================================================
 
-# Guard, prerequisite of every target that starts a tool. The PDK guard above has already
-# switched the environment to REQUIRED_PDK, so all that is left here is to report a switch that
-# could not happen, so a design is never verified against whatever PDK the shell happens to
-# have, which fails in confusing ways (or, worse, passes).
+# Guard, prerequisite of every target that starts a tool. The PDK guard above has already switched the environment to REQUIRED_PDK, so all that is left here is to report a switch that could not happen, so a design is never verified against whatever PDK the shell happens to have, which fails in confusing ways (or, worse, passes).
 # Both lines expand to nothing when there is nothing to report.
 check-pdk:
 	@$(if $(PDK_ERROR),echo '[ERROR] $(PDK_ERROR)'; echo '        $(PDK_ERROR_HINT)'; exit 1,:)
@@ -479,8 +443,7 @@ magic-pex: check-pdk ## Run Parasitic Extraction with Magic of the CELL cell (us
 # ================================================================================================
 
 # Verify Targets
-# As in the chip templates, each step runs only if the one before it passed. regression runs
-# every step and judges the outcome against the lists of the PDK Makefile.
+# As in the chip templates, each step runs only if the one before it passed. regression runs every step and judges the outcome against the lists of the PDK Makefile.
 klayout-verify: check-pdk ## Verify CELL cell with KLayout (usage: make klayout-verify [CELL=<cellname>])
 	$(MAKE) klayout-drc CELL=$(CELL)
 	$(MAKE) klayout-lvs CELL=$(CELL)

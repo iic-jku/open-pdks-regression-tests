@@ -18,14 +18,8 @@ PEX = os.path.join(BENCH, "netlist", "pex")
 MULT = {"f": 1e-15, "p": 1e-12, "a": 1e-18, "n": 1e-9, "": 1.0}
 
 # aF/um^2 and aF/um.
-# All coefficients from the nominal "variants ()" blocks of
-# libs.tech/magic/gf180mcuD-extract.tech (open_pdks 1.0.620, which moved the extract section
-# out of the main tech file). The style opens at line 6 with "style ngspice variants (),(hrhc),
-# (lrhc),(hrlc),(lrlc)"; the resistances follow in the "variants ()" block at 63 and the
-# capacitances in the one at 242.
-# The top layer is m5: this PDK calls it Metal5 in the KLayout map and allm5/metal5 in the deck,
-# there is no separate TopMetal layer and no skipped count, so the IHP benches' tm1 name would
-# invent a name that appears nowhere in this PDK.
+# All coefficients from the nominal "variants ()" blocks of libs.tech/magic/gf180mcuD-extract.tech (open_pdks 1.0.620, which moved the extract section out of the main tech file). The style opens at line 6 with "style ngspice variants (),(hrhc), (lrhc),(hrlc),(lrlc)"; the resistances follow in the "variants ()" block at 63 and the capacitances in the one at 242.
+# The top layer is m5: this PDK calls it Metal5 in the KLayout map and allm5/metal5 in the deck, there is no separate TopMetal layer and no skipped count, so the IHP benches' tm1 name would invent a name that appears nowhere in this PDK.
 AREA = {"m1": 29.304, "m2": 15.016, "m3": 10.094, "m4": 7.602, "m5": 5.798}
 PERI = {"m1": 40.002, "m2": 33.938, "m3": 30.707, "m4": 28.614, "m5": 30.791}
 # defaultoverlap / defaultsideoverlap (upper edge down to the lower plate)
@@ -34,12 +28,9 @@ OVER = [(("m1", "m2"), 59.027, 49.021), (("m2", "m3"), 59.027, 49.006),
         (("m1", "m3"), 20.238, 36.619), (("m1", "m5"), 8.142, 33.682)]
 # mOhm/square. The four thin metals are identical here; only the thick top metal differs.
 RSH = {"m1": 90, "m2": 90, "m3": 90, "m4": 90, "m5": 40}
-# mOhm/cut. Every via in this PDK is 4500, including the one into the thick top metal, so
-# table E cannot separate the levels by value - it separates them by which cut it counts.
+# mOhm/cut. Every via in this PDK is 4500, including the one into the thick top metal, so table E cannot separate the levels by value - it separates them by which cut it counts.
 RVIA = {("m1", "m2"): 4500, ("m2", "m3"): 4500, ("m3", "m4"): 4500, ("m4", "m5"): 4500}
-# Which via-chain family table E reads per level. The IHP PDKs have two (Via* and TopVia*, hence
-# vc_* and vp_* cells); this PDK has only Via1 to Via4, all the same drawn family, so there is
-# no vp counterpart and gen_via3.py has none either.
+# Which via-chain family table E reads per level. The IHP PDKs have two (Via* and TopVia*, hence vc_* and vp_* cells); this PDK has only Via1 to Via4, all the same drawn family, so there is no vp counterpart and gen_via3.py has none either.
 VIA_CELL = {("m1", "m2"): "vc", ("m2", "m3"): "vc", ("m3", "m4"): "vc", ("m4", "m5"): "vc"}
 SIDEWALL_M1 = (33.896, 0.034)
 SPACINGS = ((0.2, "0p2"), (0.4, "0p4"), (0.8, "0p8"), (1.6, "1p6"), (3.2, "3p2"))

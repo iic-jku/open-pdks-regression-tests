@@ -1,5 +1,4 @@
-# gf180mcuD PEX bench: metal-only dummy layouts whose parasitics follow from the extraction
-# deck by hand, extracted with Magic and with the kpex engines, then compared.
+# gf180mcuD PEX bench: metal-only dummy layouts whose parasitics follow from the extraction deck by hand, extracted with Magic and with the kpex engines, then compared.
 # Run from this directory: make pex-bench
 # The single-cell targets (magic-pex, klayout-pex) come from ../../common.mk.
 #
@@ -18,24 +17,17 @@ CELL ?= sidewall_m1_s0p2
 # The bench compares capacitance in C-coupled mode, so that is the default here
 EXT_MODE ?= 2
 
-# Full-RC settings the bench uses for the resistance tables: the only combination that makes
-# Magic emit a resistor for an unbranched net at all
-# (see ../../ihp-sg13g2/pex_bench/report/pex_bench_report.html, defect 2)
+# Full-RC settings the bench uses for the resistance tables: the only combination that makes Magic emit a resistor for an unbranched net at all (see ../../ihp-sg13g2/pex_bench/report/pex_bench_report.html, defect 2)
 THRESHOLD ?= 0
 MINRES ?= 0
 MINDELAY ?= 0
 
 # kpex FasterCap triangulation (--delaunay_amax, um^2) and auto tolerance (-a).
-# 50 is kpex's default and far too coarse for sub-micron gaps. 2 is the bench default, 0.1 is
-# where the sidewall sweep converged. FasterCap's -m is overridden by -a, so --mesh does nothing.
+# 50 is kpex's default and far too coarse for sub-micron gaps. 2 is the bench default, 0.1 is where the sidewall sweep converged. FasterCap's -m is overridden by -a, so --mesh does nothing.
 KPEX_AMAX ?= 2
 KPEX_TOL ?= 0.05
 
-# Threads for the FasterCap field solve. Empty means kpex's own default, which is
-# os.cpu_count() * 4 - 128 threads on a 32-core machine, four times oversubscribed on an
-# OpenMP solver. Set it explicitly on a big machine, and remember that FasterCap is only
-# part of the run: the KLayout triangulation and the LVS in front of it are single-threaded,
-# so cell-level parallelism buys more than threads per cell past a handful.
+# Threads for the FasterCap field solve. Empty means kpex's own default, which is os.cpu_count() * 4 - 128 threads on a 32-core machine, four times oversubscribed on an OpenMP solver. Set it explicitly on a big machine, and remember that FasterCap is only part of the run: the KLayout triangulation and the LVS in front of it are single-threaded, so cell-level parallelism buys more than threads per cell past a handful.
 # Left empty by default so the committed expected values stay reproducible bit for bit.
 KPEX_THREADS ?=
 
@@ -49,13 +41,10 @@ KPEX_CELLS := capsub_m1 capsub_m2 capsub_m3 capsub_m4 capsub_m5 \
 	overlap_m1_m3 overlap_m1_m5 \
 	sidewall_m1_s0p2 sidewall_m1_s0p4 sidewall_m1_s0p8 sidewall_m1_s1p6 sidewall_m1_s3p2
 
-# Extraction engines this bench can run on an unmodified container. The regression test asks
-# the bench for this list rather than assuming one, and calls no engine that is not in it.
+# Extraction engines this bench can run on an unmodified container. The regression test asks the bench for this list rather than assuming one, and calls no engine that is not in it.
 PEX_ENGINES := magic kpex25 fastercap
 
-# kpex 2.5D cells that are expected to fail, tolerated like common.mk's KNOWN_FAILS: a listed
-# cell that fails is reported and ignored, a listed cell that passes fails the target so the
-# entry gets removed. Use it only for a defect that is understood and written down.
+# kpex 2.5D cells that are expected to fail, tolerated like common.mk's KNOWN_FAILS: a listed cell that fails is reported and ignored, a listed cell that passes fails the target so the entry gets removed. Use it only for a defect that is understood and written down.
 # Empty since kpex 0.5.2 fixed the MetalTop defect of the gf180mcuD tech file (see README.md).
 KPEX_KNOWN_FAILS ?=
 

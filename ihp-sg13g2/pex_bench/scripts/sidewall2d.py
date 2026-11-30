@@ -5,14 +5,11 @@
 
 """2D field solve of the lateral coupling between two parallel wires on the IHP SG13G2 stack.
 
-Finite-volume Laplace solve on a tensor grid graded toward every edge, ground plane at z = 0,
-zero-flux far walls. Planar dielectrics, as in kpex's ihp-sg13g2 stack and capiche's
-metal_stack_ihp-sg13g2.py: fox 3.95 to 0.40 um, nitride 6.5 to 0.45 um, 4.1 to 16.13 um, air above.
+Finite-volume Laplace solve on a tensor grid graded toward every edge, ground plane at z = 0, zero-flux far walls. Planar dielectrics, as in kpex's ihp-sg13g2 stack and capiche's metal_stack_ihp-sg13g2.py: fox 3.95 to 0.40 um, nitride 6.5 to 0.45 um, 4.1 to 16.13 um, air above.
 GatPoly and TopMetal2 sit in conformal dielectrics and are not modelled.
 
   sidewall2d.py <layer> <width> <space>   coupling in aF/um
-  sidewall2d.py <layer> fit               capiche's sweep (min width, min space to 20 um in
-                                          0.25 um steps) fitted to b / (s + c) by least squares
+  sidewall2d.py <layer> fit               capiche's sweep (min width, min space to 20 um in 0.25 um steps) fitted to b / (s + c) by least squares
 
 Needs numpy and scipy. A point takes a few seconds, a fit a few minutes.
 """

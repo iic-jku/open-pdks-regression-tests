@@ -5,8 +5,7 @@
 #
 # Mesh convergence for the kpex FasterCap engine.
 # FasterCap runs in auto mode (-a), which overrides -m and -d, so --mesh does nothing.
-# The knobs that bite are the KLayout-side triangulation (--delaunay_amax, --delaunay_b)
-# and the FasterCap auto tolerance (--tolerance).
+# The knobs that bite are the KLayout-side triangulation (--delaunay_amax, --delaunay_b) and the FasterCap auto tolerance (--tolerance).
 cd "$(dirname "$0")/.." || exit 1
 OUT=kpex_conv
 mkdir -p $OUT

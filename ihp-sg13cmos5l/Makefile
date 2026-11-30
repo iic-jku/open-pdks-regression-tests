@@ -8,20 +8,17 @@
 
 MAKEFILE_DIR := $(patsubst %/,%,$(dir $(realpath $(firstword $(MAKEFILE_LIST)))))
 
-# PDK this design is verified against. common.mk switches the environment to it
-# via sak-pdk, so make in here can never verify against another PDK.
+# PDK this design is verified against. common.mk switches the environment to it via sak-pdk, so make in here can never verify against another PDK.
 REQUIRED_PDK := ihp-sg13cmos5l
 
 # Cell name for the single-cell targets (default: top-level cell)
 # Override with: make <target> CELL=<cellname>
 CELL ?= sg13_combined
 
-# Steps of regression that do not simply pass. ../common.mk has the entry syntax and what
-# each outcome is reported as.
+# Steps of regression that do not simply pass. ../common.mk has the entry syntax and what each outcome is reported as.
 #   KNOWN_FAILS         tool bug: the step fails although it should pass (KNOWN_ISSUES.md)
 #   EXPECTED_FAILS      the cell is broken on purpose, the step has to fail (EXPECTED_FAILS.md)
-#   KNOWN_FALSE_PASSES  the cell is broken on purpose, but a tool bug lets the step pass
-#                       (KNOWN_ISSUES.md)
+#   KNOWN_FALSE_PASSES  the cell is broken on purpose, but a tool bug lets the step pass (KNOWN_ISSUES.md)
 KNOWN_FAILS ?= sg13_cmomi:magic-lvs sg13_cmomf:magic-lvs
 EXPECTED_FAILS ?= sg13_lv_nmos_tap_m1_a:klayout-drc sg13_lv_nmos_tap_m1_a:magic-drc sg13_lv_nmos_tap_m1_a:gdscheck-drc \
 	sg13_lv_nmos_tap_m1_b:klayout-drc sg13_lv_nmos_tap_m1_b:magic-drc sg13_lv_nmos_tap_m1_b:gdscheck-drc \
@@ -35,8 +32,7 @@ KNOWN_FALSE_PASSES ?= sg13_lv_nmos_tap_cnt_c_ptap:magic-drc
 
 include $(MAKEFILE_DIR)/../common.mk
 
-# PEX bench: dummy metal layouts with hand-computable parasitics, extracted with Magic and the
-# kpex engines and checked against expected values. Everything else lives in pex_bench/Makefile.
+# PEX bench: dummy metal layouts with hand-computable parasitics, extracted with Magic and the kpex engines and checked against expected values. Everything else lives in pex_bench/Makefile.
 FASTERCAP ?= 0
 
 pex-bench: ## Run the PEX bench, Magic and kpex 2.5D against expected values (usage: make pex-bench [FASTERCAP=1])

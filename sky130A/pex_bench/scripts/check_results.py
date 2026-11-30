@@ -7,28 +7,18 @@
 
 Usage:  check_results.py <fresh.json> <expected.json> [--write]
 
-Each JSON is a list of {table, key, source, value} as written by analyse.py --json and
-compare_engines.py --json. Tolerances per source:
+Each JSON is a list of {table, key, source, value} as written by analyse.py --json and compare_engines.py --json. Tolerances per source:
   deck, magic, kpex25   0.05 %   these are deterministic model arithmetic
   fastercap             5 %      the triangulation is rebuilt every run, so points scatter
-A value present in the expected file and missing from the fresh run is a failure, except for
-fastercap, which is optional (make pex-bench FASTERCAP=1 produces it).
+A value present in the expected file and missing from the fresh run is a failure, except for fastercap, which is optional (make pex-bench FASTERCAP=1 produces it).
 --write replaces the expected file with the fresh values instead of checking.
 
 Exit codes, so a CI test can triage a failure without reading the log:
 
   0  everything within tolerance
-  1  a deck value drifted. The deck column is not read from $PDKPATH, it is the coefficient
-     tables transcribed by hand into analyse.py and compare_engines.py, so this means those
-     tables were edited - normally to track a new PDK release. A PDK update on its own does
-     not move this column; it shows up as tool drift against an unchanged deck instead.
-  2  only tool values drifted (magic, kpex25, fastercap) while the deck held. A new Magic or
-     kpex version behaves differently. Six of the expected magic values encode known defects
-     (../../ihp-sg13g2/pex_bench/report/pex_bench_report.html), so check whether upstream
-     fixed one before re-blessing.
-  3  the run did not complete: the fresh results are missing entirely, or values are
-     missing from them, so the comparison is on partial data. Fix the run before reading
-     any drift verdict.
+  1  a deck value drifted. The deck column is not read from $PDKPATH, it is the coefficient tables transcribed by hand into analyse.py and compare_engines.py, so this means those tables were edited - normally to track a new PDK release. A PDK update on its own does not move this column; it shows up as tool drift against an unchanged deck instead.
+  2  only tool values drifted (magic, kpex25, fastercap) while the deck held. A new Magic or kpex version behaves differently. Six of the expected magic values encode known defects (../../ihp-sg13g2/pex_bench/report/pex_bench_report.html), so check whether upstream fixed one before re-blessing.
+  3  the run did not complete: the fresh results are missing entirely, or values are missing from them, so the comparison is on partial data. Fix the run before reading any drift verdict.
   4  usage error, or the expected file is not there to compare against.
 
 Precedence is 3, then 1, then 2: the most basic problem is the one reported.
@@ -40,9 +30,7 @@ import sys
 TOL = {"deck": 5e-4, "magic": 5e-4, "kpex25": 5e-4, "fastercap": 5e-2}
 OPTIONAL = {"fastercap"}
 
-# The deck column is arithmetic from constants in this repository, every other column is
-# output of a tool. The two drift for unrelated reasons and need different responses, which
-# is what the exit code carries.
+# The deck column is arithmetic from constants in this repository, every other column is output of a tool. The two drift for unrelated reasons and need different responses, which is what the exit code carries.
 DECK = "deck"
 
 EXIT_OK, EXIT_DECK, EXIT_TOOL, EXIT_INCOMPLETE, EXIT_USAGE = 0, 1, 2, 3, 4
@@ -55,10 +43,7 @@ def load(path):
 def load_or(path, code, what):
     """Load a result file, or report why it cannot be read and exit with that meaning.
 
-    A missing fresh file is the normal shape of "the bench did not get that far": the
-    extraction or the table step failed, so pex-bench-compare never wrote it. That has to
-    read as an incomplete run, not as drift, which is what an uncaught traceback would
-    look like to a caller that only sees the exit code.
+    A missing fresh file is the normal shape of "the bench did not get that far": the extraction or the table step failed, so pex-bench-compare never wrote it. That has to read as an incomplete run, not as drift, which is what an uncaught traceback would look like to a caller that only sees the exit code.
     """
     try:
         return load(path)
@@ -94,8 +79,7 @@ def main():
         tol = TOL[source]
         err = abs(got - want) / abs(want) if want else abs(got - want)
         if err > tol:
-            # An expected value of 0 would make the relative change meaningless, and there is
-            # no such value in the bench, but printing must not be what discovers that.
+            # An expected value of 0 would make the relative change meaningless, and there is no such value in the bench, but printing must not be what discovers that.
             pct = (got - want) / want * 100.0 if want else float("nan")
             print("[CHECK] DRIFT    %s %-22s %-9s expected %.6g got %.6g (%+.2f %%, tol %.2f %%)" % (
                 table, name, source, want, got, pct, tol * 100.0))
@@ -111,8 +95,7 @@ def main():
     print("[CHECK] %d ok, %d deck drifted, %d tool drifted, %d missing, %d optional skipped, %d new" % (
         ok, deck_drift, tool_drift, missing, skipped, len(new)))
 
-    # Reported in order of how basic the problem is: an incomplete run makes every other
-    # verdict provisional, and a moved deck makes the tool columns unreadable.
+    # Reported in order of how basic the problem is: an incomplete run makes every other verdict provisional, and a moved deck makes the tool columns unreadable.
     if missing:
         print("[CHECK] INCOMPLETE: %d expected values were not produced. Fix the run first, "
               "the drift verdict above is on partial data." % missing)

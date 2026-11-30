@@ -2,18 +2,13 @@
 # Johannes Kepler University, Department for Integrated Circuits
 # SPDX-License-Identifier: Apache-2.0
 #
-# A real transistor with a long, unambiguous wire on its gate, to test whether
-# "ext2spice hierarchy on" drops the wire's substrate capacitance.
+# A real transistor with a long, unambiguous wire on its gate, to test whether "ext2spice hierarchy on" drops the wire's substrate capacitance.
 #
-# The wire is on met2, which no cell of sky130_fd_sc_hd uses. Reaching it takes two cuts here,
-# not one as in the other PDKs: the standard cell's pins are on the local interconnect li1, and
-# met1 is already occupied by the power rails, so the path is li1 -> mcon -> met1 pad -> via ->
-# met2. The met1 pad stays well clear of the rails, which run along the top and bottom edges.
+# The wire is on met2, which no cell of sky130_fd_sc_hd uses. Reaching it takes two cuts here, not one as in the other PDKs: the standard cell's pins are on the local interconnect li1, and met1 is already occupied by the power rails, so the path is li1 -> mcon -> met1 pad -> via -> met2. The met1 pad stays well clear of the rails, which run along the top and bottom edges.
 import os
 import pya
 
-# KLayout stamps the wall clock into the GDS header unless this is off, which would make every
-# regenerated layout differ from the committed one. "make layouts-check" asserts they match.
+# KLayout stamps the wall clock into the GDS header unless this is off, which would make every regenerated layout differ from the committed one. "make layouts-check" asserts they match.
 GDS_OPTS = pya.SaveLayoutOptions()
 GDS_OPTS.gds2_write_timestamps = False
 
@@ -21,9 +16,7 @@ LIB = os.environ.get("STD_CELL_LIBRARY", "sky130_fd_sc_hd")
 PDK = os.environ.get("PDKPATH", "/foss/pdks/sky130A")
 CELL = LIB + "__inv_1"
 PIN = "A"
-# This library labels its pins on the li1 label purpose (67/5), draws the pin box on 67/16 and
-# the metal itself on 67/20. The label layer is the one to search; the pin box gives the cut
-# position, and it is exactly one mcon wide.
+# This library labels its pins on the li1 label purpose (67/5), draws the pin box on 67/16 and the metal itself on 67/20. The label layer is the one to search; the pin box gives the cut position, and it is exactly one mcon wide.
 LI_LABEL, LI_PIN, LI = (67, 5), (67, 16), (67, 20)
 MCON, M1, VIA, M2 = (67, 44), (68, 20), (68, 44), (69, 20)
 MCON_CUT, VIA_CUT = 0.17, 0.15
@@ -42,8 +35,7 @@ for sh in cell.shapes(li).each():
         pin_pt = sh.dtext.position()
 assert pin_pt, "no %s label on li1" % PIN
 
-# The pin box is what the cut has to sit inside; fall back to the drawn li1 shape under the
-# label if this library ever stops drawing pin boxes.
+# The pin box is what the cut has to sit inside; fall back to the drawn li1 shape under the label if this library ever stops drawing pin boxes.
 pin_box = None
 for layer in (LI_PIN, LI):
     li = src.find_layer(*layer)
@@ -82,10 +74,7 @@ LAY = os.path.join(os.path.dirname(os.path.realpath(__file__)), "..", "layout")
 out.write(os.path.join(LAY, "hier_test.gds"), GDS_OPTS)
 print("wrote layout/hier_test.gds")
 
-# The bare standard cell as well, as the device-bearing reference next to hier_test. In the
-# sg13g2 bench this layout is committed without a generator, so "make layouts" never
-# reproduces it and "make layouts-check" cannot notice: it diffs a copy of layout/ against the
-# regenerated one, and a file nothing rewrites matches itself. Writing it here closes that.
+# The bare standard cell as well, as the device-bearing reference next to hier_test. In the sg13g2 bench this layout is committed without a generator, so "make layouts" never reproduces it and "make layouts-check" cannot notice: it diffs a copy of layout/ against the regenerated one, and a file nothing rewrites matches itself. Writing it here closes that.
 bare = pya.Layout()
 bare.dbu = src.dbu
 bare_top = bare.create_cell(CELL)

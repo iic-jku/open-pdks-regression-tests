@@ -3,10 +3,8 @@
 # Johannes Kepler University, Department for Integrated Circuits
 # SPDX-License-Identifier: Apache-2.0
 #
-# Run the kpex FasterCap engine over the bench, at the coarse default triangulation
-# and at a refined one, so the mesh sensitivity of every number is visible.
-# Note: FasterCap runs in auto mode (-a<tolerance>), which overrides -m and -d, so
-# kpex's --mesh has no effect. --delaunay_amax is the knob that discretises the geometry.
+# Run the kpex FasterCap engine over the bench, at the coarse default triangulation and at a refined one, so the mesh sensitivity of every number is visible.
+# Note: FasterCap runs in auto mode (-a<tolerance>), which overrides -m and -d, so kpex's --mesh has no effect. --delaunay_amax is the knob that discretises the geometry.
 cd "$(dirname "$0")/.." || exit 1
 OUT=${OUT:-kpex_bench}
 AMAX_LIST=${AMAX_LIST:-"50 2"}

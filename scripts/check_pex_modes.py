@@ -1,16 +1,9 @@
 # SPDX-FileCopyrightText: 2026 Julian Schwarz, Simon Dorrer, and Harald Pretl
 # Johannes Kepler University, Department for Integrated Circuits
 # SPDX-License-Identifier: Apache-2.0
-# Description: Check that a full-RC PEX netlist connects devices and ports like the C-coupled
-# netlist of the same cell. Run by the magic-pex and klayout-pex targets of common.mk for
-# EXT_MODE=3, after check_pex_ports.py.
+# Description: Check that a full-RC PEX netlist connects devices and ports like the C-coupled netlist of the same cell. Run by the magic-pex and klayout-pex targets of common.mk for EXT_MODE=3, after check_pex_ports.py.
 #
-# check_pex_ports.py only asks whether every port reaches some element. A full-RC netlist can
-# pass that and still be wrong: two ports joined through resistors, or a device terminal that
-# no longer reaches its port while other elements keep the port busy. Both show up against
-# the C-coupled netlist (EXT_MODE=2), which has the same devices without the resistance
-# network: in the full-RC netlist every node is merged with the nodes it reaches through
-# resistors, and each device terminal is then mapped to the ports of its net.
+# check_pex_ports.py only asks whether every port reaches some element. A full-RC netlist can pass that and still be wrong: two ports joined through resistors, or a device terminal that no longer reaches its port while other elements keep the port busy. Both show up against the C-coupled netlist (EXT_MODE=2), which has the same devices without the resistance network: in the full-RC netlist every node is merged with the nodes it reaches through resistors, and each device terminal is then mapped to the ports of its net.
 import argparse
 import os
 import sys
@@ -33,15 +26,12 @@ def top_block(path):
 
 
 def pins(block):
-    """The pins of a block. kpex names a port of several shorted pins "D|S" in its C-decoupled
-    and C-coupled netlists and keeps D and S as ports of the full-RC one, so such a port stands
-    for its pins."""
+    """The pins of a block. kpex names a port of several shorted pins "D|S" in its C-decoupled and C-coupled netlists and keeps D and S as ports of the full-RC one, so such a port stands for its pins."""
     return [pin for port in block[1] for pin in port.split("|")]
 
 
 def connections(block, keep):
-    """Merge the nodes joined through resistors. Return (net of a node, ports of each net, Counter of
-    devices with the ports in `keep` that each terminal reaches)."""
+    """Merge the nodes joined through resistors. Return (net of a node, ports of each net, Counter of devices with the ports in `keep` that each terminal reaches)."""
     _, ports, elements = block
     net = Union()
     for port in ports:
@@ -74,10 +64,7 @@ def fmt(device):
 def compare(rc_path, cc_path):
     """Return the list of differences between the full-RC and the C-coupled netlist.
 
-    The C-coupled netlist writes one port per net: a net with two pins keeps one name. The
-    full-RC netlist keeps both and puts the resistance between them. So the ports of the
-    C-coupled netlist are the reference: a port only the full-RC netlist has must reach exactly
-    one of them through resistors, and two of them joined through resistors are a short."""
+    The C-coupled netlist writes one port per net: a net with two pins keeps one name. The full-RC netlist keeps both and puts the resistance between them. So the ports of the C-coupled netlist are the reference: a port only the full-RC netlist has must reach exactly one of them through resistors, and two of them joined through resistors are a short."""
     rc, cc = top_block(rc_path), top_block(cc_path)
     if rc is None or cc is None:
         return [f"{rc_path if rc is None else cc_path}: no subcircuit found"]

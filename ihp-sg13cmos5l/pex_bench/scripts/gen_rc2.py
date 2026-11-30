@@ -5,15 +5,13 @@
 import os, pya
 OUT = os.path.join(os.path.dirname(os.path.realpath(__file__)), "..", "layout")
 
-# KLayout stamps the wall clock into the GDS header unless this is off, which would make every
-# regenerated layout differ from the committed one. "make layouts-check" asserts they match.
+# KLayout stamps the wall clock into the GDS header unless this is off, which would make every regenerated layout differ from the committed one. "make layouts-check" asserts they match.
 GDS_OPTS = pya.SaveLayoutOptions()
 GDS_OPTS.gds2_write_timestamps = False
 ly = pya.Layout(); ly.dbu = 0.001
 top = ly.create_cell("rc_tee_pair_m1")
 lm = ly.layer(8, 0); lp = ly.layer(8, 2)
-# Two parallel 0.5 um wires 0.2 um apart, each with a stub so both nets branch
-# and therefore qualify for resistance extraction at the default threshold.
+# Two parallel 0.5 um wires 0.2 um apart, each with a stub so both nets branch and therefore qualify for resistance extraction at the default threshold.
 shapes = [(0.0, 0.0, 0.5, 200.0), (-20.0, 100.0, 0.0, 100.5),
           (0.7, 0.0, 1.2, 200.0), (1.2, 100.0, 21.2, 100.5)]
 for b in shapes:

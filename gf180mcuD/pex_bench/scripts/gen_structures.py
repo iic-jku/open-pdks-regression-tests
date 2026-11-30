@@ -10,20 +10,17 @@ import pya
 
 OUT = os.path.join(os.path.dirname(os.path.realpath(__file__)), "..", "layout")
 
-# KLayout stamps the wall clock into the GDS header unless this is off, which would make every
-# regenerated layout differ from the committed one. "make layouts-check" asserts they match.
+# KLayout stamps the wall clock into the GDS header unless this is off, which would make every regenerated layout differ from the committed one. "make layouts-check" asserts they match.
 GDS_OPTS = pya.SaveLayoutOptions()
 GDS_OPTS.gds2_write_timestamps = False
 os.makedirs(OUT, exist_ok=True)
 
 DBU = 0.001
 
-# GDS numbers from libs.tech/klayout/tech/gf180mcu.map, pin datatype 10 carries the pin boxes
-# and the port labels.
+# GDS numbers from libs.tech/klayout/tech/gf180mcu.map, pin datatype 10 carries the pin boxes and the port labels.
 #
 # Five conductors, m5 being the thick top metal (40 mOhm/sq against 90 for the thin ones).
-# It is called m5 and not tm1 as in the IHP PDKs because that is what this PDK calls it
-# everywhere: Metal5 in libs.tech/klayout/tech/gf180mcu.map, allm5/metal5 in the Magic deck.
+# It is called m5 and not tm1 as in the IHP PDKs because that is what this PDK calls it everywhere: Metal5 in libs.tech/klayout/tech/gf180mcu.map, allm5/metal5 in the Magic deck.
 # There is no separate TopMetal layer here and no skipped count, so m5 is unambiguous.
 # The pin datatype is 10 in this PDK, not 2 as in the IHP ones.
 # (metal GDS, metal datatype, pin GDS, pin datatype)
@@ -52,8 +49,7 @@ class Build:
             pya.DBox(x0, y0, x1, y1))
 
     def port(self, metal, name, xc, yc, size=0.2):
-        # A pin box plus a text on the same layer/datatype. The pin datatype is OR'ed into
-        # the metal by the cifinput rules, so keep the box inside the drawn shape.
+        # A pin box plus a text on the same layer/datatype. The pin datatype is OR'ed into the metal by the cifinput rules, so keep the box inside the drawn shape.
         _, _, pnum, pdt = METAL[metal]
         lay = self._lay(pnum, pdt)
         h = size / 2.0
@@ -68,8 +64,7 @@ class Build:
 
 
 # ---------------------------------------------------------------- A: area + perimeter to substrate
-# A wide plate (area dominated) and a thin wire (perimeter dominated) on the same layer,
-# 60 um apart so they do not couple. Two shapes give two equations for areacap and perimc.
+# A wide plate (area dominated) and a thin wire (perimeter dominated) on the same layer, 60 um apart so they do not couple. Two shapes give two equations for areacap and perimc.
 A_PLATE = (0.0, 0.0, 50.0, 50.0)       # A = 2500 um2, P = 200 um
 A_WIRE = (0.0, 110.0, 0.5, 160.0)      # A = 25 um2,   P = 101 um
 
@@ -82,8 +77,7 @@ for m in METAL:
     b.write()
 
 # ---------------------------------------------------------------- B: vertical overlap between layers
-# Small top plate fully inside a large bottom plate: the top plate sees only the bottom plate,
-# so its area cap and its edge fringe both land on the bottom net.
+# Small top plate fully inside a large bottom plate: the top plate sees only the bottom plate, so its area cap and its edge fringe both land on the bottom net.
 PAIRS = [("m1", "m2"), ("m2", "m3"), ("m3", "m4"), ("m4", "m5"),
          ("m1", "m3"), ("m1", "m5")]
 
