@@ -487,7 +487,7 @@ for PDK in $PDKS; do
 			echo
 			echo "## When to redo this"
 			echo
-			echo "The other three columns are recomputed on every \`make pex-bench\`; this one is not."
+			echo "The other three columns are recomputed on every \`make pex-bench\`, this one is not."
 			echo "Rerun this script when any of the following changes, and commit the result together"
 			echo "with a fresh \`make pex-bench-expected\`:"
 			echo
