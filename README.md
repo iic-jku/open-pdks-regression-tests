@@ -13,7 +13,10 @@
 Institute for Integrated Circuits and Quantum Computing, Johannes Kepler University (JKU), Linz, Austria
 
 > [!IMPORTANT]
-> This repository requires the [IIC-OSIC-TOOLS](https://github.com/iic-jku/IIC-OSIC-TOOLS) container with tag `2026.11` or later.
+> This repository requires the [IIC-OSIC-TOOLS](https://github.com/iic-jku/IIC-OSIC-TOOLS) container with tag `2026.12` or later. Until that tag is out, use the nightly image `ghcr.io/iic-jku/iic-osic-tools:nightly`.
+
+> [!NOTE]
+> The lists of known failures follow the nightly image `ghcr.io/iic-jku/iic-osic-tools:nightly`, which the [CI](#continuous-integration) tests. The tag `2026.11` is too old for them: its open_pdks `1689ac3` predates the 1.0.620 that the `gf180mcuD` and `sky130A` lists and PEX benches follow, its Magic 8.3.706 and kpex 0.11.1 predate the fixes of `sky130_short1:magic-pex3` and `gf180_sc_diode:klayout-pex3`, and its `sak-lvs.sh` runs the `gf180mcuD` KLayout deck without the `combine` switch of [iic-jku/IIC-OSIC-TOOLS#491](https://github.com/iic-jku/IIC-OSIC-TOOLS/pull/491).
 
 <table>
   <tr>
@@ -73,10 +76,10 @@ The [IIC-OSIC-TOOLS](https://github.com/iic-jku/IIC-OSIC-TOOLS) run parts of thi
 
 | PDK | Cells | PEX bench layouts | CI | IIC-OSIC-TOOLS test | Documentation |
 | --- | :---: | :---: | --- | --- | --- |
-| `ihp-sg13g2` | 42 | 63 | [![Regression ihp-sg13g2](https://github.com/iic-jku/open-pdks-regression-tests/actions/workflows/regression-ihp-sg13g2.yml/badge.svg?branch=main)](https://github.com/iic-jku/open-pdks-regression-tests/actions/workflows/regression-ihp-sg13g2.yml) | 26, 35 | [README](ihp-sg13g2/README.md), [known issues](ihp-sg13g2/KNOWN_ISSUES.md), [expected fails](ihp-sg13g2/EXPECTED_FAILS.md), [findings](ihp-sg13g2/FINDINGS.md), [PEX bench](ihp-sg13g2/pex_bench/README.md) |
-| `ihp-sg13cmos5l` | 32 | 54 | [![Regression ihp-sg13cmos5l](https://github.com/iic-jku/open-pdks-regression-tests/actions/workflows/regression-ihp-sg13cmos5l.yml/badge.svg?branch=main)](https://github.com/iic-jku/open-pdks-regression-tests/actions/workflows/regression-ihp-sg13cmos5l.yml) | 31, 35 | [README](ihp-sg13cmos5l/README.md), [known issues](ihp-sg13cmos5l/KNOWN_ISSUES.md), [expected fails](ihp-sg13cmos5l/EXPECTED_FAILS.md), [findings](ihp-sg13cmos5l/FINDINGS.md), [PEX bench](ihp-sg13cmos5l/pex_bench/README.md) |
-| `gf180mcuD` | 68 | 50 | [![Regression gf180mcuD](https://github.com/iic-jku/open-pdks-regression-tests/actions/workflows/regression-gf180mcuD.yml/badge.svg?branch=main)](https://github.com/iic-jku/open-pdks-regression-tests/actions/workflows/regression-gf180mcuD.yml) | 47, 35 | [README](gf180mcuD/README.md), [known issues](gf180mcuD/KNOWN_ISSUES.md), [expected fails](gf180mcuD/EXPECTED_FAILS.md), [findings](gf180mcuD/FINDINGS.md), [PEX bench](gf180mcuD/pex_bench/README.md) |
-| `sky130A` | 79 | 58 | [![Regression sky130A](https://github.com/iic-jku/open-pdks-regression-tests/actions/workflows/regression-sky130A.yml/badge.svg?branch=main)](https://github.com/iic-jku/open-pdks-regression-tests/actions/workflows/regression-sky130A.yml) | 48, 35 | [README](sky130A/README.md), [known issues](sky130A/KNOWN_ISSUES.md), [expected fails](sky130A/EXPECTED_FAILS.md), [findings](sky130A/FINDINGS.md), [PEX bench](sky130A/pex_bench/README.md) |
+| `ihp-sg13g2` | 44 | 63 | [![Regression ihp-sg13g2](https://github.com/iic-jku/open-pdks-regression-tests/actions/workflows/regression-ihp-sg13g2.yml/badge.svg?branch=main)](https://github.com/iic-jku/open-pdks-regression-tests/actions/workflows/regression-ihp-sg13g2.yml) | 26, 35 | [README](ihp-sg13g2/README.md), [known issues](ihp-sg13g2/KNOWN_ISSUES.md), [expected fails](ihp-sg13g2/EXPECTED_FAILS.md), [findings](ihp-sg13g2/FINDINGS.md), [PEX bench](ihp-sg13g2/pex_bench/README.md) |
+| `ihp-sg13cmos5l` | 34 | 54 | [![Regression ihp-sg13cmos5l](https://github.com/iic-jku/open-pdks-regression-tests/actions/workflows/regression-ihp-sg13cmos5l.yml/badge.svg?branch=main)](https://github.com/iic-jku/open-pdks-regression-tests/actions/workflows/regression-ihp-sg13cmos5l.yml) | 31, 35 | [README](ihp-sg13cmos5l/README.md), [known issues](ihp-sg13cmos5l/KNOWN_ISSUES.md), [expected fails](ihp-sg13cmos5l/EXPECTED_FAILS.md), [findings](ihp-sg13cmos5l/FINDINGS.md), [PEX bench](ihp-sg13cmos5l/pex_bench/README.md) |
+| `gf180mcuD` | 70 | 50 | [![Regression gf180mcuD](https://github.com/iic-jku/open-pdks-regression-tests/actions/workflows/regression-gf180mcuD.yml/badge.svg?branch=main)](https://github.com/iic-jku/open-pdks-regression-tests/actions/workflows/regression-gf180mcuD.yml) | 47, 35 | [README](gf180mcuD/README.md), [known issues](gf180mcuD/KNOWN_ISSUES.md), [expected fails](gf180mcuD/EXPECTED_FAILS.md), [findings](gf180mcuD/FINDINGS.md), [PEX bench](gf180mcuD/pex_bench/README.md) |
+| `sky130A` | 81 | 58 | [![Regression sky130A](https://github.com/iic-jku/open-pdks-regression-tests/actions/workflows/regression-sky130A.yml/badge.svg?branch=main)](https://github.com/iic-jku/open-pdks-regression-tests/actions/workflows/regression-sky130A.yml) | 48, 35 | [README](sky130A/README.md), [known issues](sky130A/KNOWN_ISSUES.md), [expected fails](sky130A/EXPECTED_FAILS.md), [findings](sky130A/FINDINGS.md), [PEX bench](sky130A/pex_bench/README.md) |
 
 The README of each folder documents every target, the regression rules, and the status of every cell. `KNOWN_ISSUES.md` explains the cause of each known failure and links the upstream issue where there is one, `EXPECTED_FAILS.md` describes what is broken in each cell that is broken on purpose, and `FINDINGS.md` collects the things in the PDK that are easy to get wrong when drawing these devices.
 
@@ -95,7 +98,7 @@ make -C ihp-sg13g2 magic-lvs CELL=sg13_lv_nmos_tap     # one step on one cell
 make -C ihp-sg13g2 pex-bench                           # the PEX bench, against the expected values
 ```
 
-Each folder switches the shell to its own PDK with `sak-pdk`, so the PDK selected in the container does not matter. Run make from inside the folder or with `-C <pdk>`. `make -f <pdk>/Makefile` does not work, because the relative paths would then resolve against the current directory. Generated netlists and reports land in `<pdk>/netlist/` and `<pdk>/verification/`, and `make -C <pdk> clean` removes them.
+Each folder switches make to its own PDK with `sak-pdk-script.sh` (the PDK guard of `common.mk`), so the PDK selected in the container does not matter. Run make from inside the folder or with `-C <pdk>`. `make -f <pdk>/Makefile` does not work, because the relative paths would then resolve against the current directory. Generated netlists and reports land in `<pdk>/netlist/` and `<pdk>/verification/`, and `make -C <pdk> clean` removes them.
 
 
 ## Regression Steps
@@ -156,7 +159,7 @@ Issues filed while building these tests:
 | Project | Issues |
 | --- | --- |
 | [Magic](https://github.com/RTimothyEdwards/magic) | [#532](https://github.com/RTimothyEdwards/magic/issues/532) full-RC crash on an `ihp-sg13g2` layout, [#552](https://github.com/RTimothyEdwards/magic/issues/552) LVS and PEX of the IHP MOM capacitors, [#557](https://github.com/RTimothyEdwards/magic/issues/557) five parasitic extraction defects on `ihp-sg13g2`, with the PEX bench as the reproducer |
-| [klayout-pex](https://github.com/iic-jku/klayout-pex) | [#156](https://github.com/iic-jku/klayout-pex/issues/156) and [#197](https://github.com/iic-jku/klayout-pex/issues/197) capacitance test patterns for `gf180mcuD` and `ihp-sg13g2`, [#198](https://github.com/iic-jku/klayout-pex/issues/198) `--mesh` ignored and duplicated resistors in RC mode, [#587](https://github.com/iic-jku/klayout-pex/issues/587) a `sky130A` varactor in a child cell, [#588](https://github.com/iic-jku/klayout-pex/issues/588) the `sky130A` 11 V NPN on KLayout 0.30, [#589](https://github.com/iic-jku/klayout-pex/issues/589) cells with a device that has no model, [#590](https://github.com/iic-jku/klayout-pex/issues/590) the `gf180mcuD` Schottky diode in RC mode |
+| [kpex](https://github.com/iic-jku/kpex) | [#156](https://github.com/iic-jku/kpex/issues/156) and [#197](https://github.com/iic-jku/kpex/issues/197) capacitance test patterns for `gf180mcuD` and `ihp-sg13g2`, [#198](https://github.com/iic-jku/kpex/issues/198) `--mesh` ignored and duplicated resistors in RC mode, [#587](https://github.com/iic-jku/kpex/issues/587) a `sky130A` varactor in a child cell, [#588](https://github.com/iic-jku/kpex/issues/588) the `sky130A` 11 V NPN on KLayout 0.30, [#589](https://github.com/iic-jku/kpex/issues/589) cells with a device that has no model, [#590](https://github.com/iic-jku/kpex/issues/590) the `gf180mcuD` Schottky diode in RC mode |
 | [gdscheck](https://github.com/aesc-silicon/gdscheck) | [#63](https://github.com/aesc-silicon/gdscheck/issues/63) `V1.b1` to `V4.b1` on the IHP MOM capacitor, [#64](https://github.com/aesc-silicon/gdscheck/issues/64) `PP.6` and `NP.6` on the butted taps of `gf180mcuD`, [#65](https://github.com/aesc-silicon/gdscheck/issues/65) `MIMTM.10` missed outside the MIM top plate |
 | [Xschem](https://github.com/StefanSchippers/xschem) | [#465](https://github.com/StefanSchippers/xschem/issues/465) rounding precision of device properties in LVS netlists |
 
@@ -183,7 +186,7 @@ The four regression workflows share the job in [`regression-common.yml`](.github
 ├── common.mk                  # every target, included by the Makefile of each PDK folder
 ├── scripts/                   # PEX port and mode checks, FasterCap reference helper
 ├── ihp-sg13g2/                # one folder per PDK, all four with the same structure
-│   ├── Makefile               # PDK selection, KNOWN_FAILS, EXPECTED_FAILS, KNOWN_FALSE_PASSES
+│   ├── Makefile               # REQUIRED_PDK, KNOWN_FAILS, EXPECTED_FAILS, KNOWN_FALSE_PASSES
 │   ├── README.md              # targets, regression rules, status of every cell
 │   ├── KNOWN_ISSUES.md        # why each KNOWN_FAILS and KNOWN_FALSE_PASSES entry is there
 │   ├── EXPECTED_FAILS.md      # what is broken in each cell broken on purpose

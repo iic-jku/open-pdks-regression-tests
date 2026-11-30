@@ -43,6 +43,10 @@ The `sky130.lvs` deck reads such lines as devices only with `-rd convert_subckts
 
 Inside HVI a tap butted to diffusion has to reach at least 0.7 um away from the butting edge (`hvdifftap.16`, "Min width tap butting diff on one or two sides", and the figure of the rule measures across the tap, like `difftap.4` and `difftap.5` for a tap bound by one or two diffusions). The bulk tie of the PCell reaches 0.45 um (`nfet`) or 0.39 um (`pfet`), and its `grw` parameter does not change that. The `_tap` cells of the MV devices (`nfet_03v3_nvt`, `nfet_05v0_nvt`, `nfet_g5v0d10v5`, `pfet_g5v0d10v5`) extend the tap to 0.7 um in the top cell, with its implant (0.125 um, `n/psd.5b`), HVI (0.18 um, `hvdifftap.22`) and, for the PMOS, the HV Nwell (0.33 um, `hvdifftap.19`).
 
+## Gate contacts of several fingers sit in two rows
+
+With `nf > 1` the `nfet` and `pfet` PCells put the poly contacts of neighbouring gates at two heights, also with `gate_con_pos = top`, and draw no strap between the fingers. A met1 bar at the height of the first contact connects only every second gate, and LVS then sees several gate nets. The `_nf` cells cover both rows with one met1 bar.
+
 ## NPC around the poly contacts
 
 The `nfet`, `pfet` and `cap_var` PCells draw NPC closer around their poly contacts than `licon.15` allows: in `nfet_01v8` and `cap_var_lvt` 0.06 um beside and 0.09 um above and below the 0.17 um contact, where the rule asks for 0.1 um. The cells add an NPC box 0.1 um around every poly contact. Neither DRC of the regression sees the difference, see above.

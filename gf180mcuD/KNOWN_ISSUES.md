@@ -4,7 +4,7 @@ Every entry of `KNOWN_FAILS` and `KNOWN_FALSE_PASSES` in the [Makefile](Makefile
 
 Observed on the IIC-OSIC-TOOLS nightly image of 2026-10-22 (digest `sha256:4d34e47a6121`) with KLayout 0.30.12, Magic 8.3.685 and Netgen 1.5.325, PDK open_pdks `1689ac3`. Line numbers refer to the files of that PDK version: the Magic tech file `libs.tech/magic/gf180mcuD.tech` and the KLayout rule decks under `libs.tech/klayout/tech/`.
 
-The LVS entries are for a `sak-lvs.sh` that fails Magic + Netgen LVS on property errors. With the `sak-lvs.sh` of the image above, `magic-lvs` of the four small diode cells in [EXPECTED_FAILS.md](EXPECTED_FAILS.md) is a `FALSE PASS`.
+The LVS entries are for a `sak-lvs.sh` that fails Magic + Netgen LVS on property errors. With the `sak-lvs.sh` of the image above, `magic-lvs` of the four small diode cells in [EXPECTED_FAILS.md](EXPECTED_FAILS.md) is a `FALSE PASS`. The `klayout-lvs` entries are for a `sak-lvs.sh` that sets the deck switches `combine` and `top_lvl_pins` ([iic-jku/IIC-OSIC-TOOLS#491](https://github.com/iic-jku/IIC-OSIC-TOOLS/pull/491)). With an older one `klayout-lvs` of `gf180_sc_diode`, `gf180_nfet_03v3_nf4` and `gf180_pfet_03v3_nf3` fails.
 
 KLayout DRC and gdscheck DRC pass on every cell that is not broken on purpose. Every `magic-drc` entry is a cell both pass and Magic does not.
 
@@ -14,7 +14,7 @@ KLayout DRC and gdscheck DRC pass on every cell that is not broken on purpose. E
 
 The `Bulk Tie` option of the `gf180mcu` `nfet` PCell butts the P+ tie against the source. COMP is silicided, so source and bulk are one net, and the schematic says so (bulk tied to the source, pins D, S and G). The cell leaves out the Metal1 strap between the source contact and the tie contact that `gf180_nfet_03v3_tap` has, so the butted junction is the only connection.
 
-Magic + Netgen LVS joins the two and passes: its tech file connects butted N+ and P+ diffusion since [open_pdks#492](https://github.com/RTimothyEdwards/open_pdks/issues/492). The KLayout deck does not: it derives `nsd` and `ptap` as separate layers and connects each of them only to `contact` (`rule_decks/general_connections.lvs`), never to each other. The extracted transistor then has its bulk on `SUB` instead of on the source, and the netlists do not match.
+Magic + Netgen LVS joins the two and passes: its tech file connects butted N+ and P+ diffusion since [open_pdks#492](https://github.com/fossi-foundation/open-pdks/issues/492). The KLayout deck does not: it derives `nsd` and `ptap` as separate layers and connects each of them only to `contact` (`rule_decks/general_connections.lvs`), never to each other. The extracted transistor then has its bulk on `SUB` instead of on the source, and the netlists do not match.
 
 The cell exists to show this. Once the deck connects butted diffusions, the step passes and the entry has to go.
 
@@ -74,18 +74,18 @@ The Magic tech file extracts these resistors from the tile types `rnds`, `rpds` 
 
 KLayout LVS extracts all three and passes.
 
-## KLayout LVS, Magic + Netgen LVS and Magic DRC fail on `gf180_sc_diode`
+## Magic + Netgen LVS and Magic DRC fail on `gf180_sc_diode`
 
-`KNOWN_FAILS` entries: `gf180_sc_diode:klayout-lvs`, `gf180_sc_diode:magic-lvs`, `gf180_sc_diode:magic-drc`
+`KNOWN_FAILS` entries: `gf180_sc_diode:magic-lvs`, `gf180_sc_diode:magic-drc`
 
 The cell is kept as a finding: the `gf180mcu` `sc_diode` PCell, the KLayout deck and Magic disagree on what the Schottky diode is. The PCell draws the anode, 0.62 x 1.0 um of COMP without implant, between two N+ cathode stripes with a 0.28 um gap on each side, all under the Schottky marker (241/0) in DNWELL. The schematic follows that geometry: one `sc_diode` with the anode area, `r_w=0.62u r_l=1u`.
 
-- **KLayout** (`rule_decks/diode_extraction.lvs`, lines 209-224) takes the marker as the P terminal and each cathode stripe as an N terminal and extracts two diodes, `D$1 A C sc_diode A=0.36P P=2.72U` and `D$2` alike: the areas are those of the cathode stripes, and `combine` is off.
+- **KLayout** (`rule_decks/diode_extraction.lvs`, lines 209-224) takes the marker as the P terminal and each cathode stripe as an N terminal and extracts two diodes, `D$1 A C sc_diode A=0.36P P=2.72U` and `D$2` alike: the areas are those of the cathode stripes. Since [iic-jku/IIC-OSIC-TOOLS#491](https://github.com/iic-jku/IIC-OSIC-TOOLS/pull/491) `sak-lvs.sh` sets the deck's `combine` switch, which folds the two into one diode, and KLayout LVS passes because it does not compare the diode area (see below). The pass says nothing about the extracted area.
 - **Magic** builds `schottky` as `SCHOTTKY and DIFF` without implants, then `grow 140` / `shrink 140` (`libs.tech/magic/gf180mcuD.tech`, line 1598), which closes exactly the 0.28 um gaps. It extracts three diodes: `D0 A C sc_diode area=0.18p` and two more, `area=0.28p` each, whose anodes are the gaps, on nets of their own.
 
 The PDK has neither a Magic generator nor an LVS test case for this device.
 
-The layout meets the Schottky rules SK.1 to SK.17 of the [design manual, section 10.14](https://gf180mcu-pdk.readthedocs.io/en/latest/physical_verification/design_manual/drm_10_14.html), measured on the drawn geometry. The anode is 0.62 um wide (SK.16, minimum and maximum 0.62 um) and 0.28 um from each cathode COMP (SK.5, minimum and maximum 0.28 um). DNWELL encloses the anode by 1.40 um (SK.9, minimum 1.4 um), and the marker is 3.7 um from the nearest PCOMP (SK.10, minimum 0.8 um). The manual also defines the device: for LVS, the diode area is the COMP under the marker without N+ and P+ implant. The PCell and the schematic follow that definition and both extractions do not, so the three steps stay in `KNOWN_FAILS`.
+The layout meets the Schottky rules SK.1 to SK.17 of the [design manual, section 10.14](https://gf180mcu-pdk.readthedocs.io/en/latest/physical_verification/design_manual/drm_10_14.html), measured on the drawn geometry. The anode is 0.62 um wide (SK.16, minimum and maximum 0.62 um) and 0.28 um from each cathode COMP (SK.5, minimum and maximum 0.28 um). DNWELL encloses the anode by 1.40 um (SK.9, minimum 1.4 um), and the marker is 3.7 um from the nearest PCOMP (SK.10, minimum 0.8 um). The manual also defines the device: for LVS, the diode area is the COMP under the marker without N+ and P+ implant. The PCell and the schematic follow that definition and both extractions do not. The two Magic steps stay in `KNOWN_FAILS`, and KLayout LVS passes only because it compares no diode area.
 
 Upstream: the open draft [gf180mcu_fd_pv#37](https://github.com/fossi-foundation/globalfoundries-pdk-libs-gf180mcu_fd_pv/pull/37) changes the KLayout extraction: the COMP without Nplus under the marker becomes the P terminal and, inside a DNWELL, the DNWELL the N terminal. Not tested on this cell.
 

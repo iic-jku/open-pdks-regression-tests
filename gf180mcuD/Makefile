@@ -1,4 +1,4 @@
-# gf180mcuD regression design: PDK selection and known failures.
+# gf180mcuD regression design: PDK guard and known failures.
 # Every target lives in ../common.mk, run with "make <target>" from this directory.
 #
 # SPDX-FileCopyrightText: 2026 Julian Schwarz, Simon Dorrer, and Harald Pretl
@@ -10,15 +10,20 @@ MAKEFILE_DIR := $(patsubst %/,%,$(dir $(realpath $(firstword $(MAKEFILE_LIST))))
 
 # PDK this design is verified against. common.mk switches the environment to it
 # via sak-pdk, so make in here can never verify against another PDK.
-EXPECTED_PDK := gf180mcuD
+REQUIRED_PDK := gf180mcuD
 
 # Cell name for the single-cell targets (default: top-level cell)
 # Override with: make <target> CELL=<cellname>
 CELL ?= gf180_nfet_03v3_tap
 
-# The gf180mcuD KLayout LVS wrapper writes <cell>.cir, not <cell>_extracted.cir
-# like the IHP wrappers do (libs.tech/klayout/tech/lvs/run_lvs.py:347).
+# sak-lvs.sh -k runs the gf180mcuD KLayout deck directly, which writes <cell>.cir, not <cell>_extracted.cir
+# like the IHP wrappers do.
 KLAYOUT_EXT_CIR = $(CELL).cir
+
+# make help: gf180mcuD has no gdscheck precheck suite, and its KLayout DRC runs as one process with DRC_JOBS threads.
+GDSCHECK_SUITE_HELP := core|main|density|antenna|recommended
+GDSCHECK_DECKS_HELP := contact,via
+DRC_JOBS_HELP := sets the KLayout DRC and gdscheck threads (default: 4 for KLayout or fewer, gdscheck on every CPU)
 
 # Steps of regression that do not simply pass. ../common.mk has the entry syntax and what
 # each outcome is reported as.
@@ -27,7 +32,7 @@ KLAYOUT_EXT_CIR = $(CELL).cir
 #   KNOWN_FALSE_PASSES  the cell is broken on purpose, but a tool bug lets the step pass
 #                       (KNOWN_ISSUES.md)
 KNOWN_FAILS ?= gf180_nfet_03v3_tap_nostrap:klayout-lvs gf180_cap_nmos_03v3_nofmt:klayout-lvs \
-	gf180_diode_dw2ps:klayout-lvs gf180_diode_pw2dw:klayout-lvs gf180_sc_diode:klayout-lvs \
+	gf180_diode_dw2ps:klayout-lvs gf180_diode_pw2dw:klayout-lvs \
 	gf180_combined_cmim_ontop:klayout-lvs \
 	gf180_cap_pmos_03v3_b:magic-lvs gf180_cap_pmos_06v0_b:magic-lvs gf180_nfet_03v3_tap_poly2pin:magic-lvs \
 	gf180_diode_nw2ps_03v3:magic-lvs gf180_diode_nw2ps_06v0:magic-lvs \
@@ -68,3 +73,8 @@ FASTERCAP ?= 0
 pex-bench: ## Run the PEX bench, Magic and kpex 2.5D against expected values (usage: make pex-bench [FASTERCAP=1])
 	$(MAKE) -C $(MAKEFILE_DIR)/pex_bench pex-bench FASTERCAP=$(FASTERCAP)
 .PHONY: pex-bench
+
+clean-all: ## Delete all generated files of this folder and of the PEX bench in pex_bench/
+	$(MAKE) clean
+	$(MAKE) -C $(MAKEFILE_DIR)/pex_bench pex-bench-clean
+.PHONY: clean-all

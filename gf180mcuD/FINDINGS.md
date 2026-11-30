@@ -20,6 +20,8 @@ The `Bulk Tie` of the `gf180mcu` `nfet`/`pfet` PCells is butted against the sour
 
 **Work-around:** Tie the bulk to the source in the schematic, as the `_tap` cells do, and strap the tie contact to the source contact in Metal1. Without the strap only Magic sees the connection, see `gf180_nfet_03v3_tap_nostrap` in [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
 
+With several fingers the tie butts the rightmost source or drain terminal, so with an odd `nf` the leftmost terminal is the drain. The PCells draw no strap between the fingers, the `_nf` cells add one for the sources, the drains and the gates.
+
 ## Guard Ring option of the gdsfactory PCells
 
 `bulk = "Guard Ring"` of the `gf180mcu` `nfet` draws the ring COMP, implant and contacts but no Metal1, and the device inside violates 11 rule classes (33 errors: `CO.6`, `CO.10`, `DF.3b`, `NP.3d/3e`, `NP.5a/5b`, `PL.6`, `PP.3d/3e`, `PP.12`). Magic DRC fails it too, with nine rule classes of its own (61 markers, among them `PL.6`, `PL.4` and `CO.4`). `CO.6` of the nfet with guard ring is reported in [gf180mcu_fd_pr#2](https://github.com/fossi-foundation/globalfoundries-pdk-libs-gf180mcu_fd_pr/issues/2#issuecomment-2980213618).
