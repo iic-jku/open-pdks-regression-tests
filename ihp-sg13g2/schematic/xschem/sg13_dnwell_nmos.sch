@@ -24,9 +24,9 @@ l=8.0u
 w=8.0u
 spiceprefix=X
 }
-C {iopin.sym} 1180 -790 1 0 {name=p2 lab=VSS}
-C {iopin.sym} 1360 -910 1 0 {name=p1 lab=S}
-C {iopin.sym} 1100 -870 2 0 {name=p3 lab=VDD}
+C {devices/iopin.sym} 1180 -790 1 0 {name=p2 lab=VSS}
+C {devices/iopin.sym} 1360 -910 1 0 {name=p1 lab=S}
+C {devices/iopin.sym} 1100 -870 2 0 {name=p3 lab=VDD}
 C {sg13g2_pr/sg13_lv_nmos.sym} 1340 -1010 0 0 {name=M2
 l=0.13u
 w=0.15u
@@ -36,5 +36,5 @@ mm_ok=1
 model=sg13_lv_nmos
 spiceprefix=X
 }
-C {iopin.sym} 1300 -1010 2 0 {name=p4 lab=G}
-C {iopin.sym} 1360 -1060 3 0 {name=p5 lab=D}
+C {devices/iopin.sym} 1300 -1010 2 0 {name=p4 lab=G}
+C {devices/iopin.sym} 1360 -1060 3 0 {name=p5 lab=D}

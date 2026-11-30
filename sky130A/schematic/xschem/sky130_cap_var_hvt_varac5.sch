@@ -17,6 +17,6 @@ L=0.18
 VM=1
 spiceprefix=X
 }
-C {iopin.sym} 1300 -960 3 0 {name=p1 lab=C0}
-C {iopin.sym} 1300 -860 1 0 {name=p2 lab=C1}
-C {iopin.sym} 1240 -890 2 0 {name=p3 lab=B}
+C {devices/iopin.sym} 1300 -960 3 0 {name=p1 lab=C0}
+C {devices/iopin.sym} 1300 -860 1 0 {name=p2 lab=C1}
+C {devices/iopin.sym} 1240 -890 2 0 {name=p3 lab=B}

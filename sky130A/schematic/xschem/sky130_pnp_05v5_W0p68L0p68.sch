@@ -15,6 +15,6 @@ model=pnp_05v5_W0p68L0p68
 m=1
 spiceprefix=X
 }
-C {iopin.sym} 1300 -860 1 0 {name=p1 lab=C}
-C {iopin.sym} 1240 -910 2 0 {name=p2 lab=B}
-C {iopin.sym} 1300 -960 3 0 {name=p3 lab=E}
+C {devices/iopin.sym} 1300 -860 1 0 {name=p1 lab=C}
+C {devices/iopin.sym} 1240 -910 2 0 {name=p2 lab=B}
+C {devices/iopin.sym} 1300 -960 3 0 {name=p3 lab=E}

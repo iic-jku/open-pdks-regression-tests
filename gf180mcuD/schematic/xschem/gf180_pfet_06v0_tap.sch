@@ -28,6 +28,6 @@ sa=0 sb=0 sd=0
 model=pfet_06v0
 spiceprefix=X
 }
-C {iopin.sym} 1240 -980 3 0 {name=p1 lab=S}
-C {iopin.sym} 1240 -850 1 0 {name=p2 lab=D}
-C {iopin.sym} 1180 -900 2 0 {name=p3 lab=G}
+C {devices/iopin.sym} 1240 -980 3 0 {name=p1 lab=S}
+C {devices/iopin.sym} 1240 -850 1 0 {name=p2 lab=D}
+C {devices/iopin.sym} 1180 -900 2 0 {name=p3 lab=G}

@@ -7,7 +7,7 @@ F {}
 E {}
 T {3.3 V Inverter in a Deep N-Well} 1250 -1690 0 0 1 1 {hcenter=true}
 T {VSS ties the substrate.
-No device in this schematic connects to it.} 1070 -730 0 0 0.3 0.3 {}
+No device in this schematic connects to it.} 1070 -730 0 0 0.5 0.5 {}
 N 1170 -980 1170 -900 {}
 N 1110 -1010 1130 -1010 {}
 N 1110 -1010 1110 -940 {}
@@ -36,8 +36,8 @@ sa=0 sb=0 sd=0
 model=nfet_03v3
 spiceprefix=X
 }
-C {iopin.sym} 1170 -790 1 0 {name=p2 lab=S}
-C {iopin.sym} 1430 -790 0 0 {name=p5 lab=VSS}
+C {devices/iopin.sym} 1170 -790 1 0 {name=p2 lab=S}
+C {devices/iopin.sym} 1430 -790 0 0 {name=p5 lab=VSS}
 C {gf180mcu_fd_pr/pfet_03v3.sym} 1150 -1010 0 0 {name=M2
 L=0.28u
 W=0.42u
@@ -52,6 +52,6 @@ sa=0 sb=0 sd=0
 model=pfet_03v3
 spiceprefix=X
 }
-C {iopin.sym} 1170 -1060 3 0 {name=p1 lab=D}
-C {iopin.sym} 1070 -940 2 0 {name=p3 lab=G}
-C {iopin.sym} 1270 -1010 0 0 {name=p4 lab=VDD}
+C {devices/iopin.sym} 1170 -1060 3 0 {name=p1 lab=D}
+C {devices/iopin.sym} 1070 -940 2 0 {name=p3 lab=G}
+C {devices/iopin.sym} 1270 -1010 0 0 {name=p4 lab=VDD}

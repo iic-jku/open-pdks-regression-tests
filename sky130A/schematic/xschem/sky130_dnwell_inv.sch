@@ -7,7 +7,7 @@ F {}
 E {}
 T {1.8 V Inverter in a Deep N-Well} 1250 -1690 0 0 1 1 {hcenter=true}
 T {VSS ties the substrate.
-No device in this schematic connects to it.} 1080 -730 0 0 0.3 0.3 {}
+No device in this schematic connects to it.} 1080 -730 0 0 0.5 0.5 {}
 N 1180 -980 1180 -900 {}
 N 1120 -1010 1140 -1010 {}
 N 1120 -1010 1120 -940 {}
@@ -36,8 +36,8 @@ sa=0 sb=0 sd=0
 model=nfet_01v8
 spiceprefix=X
 }
-C {iopin.sym} 1180 -790 1 0 {name=p2 lab=S}
-C {iopin.sym} 1420 -790 0 0 {name=p5 lab=VSS}
+C {devices/iopin.sym} 1180 -790 1 0 {name=p2 lab=S}
+C {devices/iopin.sym} 1420 -790 0 0 {name=p5 lab=VSS}
 C {sky130_fd_pr/pfet_01v8.sym} 1160 -1010 0 0 {name=M2
 W=0.42
 L=0.15
@@ -52,6 +52,6 @@ sa=0 sb=0 sd=0
 model=pfet_01v8
 spiceprefix=X
 }
-C {iopin.sym} 1180 -1060 3 0 {name=p1 lab=D}
-C {iopin.sym} 1080 -940 2 0 {name=p3 lab=G}
-C {iopin.sym} 1280 -1010 0 0 {name=p4 lab=VDD}
+C {devices/iopin.sym} 1180 -1060 3 0 {name=p1 lab=D}
+C {devices/iopin.sym} 1080 -940 2 0 {name=p3 lab=G}
+C {devices/iopin.sym} 1280 -1010 0 0 {name=p4 lab=VDD}

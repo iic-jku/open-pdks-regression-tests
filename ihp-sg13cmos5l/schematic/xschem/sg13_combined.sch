@@ -116,9 +116,9 @@ model=sg13_lv_pmos
 lvs_model=rfpmos
 spiceprefix=X
 }
-C {iopin.sym} 400 -1470 2 0 {name=p2 lab=VDD}
-C {iopin.sym} 400 -350 2 0 {name=p3 lab=VSS}
-C {iopin.sym} 420 -910 2 0 {name=p4 lab=G}
+C {devices/iopin.sym} 400 -1470 2 0 {name=p2 lab=VDD}
+C {devices/iopin.sym} 400 -350 2 0 {name=p3 lab=VSS}
+C {devices/iopin.sym} 420 -910 2 0 {name=p4 lab=G}
 C {sg13g2_pr/dantenna.sym} 2160 -750 0 0 {name=D1
 model=dantenna
 l=0.78u
@@ -212,5 +212,5 @@ b=0
 m=1
 value="expr_eng(  ( 1.6e-4 / @w + 1360.0 * ( (@b + 1)* @l + ( 1.081*( @w - 0.04e-6 ) + 0.18e-6 )*@b ) / ( @w - 0.04e-6 ) ) / @m  )"
 }
-C {lab_pin.sym} 600 -790 1 0 {name=p1 sig_type=std_logic lab=VDD}
-C {lab_pin.sym} 600 -1030 3 0 {name=p7 sig_type=std_logic lab=VSS}
+C {devices/lab_pin.sym} 600 -790 0 0 {name=p1 sig_type=std_logic lab=VDD}
+C {devices/lab_pin.sym} 600 -1030 0 0 {name=p7 sig_type=std_logic lab=VSS}

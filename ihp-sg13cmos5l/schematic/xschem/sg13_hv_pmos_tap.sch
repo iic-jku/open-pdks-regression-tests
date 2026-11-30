@@ -5,16 +5,16 @@ V {}
 S {}
 F {}
 E {}
-T {HV PMOS with Substrate Tap} 1250 -1690 0 0 1 1 {hcenter=true}
+T {HV PMOS with Well Tap} 1250 -1690 0 0 1 1 {hcenter=true}
 N 1240 -960 1240 -940 {}
 N 1240 -880 1240 -860 {}
 N 1180 -910 1200 -910 {}
 N 1240 -910 1340 -910 {}
 C {title-3.sym} 0 0 0 0 {name=l1 author="Julian Schwarz" rev=1.0 lock=true}
-C {iopin.sym} 1240 -860 1 0 {name=p1 lab=D}
-C {iopin.sym} 1240 -960 3 0 {name=p2 lab=S}
-C {iopin.sym} 1180 -910 2 0 {name=p3 lab=G}
-C {iopin.sym} 1340 -910 0 0 {name=p4 lab=B}
+C {devices/iopin.sym} 1240 -860 1 0 {name=p1 lab=D}
+C {devices/iopin.sym} 1240 -960 3 0 {name=p2 lab=S}
+C {devices/iopin.sym} 1180 -910 2 0 {name=p3 lab=G}
+C {devices/iopin.sym} 1340 -910 0 0 {name=p4 lab=B}
 C {sg13g2_pr/sg13_hv_pmos.sym} 1220 -910 0 0 {name=M2
 l=0.4u
 w=0.3u

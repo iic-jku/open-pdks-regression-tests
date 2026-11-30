@@ -11,10 +11,10 @@ N 1240 -880 1240 -860 {}
 N 1180 -910 1200 -910 {}
 N 1240 -910 1340 -910 {}
 C {title-3.sym} 0 0 0 0 {name=l1 author="Simon Dorrer" rev=1.0 lock=true}
-C {iopin.sym} 1240 -860 1 0 {name=p1 lab=D}
-C {iopin.sym} 1240 -960 3 0 {name=p2 lab=S}
-C {iopin.sym} 1180 -910 2 0 {name=p3 lab=G}
-C {iopin.sym} 1340 -910 0 0 {name=p4 lab=B}
+C {devices/iopin.sym} 1240 -860 1 0 {name=p1 lab=D}
+C {devices/iopin.sym} 1240 -960 3 0 {name=p2 lab=S}
+C {devices/iopin.sym} 1180 -910 2 0 {name=p3 lab=G}
+C {devices/iopin.sym} 1340 -910 0 0 {name=p4 lab=B}
 C {sg13g2_pr/sg13_lv_pmos.sym} 1220 -910 0 0 {name=M1
 l=0.13u
 w=1.5u

@@ -17,7 +17,7 @@ spiceprefix=X
 m=1
 lvs_format="@name @pinlist @model"
 }
-C {iopin.sym} 1240 -960 3 0 {name=p1 lab=C}
-C {iopin.sym} 1180 -910 2 0 {name=p2 lab=B}
-C {iopin.sym} 1240 -860 1 0 {name=p3 lab=E}
-C {iopin.sym} 1340 -910 0 0 {name=p4 lab=S}
+C {devices/iopin.sym} 1240 -960 3 0 {name=p1 lab=C}
+C {devices/iopin.sym} 1180 -910 2 0 {name=p2 lab=B}
+C {devices/iopin.sym} 1240 -860 1 0 {name=p3 lab=E}
+C {devices/iopin.sym} 1340 -910 0 0 {name=p4 lab=S}

@@ -24,7 +24,7 @@ N 600 -680 600 -620 {}
 N 600 -620 600 -560 {}
 N 980 -710 980 -620 {}
 N 600 -620 980 -620 {}
-N 980 -620 980 -410 {}
+N 980 -620 980 -460 {}
 N 980 -1050 980 -1030 {}
 N 1260 -1050 1260 -1030 {}
 N 980 -1030 1260 -1030 {}
@@ -65,7 +65,10 @@ N 480 -1200 480 -910 {}
 N 480 -910 480 -620 {}
 N 420 -910 480 -910 {}
 N 1210 -1080 1230 -1080 {}
-N 990 -370 990 -350 {}
+N 980 -400 980 -380 {}
+N 980 -380 980 -350 {}
+N 990 -420 990 -380 {}
+N 980 -380 990 -380 {}
 N 1680 -1470 1680 -1100 {}
 N 1620 -1070 1640 -1070 {}
 N 1620 -1470 1620 -1070 {}
@@ -97,8 +100,8 @@ N 1860 -1470 1920 -1470 {}
 N 1920 -1470 2040 -1470 {}
 N 2040 -1470 2160 -1470 {}
 N 400 -350 600 -350 {}
-N 600 -350 990 -350 {}
-N 990 -350 1620 -350 {}
+N 600 -350 980 -350 {}
+N 980 -350 1620 -350 {}
 N 1620 -350 1680 -350 {}
 N 1680 -350 1800 -350 {}
 N 1800 -350 1860 -350 {}
@@ -132,9 +135,9 @@ model=sg13_lv_pmos
 lvs_model=rfpmos
 spiceprefix=X
 }
-C {iopin.sym} 400 -1470 2 0 {name=p2 lab=VDD}
-C {iopin.sym} 400 -350 2 0 {name=p3 lab=VSS}
-C {iopin.sym} 420 -910 2 0 {name=p4 lab=G}
+C {devices/iopin.sym} 400 -1470 2 0 {name=p2 lab=VDD}
+C {devices/iopin.sym} 400 -350 2 0 {name=p3 lab=VSS}
+C {devices/iopin.sym} 420 -910 2 0 {name=p4 lab=G}
 C {sg13g2_pr/dantenna.sym} 2160 -750 0 0 {name=D1
 model=dantenna
 l=0.78u
@@ -147,7 +150,7 @@ l=0.78u
 w=0.78u
 spiceprefix=X
 }
-C {sg13g2_pr/schottky_nbl1.sym} 980 -380 0 0 {name=D3
+C {sg13g2_pr/schottky_nbl1.sym} 980 -430 0 0 {name=D3
 model=schottky_nbl1
 Nx=1
 Ny=1
@@ -234,9 +237,9 @@ b=0
 m=1
 value="expr_eng(  ( 1.6e-4 / @w + 1360.0 * ( (@b + 1)* @l + ( 1.081*( @w - 0.04e-6 ) + 0.18e-6 )*@b ) / ( @w - 0.04e-6 ) ) / @m  )"
 }
-C {lab_pin.sym} 600 -790 1 0 {name=p1 sig_type=std_logic lab=VDD}
-C {lab_pin.sym} 600 -1030 3 0 {name=p7 sig_type=std_logic lab=VSS}
-C {lab_pin.sym} 1210 -1080 0 0 {name=p5 sig_type=std_logic lab=VSS}
+C {devices/lab_pin.sym} 600 -790 0 0 {name=p1 sig_type=std_logic lab=VDD}
+C {devices/lab_pin.sym} 600 -1030 0 0 {name=p7 sig_type=std_logic lab=VSS}
+C {devices/lab_pin.sym} 1210 -1080 0 0 {name=p5 sig_type=std_logic lab=VSS}
 C {sg13g2_pr/cap_rfcmim.sym} 1260 -1080 2 1 {name=C2 
 model=cap_rfcmim
 lvs_model=rfcmim

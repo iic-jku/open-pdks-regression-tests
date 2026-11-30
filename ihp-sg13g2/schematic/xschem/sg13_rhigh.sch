@@ -19,5 +19,5 @@ b=0
 m=1
 value="expr_eng(  ( 1.6e-4 / @w + 1360.0 * ( (@b + 1)* @l + ( 1.081*( @w - 0.04e-6 ) + 0.18e-6 )*@b ) / ( @w - 0.04e-6 ) ) / @m  )"
 }
-C {iopin.sym} 1260 -960 3 0 {name=p1 lab=R0}
-C {iopin.sym} 1260 -860 1 0 {name=p2 lab=R1}
+C {devices/iopin.sym} 1260 -960 3 0 {name=p1 lab=R0}
+C {devices/iopin.sym} 1260 -860 1 0 {name=p2 lab=R1}

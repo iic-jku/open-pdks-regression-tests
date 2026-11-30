@@ -15,5 +15,5 @@ r_w=0.62u
 r_l=1u
 m=1
 }
-C {iopin.sym} 1260 -960 3 0 {name=p1 lab=A}
-C {iopin.sym} 1260 -860 1 0 {name=p2 lab=C}
+C {devices/iopin.sym} 1260 -960 3 0 {name=p1 lab=A}
+C {devices/iopin.sym} 1260 -860 1 0 {name=p2 lab=C}

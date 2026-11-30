@@ -19,7 +19,7 @@ m=1
 model=sg13_lv_nmos
 spiceprefix=X
 }
-C {iopin.sym} 1240 -960 3 0 {name=p1 lab=D}
-C {iopin.sym} 1240 -860 1 0 {name=p2 lab=S}
-C {iopin.sym} 1180 -910 2 0 {name=p3 lab=G}
-C {iopin.sym} 1340 -910 0 0 {name=p4 lab=B}
+C {devices/iopin.sym} 1240 -960 3 0 {name=p1 lab=D}
+C {devices/iopin.sym} 1240 -860 1 0 {name=p2 lab=S}
+C {devices/iopin.sym} 1180 -910 2 0 {name=p3 lab=G}
+C {devices/iopin.sym} 1340 -910 0 0 {name=p4 lab=B}

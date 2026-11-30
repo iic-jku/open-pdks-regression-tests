@@ -15,6 +15,6 @@ model=cap_vpp_08p6x07p8_m1m2_shieldl1
 mult=1
 spiceprefix=X
 }
-C {iopin.sym} 1290 -960 3 0 {name=p1 lab=C0}
-C {iopin.sym} 1290 -860 1 0 {name=p2 lab=C1}
-C {iopin.sym} 1250 -900 2 0 {name=p3 lab=B}
+C {devices/iopin.sym} 1290 -960 3 0 {name=p1 lab=C0}
+C {devices/iopin.sym} 1290 -860 1 0 {name=p2 lab=C1}
+C {devices/iopin.sym} 1250 -900 2 0 {name=p3 lab=B}
