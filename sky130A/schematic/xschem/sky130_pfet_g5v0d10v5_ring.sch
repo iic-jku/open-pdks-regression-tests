@@ -5,13 +5,14 @@ V {}
 S {}
 F {}
 E {}
-N 380 -250 480 -250 {lab=B}
-N 380 -220 380 -200 {lab=D}
-N 320 -250 340 -250 {lab=G}
-N 380 -300 380 -280 {lab=S}
-N 480 -250 480 -220 {lab=B}
-C {devices/title.sym} 160 -30 0 0 {name=l5 author="Julian Schwarz 2026"}
-C {sky130_fd_pr/pfet_g5v0d10v5.sym} 360 -250 0 0 {name=M1
+T {5 V Gate, 10.5 V Drain PFET with Drawn Guard Ring} 1250 -1690 0 0 1 1 {hcenter=true}
+N 1250 -910 1350 -910 {}
+N 1250 -880 1250 -860 {}
+N 1190 -910 1210 -910 {}
+N 1250 -960 1250 -940 {}
+N 1350 -910 1350 -880 {}
+C {title-3.sym} 0 0 0 0 {name=l1 author="Julian Schwarz" rev=1.0 lock=true}
+C {sky130_fd_pr/pfet_g5v0d10v5.sym} 1230 -910 0 0 {name=M1
 W=0.42
 L=0.5
 nf=1
@@ -25,7 +26,7 @@ sa=0 sb=0 sd=0
 model=pfet_g5v0d10v5
 spiceprefix=X
 }
-C {iopin.sym} 380 -300 3 0 {name=p1 lab=S}
-C {iopin.sym} 380 -200 1 0 {name=p2 lab=D}
-C {iopin.sym} 320 -250 2 0 {name=p3 lab=G}
-C {iopin.sym} 480 -220 1 0 {name=p4 lab=B}
+C {iopin.sym} 1250 -960 3 0 {name=p1 lab=S}
+C {iopin.sym} 1250 -860 1 0 {name=p2 lab=D}
+C {iopin.sym} 1190 -910 2 0 {name=p3 lab=G}
+C {iopin.sym} 1350 -880 1 0 {name=p4 lab=B}

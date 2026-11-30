@@ -5,14 +5,15 @@ V {}
 S {}
 F {}
 E {}
-N 400 -280 400 -300 {lab=A}
-N 400 -220 400 -200 {lab=C}
-C {devices/title.sym} 160 -30 0 0 {name=l5 author="Julian Schwarz 2026"}
-C {gf180mcu_fd_pr/diode_pw2dw.sym} 400 -250 0 0 {name=D1
+T {Diode pw2dw} 1250 -1690 0 0 1 1 {hcenter=true}
+N 1260 -960 1260 -940 {}
+N 1260 -880 1260 -860 {}
+C {title-3.sym} 0 0 0 0 {name=l1 author="Julian Schwarz" rev=1.0 lock=true}
+C {gf180mcu_fd_pr/diode_pw2dw.sym} 1260 -910 0 0 {name=D1
 model=diode_pw2dw
 r_w=1u
 r_l=1u
 m=1
 }
-C {iopin.sym} 400 -300 3 0 {name=p1 lab=A}
-C {iopin.sym} 400 -200 1 0 {name=p2 lab=C}
+C {iopin.sym} 1260 -960 3 0 {name=p1 lab=A}
+C {iopin.sym} 1260 -860 1 0 {name=p2 lab=C}

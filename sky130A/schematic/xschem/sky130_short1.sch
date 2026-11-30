@@ -5,25 +5,26 @@ V {}
 S {}
 F {}
 E {}
-N 420 -730 440 -730 {lab=VDD}
-N 380 -700 360 -700 {lab=VDD}
-N 420 -670 440 -670 {lab=VDD}
-N 420 -700 440 -700 {lab=VDD}
-N 660 -670 680 -670 {lab=VDD}
-N 620 -700 600 -700 {lab=VDD}
-N 660 -730 680 -730 {lab=VDD}
-N 660 -700 680 -700 {lab=VDD}
-N 900 -730 920 -730 {lab=VDD}
-N 860 -700 840 -700 {lab=VDD}
-N 900 -670 920 -670 {lab=VDD}
-N 900 -700 920 -700 {lab=VDD}
-N 1140 -670 1160 -670 {lab=VDD}
-N 1100 -700 1080 -700 {lab=VDD}
-N 1140 -730 1160 -730 {lab=VDD}
-N 1140 -700 1160 -700 {lab=VDD}
-N 160 -700 200 -700 {lab=VDD}
-C {devices/title.sym} 160 -30 0 0 {name=l5 author="Julian Schwarz 2026"}
-C {sky130_fd_pr/nfet_01v8.sym} 400 -700 0 0 {name=M1
+T {1.8 V and 5 V NFET and PFET with Shorted Terminals} 1250 -1690 0 0 1 1 {hcenter=true}
+N 1050 -940 1070 -940 {}
+N 990 -910 1010 -910 {}
+N 1050 -880 1070 -880 {}
+N 1050 -910 1070 -910 {}
+N 1290 -880 1310 -880 {}
+N 1230 -910 1250 -910 {}
+N 1290 -940 1310 -940 {}
+N 1290 -910 1310 -910 {}
+N 1530 -940 1550 -940 {}
+N 1470 -910 1490 -910 {}
+N 1530 -880 1550 -880 {}
+N 1530 -910 1550 -910 {}
+N 1770 -880 1790 -880 {}
+N 1710 -910 1730 -910 {}
+N 1770 -940 1790 -940 {}
+N 1770 -910 1790 -910 {}
+N 790 -910 830 -910 {}
+C {title-3.sym} 0 0 0 0 {name=l1 author="Julian Schwarz" rev=1.0 lock=true}
+C {sky130_fd_pr/nfet_01v8.sym} 1030 -910 0 0 {name=M1
 W=0.42
 L=0.15
 nf=1
@@ -37,11 +38,11 @@ sa=0 sb=0 sd=0
 model=nfet_01v8
 spiceprefix=X
 }
-C {lab_pin.sym} 440 -730 0 0 {name=l0_D sig_type=std_logic lab=VDD}
-C {lab_pin.sym} 360 -700 2 0 {name=l0_G sig_type=std_logic lab=VDD}
-C {lab_pin.sym} 440 -670 0 0 {name=l0_S sig_type=std_logic lab=VDD}
-C {lab_pin.sym} 440 -700 0 0 {name=l0_B sig_type=std_logic lab=VDD}
-C {sky130_fd_pr/pfet_01v8.sym} 640 -700 0 0 {name=M2
+C {lab_pin.sym} 1070 -940 0 0 {name=l0_D sig_type=std_logic lab=VDD}
+C {lab_pin.sym} 990 -910 2 0 {name=l0_G sig_type=std_logic lab=VDD}
+C {lab_pin.sym} 1070 -880 0 0 {name=l0_S sig_type=std_logic lab=VDD}
+C {lab_pin.sym} 1070 -910 0 0 {name=l0_B sig_type=std_logic lab=VDD}
+C {sky130_fd_pr/pfet_01v8.sym} 1270 -910 0 0 {name=M2
 W=0.42
 L=0.15
 nf=1
@@ -55,11 +56,11 @@ sa=0 sb=0 sd=0
 model=pfet_01v8
 spiceprefix=X
 }
-C {lab_pin.sym} 680 -670 0 0 {name=l1_D sig_type=std_logic lab=VDD}
-C {lab_pin.sym} 600 -700 2 0 {name=l1_G sig_type=std_logic lab=VDD}
-C {lab_pin.sym} 680 -730 0 0 {name=l1_S sig_type=std_logic lab=VDD}
-C {lab_pin.sym} 680 -700 0 0 {name=l1_B sig_type=std_logic lab=VDD}
-C {sky130_fd_pr/nfet_g5v0d10v5.sym} 880 -700 0 0 {name=M3
+C {lab_pin.sym} 1310 -880 0 0 {name=l1_D sig_type=std_logic lab=VDD}
+C {lab_pin.sym} 1230 -910 2 0 {name=l1_G sig_type=std_logic lab=VDD}
+C {lab_pin.sym} 1310 -940 0 0 {name=l1_S sig_type=std_logic lab=VDD}
+C {lab_pin.sym} 1310 -910 0 0 {name=l1_B sig_type=std_logic lab=VDD}
+C {sky130_fd_pr/nfet_g5v0d10v5.sym} 1510 -910 0 0 {name=M3
 W=0.42
 L=0.5
 nf=1
@@ -73,11 +74,11 @@ sa=0 sb=0 sd=0
 model=nfet_g5v0d10v5
 spiceprefix=X
 }
-C {lab_pin.sym} 920 -730 0 0 {name=l2_D sig_type=std_logic lab=VDD}
-C {lab_pin.sym} 840 -700 2 0 {name=l2_G sig_type=std_logic lab=VDD}
-C {lab_pin.sym} 920 -670 0 0 {name=l2_S sig_type=std_logic lab=VDD}
-C {lab_pin.sym} 920 -700 0 0 {name=l2_B sig_type=std_logic lab=VDD}
-C {sky130_fd_pr/pfet_g5v0d10v5.sym} 1120 -700 0 0 {name=M4
+C {lab_pin.sym} 1550 -940 0 0 {name=l2_D sig_type=std_logic lab=VDD}
+C {lab_pin.sym} 1470 -910 2 0 {name=l2_G sig_type=std_logic lab=VDD}
+C {lab_pin.sym} 1550 -880 0 0 {name=l2_S sig_type=std_logic lab=VDD}
+C {lab_pin.sym} 1550 -910 0 0 {name=l2_B sig_type=std_logic lab=VDD}
+C {sky130_fd_pr/pfet_g5v0d10v5.sym} 1750 -910 0 0 {name=M4
 W=0.42
 L=0.5
 nf=1
@@ -91,8 +92,8 @@ sa=0 sb=0 sd=0
 model=pfet_g5v0d10v5
 spiceprefix=X
 }
-C {lab_pin.sym} 1160 -670 0 0 {name=l3_D sig_type=std_logic lab=VDD}
-C {lab_pin.sym} 1080 -700 2 0 {name=l3_G sig_type=std_logic lab=VDD}
-C {lab_pin.sym} 1160 -730 0 0 {name=l3_S sig_type=std_logic lab=VDD}
-C {lab_pin.sym} 1160 -700 0 0 {name=l3_B sig_type=std_logic lab=VDD}
-C {iopin.sym} 160 -700 2 0 {name=p1 lab=VDD}
+C {lab_pin.sym} 1790 -880 0 0 {name=l3_D sig_type=std_logic lab=VDD}
+C {lab_pin.sym} 1710 -910 2 0 {name=l3_G sig_type=std_logic lab=VDD}
+C {lab_pin.sym} 1790 -940 0 0 {name=l3_S sig_type=std_logic lab=VDD}
+C {lab_pin.sym} 1790 -910 0 0 {name=l3_B sig_type=std_logic lab=VDD}
+C {iopin.sym} 790 -910 2 0 {name=p1 lab=VDD}

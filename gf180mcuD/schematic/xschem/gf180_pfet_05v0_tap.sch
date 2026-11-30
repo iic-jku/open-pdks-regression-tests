@@ -5,15 +5,16 @@ V {}
 S {}
 F {}
 E {}
-N 380 -250 420 -250 {lab=S}
-N 420 -250 420 -290 {lab=S}
-N 380 -290 420 -290 {lab=S}
-N 380 -300 380 -290 {lab=S}
-N 380 -290 380 -280 {lab=S}
-N 320 -250 340 -250 {lab=G}
-N 380 -220 380 -200 {lab=D}
-C {devices/title.sym} 160 -30 0 0 {name=l5 author="Julian Schwarz 2026"}
-C {gf180mcu_fd_pr/pfet_05v0.sym} 360 -250 0 0 {name=M1
+T {5 V PFET with Bulk Tie} 1250 -1690 0 0 1 1 {hcenter=true}
+N 1290 -910 1330 -910 {}
+N 1330 -950 1330 -910 {}
+N 1290 -950 1330 -950 {}
+N 1290 -960 1290 -950 {}
+N 1290 -950 1290 -940 {}
+N 1230 -910 1250 -910 {}
+N 1290 -880 1290 -860 {}
+C {title-3.sym} 0 0 0 0 {name=l1 author="Julian Schwarz" rev=1.0 lock=true}
+C {gf180mcu_fd_pr/pfet_05v0.sym} 1270 -910 0 0 {name=M1
 L=0.50u
 W=0.42u
 nf=1
@@ -27,6 +28,6 @@ sa=0 sb=0 sd=0
 model=pfet_05v0
 spiceprefix=X
 }
-C {iopin.sym} 380 -300 3 0 {name=p1 lab=S}
-C {iopin.sym} 380 -200 1 0 {name=p2 lab=D}
-C {iopin.sym} 320 -250 2 0 {name=p3 lab=G}
+C {iopin.sym} 1290 -960 3 0 {name=p1 lab=S}
+C {iopin.sym} 1290 -860 1 0 {name=p2 lab=D}
+C {iopin.sym} 1230 -910 2 0 {name=p3 lab=G}

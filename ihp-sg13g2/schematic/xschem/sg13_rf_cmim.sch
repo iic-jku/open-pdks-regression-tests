@@ -5,17 +5,18 @@ V {}
 S {}
 F {}
 E {}
-N 420 -280 420 -250 {lab=C0}
-N 420 -190 420 -160 {lab=C1}
-N 340 -220 390 -220 {lab=CX}
-C {devices/title.sym} 160 -30 0 0 {name=l5 author="Julian Schwarz 2026"}
-C {iopin.sym} 420 -280 3 0 {name=p1 lab=C0}
-C {iopin.sym} 420 -160 1 0 {name=p2 lab=C1}
-C {sg13g2_pr/cap_rfcmim.sym} 420 -220 0 0 {name=C1 
+T {Cap. RF MIM} 1250 -1690 0 0 1 1 {hcenter=true}
+N 1320 -970 1320 -940 {}
+N 1320 -880 1320 -850 {}
+N 1240 -910 1290 -910 {}
+C {title-3.sym} 0 0 0 0 {name=l1 author="Julian Schwarz" rev=1.0 lock=true}
+C {iopin.sym} 1320 -970 3 0 {name=p1 lab=C0}
+C {iopin.sym} 1320 -850 1 0 {name=p2 lab=C1}
+C {sg13g2_pr/cap_rfcmim.sym} 1320 -910 0 0 {name=C1 
 model=cap_rfcmim
 lvs_model=rfcmim
 w=10.0e-6
 l=10.0e-6
 wfeed=5.0e-6
 spiceprefix=X}
-C {iopin.sym} 340 -220 2 0 {name=p3 lab=CX}
+C {iopin.sym} 1240 -910 2 0 {name=p3 lab=CX}
