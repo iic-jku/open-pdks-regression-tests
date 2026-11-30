@@ -18,9 +18,8 @@ CELL ?= sidewall_m1_s0p2
 # The bench compares capacitance in C-coupled mode, so that is the default here
 EXT_MODE ?= 2
 
-# Full-RC settings the bench uses for the resistance tables: the only combination that makes
-# Magic emit a resistor for an unbranched net at all
-# (see ../../ihp-sg13g2/pex_bench/report/pex_bench_report.html, defect 2)
+# Full-RC settings the bench uses for the resistance tables: no extresist gating, so every net keeps
+# its resistors on any Magic version (defect 2 of ../../doc/pex_bench/defects.html)
 THRESHOLD ?= 0
 MINRES ?= 0
 MINDELAY ?= 0
@@ -221,6 +220,10 @@ pex-bench: check-pdk ## Magic, then the engines in PEX_ENGINES, compare, check a
 pex-bench-defects: check-pdk ## Reproduce the six extractor defects on their smallest cases, judge each and write $(RUN_DIR)/defects.json (usage: make pex-bench-defects)
 	@python3 $(SCRIPTS)/defects.py
 .PHONY: pex-bench-defects
+
+pex-bench-report: ## Write report/pex_bench_report.html from the committed expected values (usage: make pex-bench-report)
+	@python3 $(SCRIPTS_DIR)/make_pex_report.py $(MAKEFILE_DIR)
+.PHONY: pex-bench-report
 
 pex-bench-clean: ## Remove every bench output (usage: make pex-bench-clean)
 	rm -rf $(NET_PEX_DIR) $(RUN_DIR)

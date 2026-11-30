@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>gf180mcuD PEX Bench</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&amp;display=swap">
+<link rel="stylesheet" href="../../../doc/pex_bench/report.css">
+</head>
+<body>
+<div class="page">
+<header class="mast">
+<p class="eyebrow">Extraction bench &middot; gf180mcuD</p>
+<h1>gf180mcuD PEX bench</h1>
+<p class="standfirst">50 dummy metal layouts with hand-computable parasitics, extracted by Magic and kpex 2.5D and compared with the PDK deck and a FasterCap field solve. This page is generated from the committed expected values by <code>make pex-bench-report</code>. Do not edit it by hand.</p>
+<dl class="runmeta"><div><dt>PDK</dt><dd>gf180mcuD</dd></div><div><dt>Magic</dt><dd>8.3.709</dd></div><div><dt>kpex</dt><dd>0.12.0</dd></div><div><dt>FasterCap reference</dt><dd>no filed matrices</dd></div><div><dt>Structures</dt><dd>50 layouts</dd></div><div><dt>Checked values</dt><dd>147 in expected/results.json</dd></div></dl>
+</header>
+<section>
+<h2>Defects</h2>
+<hr class="h2rule">
+<p>The six extractor defects the bench found, rerun on this PDK by <code>make pex-bench-defects</code>. What each one is and how it was found is in the <a href="../../../doc/pex_bench/defects.html">shared write-up</a>.</p>
+<div class="tablewrap"><table><thead><tr><th class="wrap">Defect</th><th>Verdict</th><th>Case</th><th class="wrap">Evidence</th></tr></thead><tbody>
+<tr><td class="wrap"><a href="../../../doc/pex_bench/defects.html#defect-1">1</a> Full-RC (EXT_MODE=3) adds every coupling capacitance to ground as well</td><td><span class="chip ok">fixed</span></td><td>rc_tee_pair_m1</td><td class="wrap">Mode 3 with 6 resistors exceeds mode 2 by 0.000 x the coupling per net (1 = double count, 0 = correct).</td></tr>
+<tr><td class="wrap"><a href="../../../doc/pex_bench/defects.html#defect-2">2a</a> The shipped MINDELAY=1 collapses a branched resistor network</td><td><span class="chip ok">fixed</span></td><td>cross_m1</td><td class="wrap">At the shipped defaults 4 of 4 resistors, every port connected.</td></tr>
+<tr><td class="wrap"><a href="../../../doc/pex_bench/defects.html#defect-2">2b</a> An unbranched net above THRESHOLD gets no resistor at the shipped defaults</td><td><span class="chip ok">fixed</span></td><td>res_long_m1</td><td class="wrap">89.91 Ohm wire, 1 resistor(s) at the shipped defaults.</td></tr>
+<tr><td class="wrap"><a href="../../../doc/pex_bench/defects.html#defect-3">3</a> C-decoupled (EXT_MODE=1) drops coupling instead of grounding it</td><td><span class="chip bad">present</span></td><td>sidewall_m1_s0p2</td><td class="wrap">Mode 1 gives 4.7728 fF per wire, grounding the coupling would give 10.1640 fF.</td></tr>
+<tr><td class="wrap"><a href="../../../doc/pex_bench/defects.html#defect-4">4</a> ext2spice hierarchy on moves wire capacitance to other nets</td><td><span class="chip ok">fixed</span></td><td>hier_test</td><td class="wrap">0.0000 fF of 17.6267 fF lands on another net with hierarchy on.</td></tr>
+<tr><td class="wrap"><a href="../../../doc/pex_bench/defects.html#defect-5">5</a> Magic&#x27;s lateral coupling is half the deck coefficient</td><td><span class="chip ok">fixed</span></td><td>sidewall_m1_s0p8</td><td class="wrap">Magic emits 1.0000 x the deck value.</td></tr>
+<tr><td class="wrap"><a href="../../../doc/pex_bench/defects.html#defect-6">6</a> The halo model sends shielded plate-to-plate coupling to the substrate</td><td><span class="chip warn">no reference</span></td><td>overlap_m1_m5</td><td class="wrap">No FasterCap matrices in expected/fastercap/ for this cell.</td></tr>
+</tbody></table></div>
+</section>
+<section>
+<h2>Model against tools</h2>
+<hr class="h2rule">
+<p>Tables A to E hold the deck arithmetic against Magic, tables F to H the three models against the field solve. Deltas within 0.5 % are green, above 5 % amber, above 20 % red.</p>
+<div class="tablewrap"><table>
+<caption>A &middot; Capacitance to substrate: C = A*areacap + P*perimc [fF]</caption>
+<thead><tr><th>Structure</th><th>deck</th><th>Magic</th><th>Magic vs deck</th></tr></thead><tbody>
+<tr><td>m1 plate</td><td>81.2604</td><td>81.2604</td><td class="d-ok">+0.00 %</td></tr>
+<tr><td>m1 wire</td><td>4.7728</td><td>4.7728</td><td class="d-ok">-0.00 %</td></tr>
+<tr><td>m2 plate</td><td>44.3276</td><td>44.3276</td><td class="d-ok">+0.00 %</td></tr>
+<tr><td>m2 wire</td><td>3.8031</td><td>3.8031</td><td class="d-ok">+0.00 %</td></tr>
+<tr><td>m3 plate</td><td>31.3764</td><td>31.3764</td><td class="d-ok">+0.00 %</td></tr>
+<tr><td>m3 wire</td><td>3.3538</td><td>3.3538</td><td class="d-ok">+0.00 %</td></tr>
+<tr><td>m4 plate</td><td>24.7278</td><td>24.7278</td><td class="d-ok">+0.00 %</td></tr>
+<tr><td>m4 wire</td><td>3.0801</td><td>3.0801</td><td class="d-ok">-0.00 %</td></tr>
+<tr><td>m5 plate</td><td>20.6532</td><td>20.6532</td><td class="d-ok">+0.00 %</td></tr>
+<tr><td>m5 wire</td><td>3.2548</td><td>3.2548</td><td class="d-ok">-0.00 %</td></tr>
+</tbody></table></div>
+<div class="tablewrap"><table>
+<caption>B &middot; Overlap between layers: C = A*overlap + P*sideoverlap [fF]</caption>
+<thead><tr><th>Structure</th><th>deck</th><th>Magic</th><th>Magic vs deck</th></tr></thead><tbody>
+<tr><td>m2 over m1</td><td>7.8635</td><td>7.7318</td><td class="">-1.68 %</td></tr>
+<tr><td>m3 over m2</td><td>7.8629</td><td>7.7312</td><td class="">-1.67 %</td></tr>
+<tr><td>m4 over m3</td><td>7.8617</td><td>7.7301</td><td class="">-1.67 %</td></tr>
+<tr><td>m5 over m4</td><td>6.0418</td><td>5.8305</td><td class="">-3.50 %</td></tr>
+<tr><td>m3 over m1</td><td>3.4886</td><td>3.2092</td><td class="d-warn">-8.01 %</td></tr>
+<tr><td>m5 over m1</td><td>2.1615</td><td>1.5999</td><td class="d-bad">-25.98 %</td></tr>
+</tbody></table></div>
+<div class="tablewrap"><table>
+<caption>C &middot; Lateral sidewall coupling, M1, W=0.5 um, L=50 um [fF]</caption>
+<thead><tr><th>Structure</th><th>deck</th><th>Magic</th><th>Magic vs deck</th></tr></thead><tbody>
+<tr><td>0.2 um</td><td>7.2427</td><td>7.2427</td><td class="d-ok">+0.00 %</td></tr>
+<tr><td>0.4 um</td><td>3.9051</td><td>3.9051</td><td class="d-ok">+0.00 %</td></tr>
+<tr><td>0.8 um</td><td>2.0321</td><td>2.0321</td><td class="d-ok">-0.00 %</td></tr>
+<tr><td>1.6 um</td><td>1.0372</td><td>1.0372</td><td class="d-ok">+0.00 %</td></tr>
+<tr><td>3.2 um</td><td>0.5241</td><td>0.5241</td><td class="d-ok">+0.00 %</td></tr>
+</tbody></table></div>
+<div class="tablewrap"><table>
+<caption>D &middot; Sheet resistance, 1 um wide wire, ports 99 um apart [Ohm]</caption>
+<thead><tr><th>Structure</th><th>deck</th><th>Magic</th><th>Magic vs deck</th></tr></thead><tbody>
+<tr><td>m1</td><td>8.9100</td><td>8.9105</td><td class="d-ok">+0.01 %</td></tr>
+<tr><td>m2</td><td>8.9100</td><td>8.9105</td><td class="d-ok">+0.01 %</td></tr>
+<tr><td>m3</td><td>8.9100</td><td>8.9105</td><td class="d-ok">+0.01 %</td></tr>
+<tr><td>m4</td><td>8.9100</td><td>8.9105</td><td class="d-ok">+0.01 %</td></tr>
+<tr><td>m5</td><td>3.9600</td><td>3.9605</td><td class="d-ok">+0.01 %</td></tr>
+</tbody></table></div>
+<div class="tablewrap"><table>
+<caption>E &middot; Contact resistance, n cuts in parallel [Ohm]</caption>
+<thead><tr><th>Structure</th><th>deck</th><th>Magic</th><th>Magic vs deck</th></tr></thead><tbody>
+<tr><td>m1-m2, 1 cut</td><td>4.5000</td><td>4.5000</td><td class="d-ok">+0.00 %</td></tr>
+<tr><td>m1-m2, 2 cuts</td><td>2.2500</td><td>2.2500</td><td class="d-ok">-0.00 %</td></tr>
+<tr><td>m1-m2, 4 cuts</td><td>1.1250</td><td>1.1250</td><td class="d-ok">-0.00 %</td></tr>
+<tr><td>m1-m2, 8 cuts</td><td>0.5625</td><td>0.5625</td><td class="d-ok">-0.00 %</td></tr>
+<tr><td>m2-m3, 1 cut</td><td>4.5000</td><td>4.5000</td><td class="d-ok">+0.00 %</td></tr>
+<tr><td>m2-m3, 2 cuts</td><td>2.2500</td><td>2.2500</td><td class="d-ok">-0.00 %</td></tr>
+<tr><td>m2-m3, 4 cuts</td><td>1.1250</td><td>1.1250</td><td class="d-ok">-0.00 %</td></tr>
+<tr><td>m2-m3, 8 cuts</td><td>0.5625</td><td>0.5625</td><td class="d-ok">-0.00 %</td></tr>
+<tr><td>m3-m4, 1 cut</td><td>4.5000</td><td>4.5000</td><td class="d-ok">+0.00 %</td></tr>
+<tr><td>m3-m4, 2 cuts</td><td>2.2500</td><td>2.2500</td><td class="d-ok">-0.00 %</td></tr>
+<tr><td>m3-m4, 4 cuts</td><td>1.1250</td><td>1.1250</td><td class="d-ok">-0.00 %</td></tr>
+<tr><td>m3-m4, 8 cuts</td><td>0.5625</td><td>0.5625</td><td class="d-ok">-0.00 %</td></tr>
+<tr><td>m4-m5, 1 cut</td><td>4.5000</td><td>4.5000</td><td class="d-ok">+0.00 %</td></tr>
+<tr><td>m4-m5, 2 cuts</td><td>2.2500</td><td>2.2500</td><td class="d-ok">+0.00 %</td></tr>
+<tr><td>m4-m5, 4 cuts</td><td>1.1250</td><td>1.1250</td><td class="d-ok">+0.00 %</td></tr>
+<tr><td>m4-m5, 8 cuts</td><td>0.5625</td><td>0.5625</td><td class="d-ok">+0.00 %</td></tr>
+</tbody></table></div>
+<div class="tablewrap"><table>
+<caption>F &middot; Capacitance to substrate: three models against a field solve [fF]</caption>
+<thead><tr><th>Structure</th><th>deck</th><th>Magic</th><th>kpex 2.5D</th><th>Magic vs deck</th><th>kpex 2.5D vs deck</th></tr></thead><tbody>
+<tr><td>m1 plate</td><td>81.2604</td><td>81.2604</td><td>81.2605</td><td class="d-ok">+0.00 %</td><td class="d-ok">+0.00 %</td></tr>
+<tr><td>m1 wire</td><td>4.7728</td><td>4.7728</td><td>4.7729</td><td class="d-ok">-0.00 %</td><td class="d-ok">+0.00 %</td></tr>
+<tr><td>m2 plate</td><td>44.3276</td><td>44.3276</td><td>44.3277</td><td class="d-ok">+0.00 %</td><td class="d-ok">+0.00 %</td></tr>
+<tr><td>m2 wire</td><td>3.8031</td><td>3.8031</td><td>3.8033</td><td class="d-ok">+0.00 %</td><td class="d-ok">+0.00 %</td></tr>
+<tr><td>m3 plate</td><td>31.3764</td><td>31.3764</td><td>31.3766</td><td class="d-ok">+0.00 %</td><td class="d-ok">+0.00 %</td></tr>
+<tr><td>m3 wire</td><td>3.3538</td><td>3.3538</td><td>3.3539</td><td class="d-ok">+0.00 %</td><td class="d-ok">+0.01 %</td></tr>
+<tr><td>m4 plate</td><td>24.7278</td><td>24.7278</td><td>24.7280</td><td class="d-ok">+0.00 %</td><td class="d-ok">+0.00 %</td></tr>
+<tr><td>m4 wire</td><td>3.0801</td><td>3.0801</td><td>3.0803</td><td class="d-ok">-0.00 %</td><td class="d-ok">+0.01 %</td></tr>
+<tr><td>m5 plate</td><td>20.6532</td><td>20.6532</td><td>20.6535</td><td class="d-ok">-0.00 %</td><td class="d-ok">+0.00 %</td></tr>
+<tr><td>m5 wire</td><td>3.2548</td><td>3.2548</td><td>3.2551</td><td class="d-ok">-0.00 %</td><td class="d-ok">+0.01 %</td></tr>
+</tbody></table></div>
+<div class="tablewrap"><table>
+<caption>G &middot; Interlayer overlap, plate-to-plate coupling [fF]</caption>
+<thead><tr><th>Structure</th><th>deck</th><th>Magic</th><th>kpex 2.5D</th><th>Magic vs deck</th><th>kpex 2.5D vs deck</th></tr></thead><tbody>
+<tr><td>m2 over m1</td><td>7.8635</td><td>7.7318</td><td>7.8636</td><td class="">-1.68 %</td><td class="d-ok">+0.00 %</td></tr>
+<tr><td>m3 over m2</td><td>7.8629</td><td>7.7312</td><td>7.8630</td><td class="">-1.67 %</td><td class="d-ok">+0.00 %</td></tr>
+<tr><td>m4 over m3</td><td>7.8617</td><td>7.7301</td><td>7.8618</td><td class="">-1.67 %</td><td class="d-ok">+0.00 %</td></tr>
+<tr><td>m5 over m4</td><td>6.0418</td><td>5.8305</td><td>6.0418</td><td class="">-3.50 %</td><td class="d-ok">+0.00 %</td></tr>
+<tr><td>m3 over m1</td><td>3.4886</td><td>3.2092</td><td>3.4886</td><td class="d-warn">-8.01 %</td><td class="d-ok">+0.00 %</td></tr>
+<tr><td>m5 over m1</td><td>2.1615</td><td>1.5999</td><td>2.1617</td><td class="d-bad">-25.98 %</td><td class="d-ok">+0.01 %</td></tr>
+</tbody></table></div>
+<div class="tablewrap"><table>
+<caption>H &middot; Lateral sidewall coupling, Metal1, W = 0.5 um, L = 50 um [fF]</caption>
+<thead><tr><th>Structure</th><th>deck</th><th>Magic</th><th>kpex 2.5D</th><th>Magic vs deck</th><th>kpex 2.5D vs deck</th></tr></thead><tbody>
+<tr><td>0.2 um</td><td>7.2427</td><td>7.2427</td><td>7.2427</td><td class="d-ok">+0.00 %</td><td class="d-ok">+0.00 %</td></tr>
+<tr><td>0.4 um</td><td>3.9051</td><td>3.9051</td><td>3.9051</td><td class="d-ok">+0.00 %</td><td class="d-ok">+0.00 %</td></tr>
+<tr><td>0.8 um</td><td>2.0321</td><td>2.0321</td><td>2.0321</td><td class="d-ok">-0.00 %</td><td class="d-ok">-0.00 %</td></tr>
+<tr><td>1.6 um</td><td>1.0372</td><td>1.0372</td><td>1.0372</td><td class="d-ok">+0.00 %</td><td class="d-ok">+0.00 %</td></tr>
+<tr><td>3.2 um</td><td>0.5241</td><td>0.5241</td><td>0.5241</td><td class="d-ok">+0.00 %</td><td class="d-ok">+0.00 %</td></tr>
+</tbody></table></div>
+</section>
+<footer>
+<p>Regenerate with <code>make -C gf180mcuD/pex_bench pex-bench-report</code> after <code>make pex-bench-expected</code>. Bench: <code>gf180mcuD/pex_bench/</code>, generator: <code>scripts/make_pex_report.py</code>.</p>
+</footer>
+</div>
+</body>
+</html>
