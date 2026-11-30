@@ -51,7 +51,9 @@ Usage: $(basename "$0") [options] [<pdk> ...]
                    default: "$AMAX_LIST". The convergence study wants "0.1 0.5 2 10 50".
   --tol <frac>     FasterCap auto tolerance (-a). default: $TOL
   --delaunay-b <f> KLayout --delaunay_b. default: $DELAUNAY_B
-  --cells "<list>" cells to solve. default: the bench's own KPEX_CELLS
+  --cells "<list>" cells to solve. default: the bench's own KPEX_CELLS. Run the plates and
+                   the sidewall cells separately when they need different --amax lists:
+                   PROVENANCE.md lists every filed solve, whichever run made it.
   --asym-warn <%>  flag a run whose raw-matrix asymmetry exceeds this. default: $ASYM_WARN
                    Necessary, not sufficient: in the sg13g2 study amax 50 has the best
                    asymmetry of all the coarse runs (0.51 %) while sitting 9.6 % below the
@@ -266,14 +268,14 @@ if [ -n "$CALIBRATE" ]; then
 			echo "# $KPEX_VERSION, threads=${THREADS:-kpex default}, timeout=${TIMEOUT}s"
 		} > "$CAL_OUT"
 		row() { printf "$@" | tee -a "$CAL_OUT"; }
-		row "%-6s %-7s %14s %8s %9s\n" "amax" "tol" "coupling [fF]" "asym" "secs"
-		row "%s\n" "-------------------------------------------------------"
+		row "%-6s %-7s %12s %12s %8s %9s\n" "amax" "tol" "pair [fF]" "to sub [fF]" "asym" "secs"
+		row "%s\n" "------------------------------------------------------------------"
 		for amax in $CAL_AMAX; do
 			for tol in $CAL_TOL; do
 				d=$BENCH/netlist/pex/kpex/fastercap/${CALIBRATE}_a${amax}
 				rm -rf "$d"
 				if [ "$DRY_RUN" -eq 1 ]; then
-					row "%-6s %-7s %14s %8s %9s\n" "$amax" "$tol" "(dry)" "-" "-"
+					row "%-6s %-7s %12s %12s %8s %9s\n" "$amax" "$tol" "(dry)" "-" "-" "-"
 					continue
 				fi
 				t0=$(date +%s)
@@ -281,17 +283,18 @@ if [ -n "$CALIBRATE" ]; then
 						KPEX_CELLS="$CALIBRATE" KPEX_AMAX="$amax" KPEX_TOL="$tol" KPEX_THREADS="$THREADS" \
 						> "$BENCH/netlist/calibrate_${CALIBRATE}_a${amax}_t${tol}.log" 2>&1; then
 					secs=$(( $(date +%s) - t0 ))
-					# read_kpex.summary() returns (names, coupling, residual, asymmetry). The signal is
-					# the coupling that does not involve the substrate (read_kpex.SUBSTRATE).
-					read=$(python3 -c "import sys;sys.path.insert(0,'$BENCH/scripts');from read_kpex import SUBSTRATE,summary as S;r=S('$d');c=[v for k,v in r[1].items() if not SUBSTRATE.intersection(k)] if r else [];print('%.4f %.2f'%((max(c)*1e15 if c else 0.0),(r[3] if r else 0.0)))" 2>/dev/null)
-					val=${read%% *}
-					asym=${read##* }
-					[ -n "$read" ] || { val="?"; asym="?"; }
-					row "%-6s %-7s %14s %7s%% %8ss\n" "$amax" "$tol" "$val" "$asym" "$secs"
+					# read_kpex.summary() returns (names, coupling, residual, asymmetry). Both signals
+					# the tables use: the coupling between the two signal nets (tables G to I) and
+					# the largest coupling to the substrate (table F, the plate of a capsub cell,
+					# whose pair is a 0.01 fF stray to the wire 60 um away).
+					vals=$(python3 -c "import sys;sys.path.insert(0,'$BENCH/scripts');from read_kpex import SUBSTRATE,summary as S;r=S('$d');p=[v for k,v in r[1].items() if not SUBSTRATE.intersection(k)];s=[v for k,v in r[1].items() if SUBSTRATE.intersection(k)];print('%.4f %.4f %.2f'%(max(p+[0.0])*1e15,max(s+[0.0])*1e15,r[3]))" 2>/dev/null)
+					[ -n "$vals" ] || vals="? ? ?"
+					read -r pair tosub asym <<< "$vals"
+					row "%-6s %-7s %12s %12s %7s%% %8ss\n" "$amax" "$tol" "$pair" "$tosub" "$asym" "$secs"
 				else
 					rc=$?
 					[ "$rc" -eq 124 ] && why="TIMEOUT" || why="FAILED"
-					row "%-6s %-7s %14s %8s %9s\n" "$amax" "$tol" "$why" "-" "-"
+					row "%-6s %-7s %12s %12s %8s %9s\n" "$amax" "$tol" "$why" "-" "-" "-"
 				fi
 			done
 		done
@@ -299,9 +302,10 @@ if [ -n "$CALIBRATE" ]; then
 		echo
 	done
 	echo "================================================================================"
-	echo " Calibration only, nothing filed. Pick --amax and --tol from the value column,"
-	echo " then produce the set. Aim for a reference an order tighter than the 5 % that"
-	echo " check_results.py allows the fastercap column to drift, so 0.5 % or better."
+	echo " Calibration only, nothing filed. Pick --amax and --tol from the pair column of a"
+	echo " sidewall cell and the to-sub column of a plate, then produce the set, with --cells"
+	echo " where the two need different settings. Aim for a reference an order tighter than"
+	echo " the 5 % that check_results.py allows the fastercap column to drift, so 0.5 % or better."
 	echo "================================================================================"
 	exit $((TOTAL_FAIL != 0))
 fi
@@ -465,12 +469,36 @@ for PDK in $PDKS; do
 
 	if [ "$DRY_RUN" -eq 0 ]; then
 		pdk_secs=$(( $(date +%s) - pdk_start ))
+		# Describe every filed solve, not only this run's: a set solved in several runs (fine
+		# sidewalls, coarser plates, see --cells) would otherwise lose the record of the first.
+		filed=$(mktemp)
+		filed_warn=""
+		filed_fail=""
+		for o in "$DEST"/*/; do
+			[ -d "$o" ] || continue
+			o=${o%/}
+			n=$(basename "$o")
+			mark=$(cat "$o/done" 2>/dev/null)
+			if ls "$o"/*Result_Matrix_Raw.csv > /dev/null 2>&1; then
+				asym=$(python3 "$BENCH/scripts/read_kpex.py" "$o" 2>/dev/null | tail -1 | sed -n 's/.*asym= *\([0-9.]*\)%.*/\1/p')
+				res="${asym:-?} %"
+				if [ -n "$asym" ] && awk "BEGIN{exit !($asym > $ASYM_WARN)}"; then
+					filed_warn="$filed_warn $n"
+				fi
+			else
+				[ "${mark%% *}" = 124 ] && res="TIMEOUT" || res="no matrix"
+				filed_fail="$filed_fail $n"
+			fi
+			printf "| %s | %s | %s | %s |\n" "$n" "$(tail -1 "$o/secs" 2>/dev/null)" "$res" "${mark#* }" >> "$filed"
+		done
 		{
 			echo "# FasterCap reference matrices for $PDK"
 			echo
 			echo "Produced by \`scripts/make_fastercap_expected.sh\`, not by a bench target, because"
 			echo "the field solve is minutes to hours per cell. The bench reads these instead of"
-			echo "solving, so the FasterCap column of tables F to I is only as current as this run."
+			echo "solving, so the FasterCap column of tables F to I is only as current as the solves below."
+			echo
+			echo "The last run of the script:"
 			echo
 			echo "| | |"
 			echo "|---|---|"
@@ -479,11 +507,19 @@ for PDK in $PDKS; do
 			echo "| amax | $AMAX_LIST |"
 			echo "| tolerance | $TOL |"
 			echo "| delaunay_b | $DELAUNAY_B |"
-			echo "| cells | $n_cells |"
+			echo "| cells | $pdk_cells |"
 			echo "| IIC_OSIC_TOOLS_VERSION | $TOOLS_VERSION |"
 			echo "| kpex | $KPEX_VERSION |"
 			echo "| kpex binary | $KPEX_PATH |"
 			echo "| magic | $MAGIC_VERSION |"
+			echo
+			echo "## Filed solves"
+			echo
+			echo "Every solve under \`expected/fastercap/\`, from this run or an earlier one. \`compare_engines.py\` quotes per cell the finest solve that has a matrix. asym is the raw-matrix asymmetry, kpex the version from the solve's done marker."
+			echo
+			echo "| solve | secs | asym | kpex |"
+			echo "|---|---|---|---|"
+			cat "$filed"
 			echo
 			echo "## When to redo this"
 			echo
@@ -499,12 +535,13 @@ for PDK in $PDKS; do
 			echo "If a \`make pex-bench\` reports drift in \`kpex25\` but not in \`deck\`, this file is the"
 			echo "first thing to check: the 2.5D and the FasterCap column then disagree about which"
 			echo "tool version they describe."
-			[ -n "$pdk_warn" ] && { echo; echo "## Not converged at this setting"; echo;
+			[ -n "$filed_warn" ] && { echo; echo "## Not converged at this setting"; echo;
 				echo "Raw-matrix asymmetry above ${ASYM_WARN} %, do not quote these rows:"; echo;
-				for w in $pdk_warn; do echo "- $w"; done; }
-			[ -n "$pdk_fail" ] && { echo; echo "## Failed"; echo;
-				for f in $pdk_fail; do echo "- $f"; done; }
+				for w in $filed_warn; do echo "- $w"; done; }
+			[ -n "$filed_fail" ] && { echo; echo "## Failed"; echo;
+				for f in $filed_fail; do echo "- $f"; done; }
 		} > "$DEST/PROVENANCE.md"
+		rm -f "$filed"
 		echo
 		echo "[DONE] $PDK in ${pdk_secs} s, matrices under $PDK/pex_bench/expected/fastercap/"
 		echo "[DONE] provenance written to $PDK/pex_bench/expected/fastercap/PROVENANCE.md"

@@ -165,9 +165,15 @@ def main(bench):
     doc = "../../../doc/pex_bench/"
 
     n_fc = len(glob.glob(os.path.join(bench, "expected", "fastercap", "*", "")))
+    # the settings of the solves the tables quote, which may come from several runs of the script
+    quoted = [fc_finest(bench, cell_of(r["table"], r["key"]), fine, summary) for r in results
+              if r["source"] == "fastercap"]
+    quoted = [re.search(r"_a([0-9.]+)(?:_b[0-9.]+_t([0-9.]+))?$", q[1]) for q in quoted if q]
+    amaxes = sorted({m.group(1) for m in quoted if m}, key=float)
+    tols = sorted({m.group(2) for m in quoted if m and m.group(2)}, key=float)
     if prov:
         fc_meta = "%s, %s, amax %s, tolerance %s" % (prov.get("produced", "?")[:10], prov.get("kpex", "?"),
-                                                     prov.get("amax", "?"), prov.get("tolerance", "?"))
+                                                     " and ".join(amaxes) or "?", " and ".join(tols) or "?")
     else:
         fc_meta = "%d filed solves, no PROVENANCE.md" % n_fc if n_fc else "no filed matrices"
     meta = [("PDK", pdk), ("Magic", defects.get("magic", "?")), ("kpex", defects.get("kpex", "?")),
