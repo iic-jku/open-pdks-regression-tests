@@ -8,22 +8,25 @@
 cd "$(dirname "$0")/.." || exit 1
 rm -rf techtest && mkdir -p techtest
 cp -r "$PDKPATH/libs.tech/magic" techtest/magic
-E=techtest/magic/ihp-sg13g2-extract.tech
+E=techtest/magic/$PDK-extract.tech
+# The gf180mcuD and sky130A magicrc load the tech file by absolute path, which would bypass the
+# edited copy, so the copied magicrc is pointed at the copied tech file.
+sed "s|^tech load .*|tech load $PWD/techtest/magic/$PDK.tech|" "$PDKPATH/libs.tech/magic/$PDK.magicrc" > techtest/magic/$PDK.magicrc
 
-# line index, coefficient and offset of the metal1 sidewall in the nominal () variant, read from the deck so that a refit does not break the script
+# line index, coefficient and offset of the metal1 sidewall, read from the deck so that a refit does not break the script.
+# The first such line is the nominal variant in all four decks, the one analyse.py uses.
 set -- $(python3 - "$E" <<'PY'
 import re, sys
 lines = open(sys.argv[1], encoding="utf-8").read().split("\n")
-start = next(i for i, l in enumerate(lines) if re.fullmatch(r"variants \(\)\s*", l))
-for i in range(start, len(lines)):
-    m = re.fullmatch(r"\s*defaultsidewall\s+allm1\s+metal1\s+(\S+)\s+(\S+)\s*", lines[i])
+for i, l in enumerate(lines):
+    m = re.fullmatch(r"\s*defaultsidewall\s+allm1\s+metal1\s+(\S+)\s+(\S+)\s*", l)
     if m:
         print(i, m.group(1), m.group(2))
         break
 PY
 )
 N=$1; K=$2; OFF=$3
-if [ -z "$OFF" ]; then echo "no metal1 sidewall line in the () variant of $E"; exit 1; fi
+if [ -z "$OFF" ]; then echo "no metal1 sidewall line in $E"; exit 1; fi
 K2=$(python3 -c "print(round(2 * $K, 6))")
 
 variant() {
@@ -56,7 +59,7 @@ ext2spice cthresh 0.01
 ext2spice -p $PWD/$d -o $PWD/$d/out.spice
 quit -noprompt
 EOF
-	magic -dnull -noconsole -rcfile "$PWD/techtest/magic/ihp-sg13g2.magicrc" "$d/run.tcl" > "$d/log" 2>&1
+	magic -dnull -noconsole -rcfile "$PWD/techtest/magic/$PDK.magicrc" "$d/run.tcl" > "$d/log" 2>&1
 	printf '%-24s %s\n' "$tag" "$(grep -h '^C0' "$d/out.spice" 2>/dev/null)"
 	mv "$E.bak" "$E"
 }

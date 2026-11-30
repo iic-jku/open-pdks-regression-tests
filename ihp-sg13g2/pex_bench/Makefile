@@ -191,8 +191,9 @@ pex-bench-check: ## Fail if the fresh results drift from $(EXPECTED)/results.jso
 	@python3 $(SCRIPTS)/check_results.py $(FRESH) $(EXPECTED)/results.json
 .PHONY: pex-bench-check
 
-pex-bench-expected: ## Overwrite $(EXPECTED)/results.json with the fresh results, after a deliberate change only (usage: make pex-bench-expected)
+pex-bench-expected: ## Overwrite $(EXPECTED)/results.json, and defects.json after pex-bench-defects, with the fresh results, after a deliberate change only (usage: make pex-bench-expected)
 	@python3 $(SCRIPTS)/check_results.py $(FRESH) $(EXPECTED)/results.json --write
+	@if [ -f $(RUN_DIR)/defects.json ]; then cp $(RUN_DIR)/defects.json $(EXPECTED)/defects.json; echo "[CHECK] wrote $(EXPECTED)/defects.json"; fi
 .PHONY: pex-bench-expected
 
 pex-bench: check-pdk ## Magic, then the engines in PEX_ENGINES, compare, check against expected (usage: make pex-bench [FASTERCAP=1] [KPEX_AMAX=<um2>])
@@ -214,21 +215,8 @@ pex-bench: check-pdk ## Magic, then the engines in PEX_ENGINES, compare, check a
 	$(MAKE) --no-print-directory pex-bench-check
 .PHONY: pex-bench
 
-pex-bench-defects: check-pdk ## Reproduce the six defects of the report on their smallest cases (usage: make pex-bench-defects)
-	@echo "=== 1  full-RC counts every coupling capacitance twice (MINDELAY=0) ==="
-	@sh $(SCRIPTS)/try_dbl.sh | sed -n '1p;$$p'
-	@echo "=== 2  the shipped MINDELAY=1 collapses the resistor network, THRESHOLD gates unbranched nets ==="
-	@sh $(SCRIPTS)/try_tee.sh | grep -E '=====|t=0      r=0     y=0|t=10000  r=1000  y=1'
-	@echo "=== 3  C-decoupled drops coupling instead of grounding it ==="
-	@sak-pex.sh -m 1 -w $(RUN_DIR)/d3 $(LAY_DIR)/sidewall_m1_s0p2.gds > /dev/null 2>&1; grep -h '^C' $(RUN_DIR)/d3/sidewall_m1_s0p2.pex.spice | sed 's/^/  mode 1: /'
-	@sak-pex.sh -m 2 -w $(RUN_DIR)/d3 $(LAY_DIR)/sidewall_m1_s0p2.gds > /dev/null 2>&1; grep -h '^C' $(RUN_DIR)/d3/sidewall_m1_s0p2.pex.spice | sed 's/^/  mode 2: /'
-	@echo "=== 4  ext2spice hierarchy on moves a gate net's wire capacitance onto its neighbours ==="
-	@sh $(SCRIPTS)/try_hier.sh | grep -E '^---|VSS'
-	@echo "=== 5  lateral coupling: Magic emitted half the deck coefficient from 8.3.679 to 8.3.692, kpex 2.5D from 0.4.3 to 0.8.1 ==="
-	@sh $(SCRIPTS)/try_sw.sh | grep -E 'default_x1|explicit_swapped|formula'
-	@echo "=== 6  the halo split: shielded-plate coupling sent to the substrate ==="
-	@sak-pex.sh -m 2 -w $(RUN_DIR)/d6 $(LAY_DIR)/overlap_m1_tm1.gds > /dev/null 2>&1; grep -h '^C' $(RUN_DIR)/d6/overlap_m1_tm1.pex.spice | sed 's/^/  Magic:     /'
-	@python3 $(SCRIPTS)/read_kpex.py $(EXPECTED)/fastercap/overlap_m1_tm1_a2 | sed 's/^/  FasterCap: /'
+pex-bench-defects: check-pdk ## Reproduce the six extractor defects on their smallest cases, judge each and write $(RUN_DIR)/defects.json (usage: make pex-bench-defects)
+	@python3 $(SCRIPTS)/defects.py
 .PHONY: pex-bench-defects
 
 pex-bench-clean: ## Remove every bench output (usage: make pex-bench-clean)

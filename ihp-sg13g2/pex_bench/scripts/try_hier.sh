@@ -3,11 +3,10 @@
 # Johannes Kepler University, Department for Integrated Circuits
 # SPDX-License-Identifier: Apache-2.0
 #
-# Extract hier_test with ext2spice hierarchy on and off. The Metal2 wire on net A is
-# 0.5 x 200 um, roughly 100*18.18 + 401*34.834 aF = 15.8 fF of substrate capacitance
-# that has to show up on A somewhere.
+# Extract hier_test with ext2spice hierarchy on and off. The 0.5 x 200 um Metal2 wire on the
+# inverter's input net carries most of the cell's substrate capacitance, which has to show up
+# on that net. defects.py runs the same extraction and judges it as defect 4.
 cd "$(dirname "$0")/.." || exit 1
-klayout -b -r gen_hier.py 2>&1 | grep -v "^\[" | tail -2
 for mode in off on; do
 	d=runs/try13/h$mode; rm -rf "$d"; mkdir -p "$d"
 	cat > "$d/run.tcl" <<EOF

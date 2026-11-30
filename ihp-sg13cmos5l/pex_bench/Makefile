@@ -194,8 +194,9 @@ pex-bench-check: ## Fail if the fresh results drift from $(EXPECTED)/results.jso
 	@python3 $(SCRIPTS)/check_results.py $(FRESH) $(EXPECTED)/results.json
 .PHONY: pex-bench-check
 
-pex-bench-expected: ## Overwrite $(EXPECTED)/results.json with the fresh results, after a deliberate change only (usage: make pex-bench-expected)
+pex-bench-expected: ## Overwrite $(EXPECTED)/results.json, and defects.json after pex-bench-defects, with the fresh results, after a deliberate change only (usage: make pex-bench-expected)
 	@python3 $(SCRIPTS)/check_results.py $(FRESH) $(EXPECTED)/results.json --write
+	@if [ -f $(RUN_DIR)/defects.json ]; then cp $(RUN_DIR)/defects.json $(EXPECTED)/defects.json; echo "[CHECK] wrote $(EXPECTED)/defects.json"; fi
 .PHONY: pex-bench-expected
 
 pex-bench: check-pdk ## Magic, then the engines in PEX_ENGINES, compare, check against expected (usage: make pex-bench [FASTERCAP=1] [KPEX_AMAX=<um2>])
@@ -216,6 +217,11 @@ pex-bench: check-pdk ## Magic, then the engines in PEX_ENGINES, compare, check a
 	$(MAKE) --no-print-directory pex-bench-compare
 	$(MAKE) --no-print-directory pex-bench-check
 .PHONY: pex-bench
+
+pex-bench-defects: check-pdk ## Reproduce the six extractor defects on their smallest cases, judge each and write $(RUN_DIR)/defects.json (usage: make pex-bench-defects)
+	@python3 $(SCRIPTS)/defects.py
+.PHONY: pex-bench-defects
+
 pex-bench-clean: ## Remove every bench output (usage: make pex-bench-clean)
 	rm -rf $(NET_PEX_DIR) $(RUN_DIR)
 .PHONY: pex-bench-clean
