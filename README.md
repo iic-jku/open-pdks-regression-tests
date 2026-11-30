@@ -211,7 +211,7 @@ The four regression workflows share the job in [`regression-common.yml`](.github
 
 ## Adding a Cell
 
-1. Draw `layout/<cell>.gds` and `schematic/xschem/<cell>.sch` with the same name in the PDK folder. The regression picks up every GDS in `layout/`.
+1. Draw `layout/<cell>.gds` and `schematic/xschem/<cell>.sch` with the same name in the PDK folder, the schematic in the frame and style of the existing cells ("Schematics" in [AGENTS.md](AGENTS.md)). The regression picks up every GDS in `layout/`.
 2. Run `make regression LAYOUT_CELLS=<cell>`.
 3. A step that fails because of a tool or PDK bug goes into `KNOWN_FAILS` with a section in `KNOWN_ISSUES.md`. A cell broken on purpose goes into `EXPECTED_FAILS` with a section in `EXPECTED_FAILS.md`.
 4. Add the cell to "Supported Cells" in the README of the folder, and update the cell count in the table above.

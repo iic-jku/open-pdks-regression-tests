@@ -42,6 +42,17 @@ The tests check the tools and the PDK decks, not a design. The cells under `<pdk
 - When an upstream fix turns an entry into an UNEXPECTED PASS, remove the entry and its section in the same commit, update the cell status in the folder `README.md`, and name the fixing version in the commit message, for example "Drop the MIM.e known fails, fixed in Magic 8.3.700".
 - Every list change also updates the status of the cell in "Supported Cells" of the folder `README.md`.
 
+## Schematics
+
+A schematic change is graphical only and leaves every netlist byte for byte as it was.
+
+- Every sheet carries `title-3.sym` at the origin, `C {title-3.sym} 0 0 0 0 {name=l1 author="<name>" rev=1.0 lock=true}`, with the person who drew the cell as author and Julian Schwarz where nobody is named. One title sits above the drawing, `T {<title>} 1250 -1690 0 0 1 1 {hcenter=true}`, naming the device like the existing sheets (`Cap. MOMf`, `LV NMOS with Substrate Tap`) and, for a cell broken on purpose, the rule it breaks.
+- The drawing is centered in the frame: the bounding box of its wires, its ports with their labels and its device bodies, without the parameter texts, is centered on (1260, -910), where `sg13_cmomf` sits, on the grid of 10.
+- Each port sits at the terminal it belongs to: drain or source on top and bottom, gate on the left, a bulk or substrate port on the right at the height of the bulk pin and past the parameter texts. A bulk tied to the source loops around the texts. An NMOS has its drain on top and a PMOS its source, by mirroring, never by rotating.
+- Nets are wired, not connected by label. A supply label is used only where a wire would cross the drawing, as for the inner supplies of the stacked inverters of the combined cells.
+- Xschem names a net without label or port `net<n>` in the order of the wires in the file, so reordering wires renames those nets. The combined sheets rely on that order. Netlist every changed sheet with `make klayout-lvs-netlist` and `make magic-lvs-netlist` before and after the edit and diff the files without the `** sch_path` line: the diff must be empty.
+- The IHP `xschemrc` sets `autotrim_wires`, which splits a wire at every T junction and joins collinear pieces when a sheet is opened, and then asks to save a sheet nobody changed. Split wires at their T junctions, join collinear pieces, and check that a GUI load and save reproduces the file.
+
 ## PEX bench
 
 - The layouts in `pex_bench/layout/` are written by `pex_bench/scripts/gen_*.py`. Change the generator, run `make -C <pdk>/pex_bench layouts`, and confirm with `make -C <pdk>/pex_bench layouts-check`. Never edit a bench GDS by hand.
