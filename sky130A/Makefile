@@ -71,6 +71,10 @@ pex-bench: ## Run the PEX bench, Magic and kpex 2.5D against expected values (us
 	$(MAKE) -C $(MAKEFILE_DIR)/pex_bench pex-bench FASTERCAP=$(FASTERCAP)
 .PHONY: pex-bench
 
+pex-bench-defects: ## Reproduce the six PEX extractor defects on their smallest cases and judge each (usage: make pex-bench-defects)
+	$(MAKE) -C $(MAKEFILE_DIR)/pex_bench pex-bench-defects
+.PHONY: pex-bench-defects
+
 clean-all: ## Delete all generated files of this folder and of the PEX bench in pex_bench/
 	$(MAKE) clean
 	$(MAKE) -C $(MAKEFILE_DIR)/pex_bench pex-bench-clean

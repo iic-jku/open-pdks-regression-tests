@@ -17,18 +17,19 @@ The tests check the tools and the PDK decks, not a design. The cells under `<pdk
 | Path | Contents |
 | --- | --- |
 | `common.mk` | Every target (DRC, LVS, PEX, regression, clean), included by the `Makefile` of each PDK folder and of each `pex_bench/` |
-| `scripts/` | `check_pex_ports.py` (run after every extraction) and `check_pex_modes.py` (after every full-RC extraction), `make_fastercap_expected.sh` (FasterCap references of the benches) |
-| `<pdk>/Makefile` | `REQUIRED_PDK`, the default `CELL`, the lists `KNOWN_FAILS`, `EXPECTED_FAILS`, `KNOWN_FALSE_PASSES`, and the `pex-bench` and `clean-all` targets that forward to `pex_bench/` |
+| `scripts/` | `check_pex_ports.py` (run after every extraction) and `check_pex_modes.py` (after every full-RC extraction), `make_fastercap_expected.sh` (FasterCap references of the benches), `make_pex_report.py` (the bench reports and their overview) |
+| `<pdk>/Makefile` | `REQUIRED_PDK`, the default `CELL`, the lists `KNOWN_FAILS`, `EXPECTED_FAILS`, `KNOWN_FALSE_PASSES`, and the `pex-bench`, `pex-bench-defects` and `clean-all` targets that forward to `pex_bench/` |
 | `<pdk>/README.md` | Every target, the regression rules, and the status of every cell ("Supported Cells") |
 | `<pdk>/KNOWN_ISSUES.md`, `<pdk>/EXPECTED_FAILS.md`, `<pdk>/FINDINGS.md` | Why each list entry is there, what is broken in each cell broken on purpose, PDK pitfalls |
 | `<pdk>/layout/`, `<pdk>/schematic/xschem/` | One GDS and one schematic per cell, with the same name, and the folder's `xschemrc` |
-| `<pdk>/pex_bench/` | PEX bench: `Makefile`, generators in `scripts/`, generated `layout/`, `expected/` results, and for `ihp-sg13g2` the `report/` |
+| `<pdk>/pex_bench/` | PEX bench: `Makefile`, generators and checks in `scripts/`, generated `layout/`, `expected/` results (`results.json`, `defects.json`, FasterCap matrices), and the generated `report/` |
+| `doc/pex_bench/` | What all benches share: the write-up of the six extractor defects (`defects.html`), the generated overview of their verdicts (`index.html`), `fastercap.md`, the stylesheet of every bench page, and the upstream issue drafts |
 | `doc/fig/` | Figures of the root `README.md` (layout renders, the hand-written SVG of the regression flow, funding logos) |
 | `.github/workflows/` | `regression-<pdk>.yml` per PDK on top of `regression-common.yml`, `license-check.yml` |
 
 ## Makefiles
 
-- `common.mk` holds every target. A PDK `Makefile` only sets variables, includes it, and forwards `pex-bench` and `clean-all` to `pex_bench/`. Change a flow in `common.mk`, never copy a target into a PDK folder.
+- `common.mk` holds every target. A PDK `Makefile` only sets variables, includes it, and forwards `pex-bench`, `pex-bench-defects` and `clean-all` to `pex_bench/`. Change a flow in `common.mk`, never copy a target into a PDK folder.
 - `.DEFAULT_GOAL := help`, and `make help` lists every target from its `## ` comment. Give every new target a `## ` comment.
 - Variables are set with `?=` and overridden on the command line, for example `CELL=<cell>`, `EXT_MODE=<1|2|3>`, `CTHRESH=<fF>`, `DRC_LEVEL=<precheck|macro|regular>`, `DRC_JOBS=<n>`, `GDSCHECK_SUITE=<suite>`, `KPEX_REDUCE=<none|floating|ticer>`, `PEX_SUB_NET=<net>`, `STEPS=<pattern>`, `LAYOUT_CELLS="<cell> ..."`. `SAK_DRC`, `SAK_LVS` and `SAK_PEX` point every target of `common.mk` at another copy of a sak script, for example the one of an open IIC-OSIC-TOOLS pull request.
 - The DRC engines are KLayout (`klayout-drc`, the sign-off deck), Magic (`magic-drc`) and gdscheck (`gdscheck-drc`). gdscheck has rule decks for `ihp-sg13g2`, `ihp-sg13cmos5l` and `gf180mcuD` only, so `sky130A/Makefile` sets `GDSCHECK_STEP` empty and its regression leaves the step out.
@@ -48,6 +49,8 @@ The tests check the tools and the PDK decks, not a design. The cells under `<pdk
 - `gen_hier.py` copies the inverter from the standard-cell library of the PDK, so `layouts-check` also reports a difference when the PDK changes that cell.
 - `pex_bench/expected/results.json` is the reference of `make pex-bench`. `make -C <pdk>/pex_bench pex-bench-expected` overwrites it. Re-bless only after a deliberate change or an understood tool change, and name the tool version in the commit message, for example "PEX bench: re-bless kpex 2.5D for kpex 0.9.0".
 - `FASTERCAP=1` adds the FasterCap field solve, which takes minutes. `scripts/make_fastercap_expected.sh` produces the converged references in `expected/fastercap/` and belongs on a large machine.
+- `make -C <pdk>/pex_bench pex-bench-defects` writes `runs/defects.json`, which `pex-bench-expected` files as `expected/defects.json`. Rerun it with every re-bless.
+- `report/pex_bench_report.html` and `doc/pex_bench/index.html` are written by `make -C <pdk>/pex_bench pex-bench-report` from `expected/` alone. Regenerate them after every re-bless and never edit them by hand. `doc/pex_bench/defects.html` is hand-written and explains the defects, not their current verdicts.
 
 ## CI
 

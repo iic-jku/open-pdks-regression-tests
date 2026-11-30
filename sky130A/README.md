@@ -120,12 +120,19 @@ make magic-verify CELL=sky130_nfet_01v8_tap
 
 ## PEX Bench
 
-[pex_bench/](pex_bench/) is a second, independent PEX test: metal-only dummy layouts whose parasitics follow from the PDK extraction deck by hand, extracted with Magic and the kpex engines and checked against `pex_bench/expected/results.json`. It is the `ihp-sg13g2` bench ported to this PDK, see [pex_bench/README.md](pex_bench/README.md).
+[pex_bench/](pex_bench/) is a second, independent PEX test: 58 metal-only dummy layouts whose parasitics follow from the PDK extraction deck by hand (a 50 x 50 um plate, a 0.5 x 50 um wire, a plate over a plate, two wires at swept spacing, a wire with two ports, via chains, a tee and a cross). Each one is extracted with Magic in all three modes and with the kpex 2.5D engine, the numbers are compared with the deck arithmetic and with a FasterCap field solve, and the result is checked against `pex_bench/expected/results.json`.
 
 ```sh
-make pex-bench                      # Magic modes 1/2/3 and kpex 2.5D, compare, check against expected
+make pex-bench                      # Magic modes 1/2/3 and kpex 2.5D, compare, check against expected (a few minutes)
 make pex-bench FASTERCAP=1          # additionally field-solve the comparison cells (minutes)
+make pex-bench-defects              # rerun the six extractor defects on their smallest cases, with a verdict each
+make -C pex_bench pex-bench-report  # write pex_bench/report/pex_bench_report.html from the expected values
+make -C pex_bench help              # the finer-grained targets
 ```
+
+[pex_bench/report/pex_bench_report.html](pex_bench/report/pex_bench_report.html) shows this bench's tables and its verdict on each of the six extractor defects, generated from the expected values. The defects themselves are written up once for all PDKs in [doc/pex_bench/defects.html](../doc/pex_bench/defects.html), [doc/pex_bench/index.html](../doc/pex_bench/index.html) has the verdicts of all four benches side by side, and [pex_bench/README.md](pex_bench/README.md) the details of this bench.
+
+It is the `ihp-sg13g2` bench ported to this PDK, with the same geometry.
 
 ## Regression
 
