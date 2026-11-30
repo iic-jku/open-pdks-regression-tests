@@ -83,6 +83,6 @@ These rules apply to documentation, code comments, commit messages, and pull req
 
 - No em-dashes, no double-hyphen dashes, and no semicolons in prose. Code is exempt. Use commas, colons, periods, or parentheses, and split long sentences instead.
 - Plain, factual tone: numbers, paths, tool versions, and verdicts over adjectives, no filler.
-- Never hard-wrap prose at a fixed column. Put each sentence or paragraph on one line and let the editor wrap it. When editing, never reflow neighboring lines.
+- Never hard-wrap prose at a fixed column in documentation (Markdown and HTML), commit messages, and pull request descriptions. Put each sentence or paragraph on one line and let the editor wrap it. Code comments and docstrings follow the wrapping of the file they are in, as in the chip templates and IIC-OSIC-TOOLS. When editing, never reflow neighboring lines.
 - Keep comments short and accurate: say what is non-obvious and why, never restate what the code already shows.
 - Commit subjects are imperative and start with the folder or area they touch when there is one, for example `gf180mcuD: ...`, `common.mk: ...`, `PEX bench: ...`.
