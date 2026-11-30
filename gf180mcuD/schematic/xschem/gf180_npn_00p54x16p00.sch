@@ -6,18 +6,18 @@ S {}
 F {}
 E {}
 T {NPN npn_00p54x16p00} 1250 -1690 0 0 1 1 {hcenter=true}
-N 1280 -960 1280 -940 {}
-N 1220 -910 1240 -910 {}
-N 1280 -880 1280 -860 {}
-N 1280 -910 1300 -910 {}
+N 1240 -960 1240 -940 {}
+N 1180 -910 1200 -910 {}
+N 1240 -880 1240 -860 {}
+N 1240 -910 1340 -910 {}
 C {title-3.sym} 0 0 0 0 {name=l1 author="Julian Schwarz" rev=1.0 lock=true}
-C {gf180mcu_fd_pr/npn_00p54x16p00.sym} 1260 -910 0 0 {name=Q1
+C {gf180mcu_fd_pr/npn_00p54x16p00.sym} 1220 -910 0 0 {name=Q1
 model=npn_00p54x16p00
 spiceprefix=X
 m=1
 lvs_format="@name @pinlist @model"
 }
-C {iopin.sym} 1280 -960 3 0 {name=p1 lab=C}
-C {iopin.sym} 1220 -910 2 0 {name=p2 lab=B}
-C {iopin.sym} 1280 -860 1 0 {name=p3 lab=E}
-C {iopin.sym} 1300 -910 0 0 {name=p4 lab=S}
+C {iopin.sym} 1240 -960 3 0 {name=p1 lab=C}
+C {iopin.sym} 1180 -910 2 0 {name=p2 lab=B}
+C {iopin.sym} 1240 -860 1 0 {name=p3 lab=E}
+C {iopin.sym} 1340 -910 0 0 {name=p4 lab=S}

@@ -6,15 +6,15 @@ S {}
 F {}
 E {}
 T {5 V NFET with Bulk Tie} 1250 -1690 0 0 1 1 {hcenter=true}
-N 1290 -910 1330 -910 {}
-N 1330 -910 1330 -870 {}
-N 1290 -870 1330 -870 {}
-N 1290 -880 1290 -870 {}
-N 1290 -870 1290 -860 {}
-N 1230 -910 1250 -910 {}
-N 1290 -960 1290 -940 {}
+N 1240 -970 1240 -950 {}
+N 1240 -890 1240 -860 {}
+N 1240 -860 1240 -840 {}
+N 1240 -920 1380 -920 {}
+N 1380 -920 1380 -860 {}
+N 1240 -860 1380 -860 {}
+N 1180 -920 1200 -920 {}
 C {title-3.sym} 0 0 0 0 {name=l1 author="Julian Schwarz" rev=1.0 lock=true}
-C {gf180mcu_fd_pr/nfet_05v0.sym} 1270 -910 0 0 {name=M1
+C {gf180mcu_fd_pr/nfet_05v0.sym} 1220 -920 0 0 {name=M1
 L=0.70u
 W=0.42u
 nf=1
@@ -28,6 +28,6 @@ sa=0 sb=0 sd=0
 model=nfet_05v0
 spiceprefix=X
 }
-C {iopin.sym} 1290 -960 3 0 {name=p1 lab=D}
-C {iopin.sym} 1290 -860 1 0 {name=p2 lab=S}
-C {iopin.sym} 1230 -910 2 0 {name=p3 lab=G}
+C {iopin.sym} 1240 -970 3 0 {name=p1 lab=D}
+C {iopin.sym} 1240 -840 1 0 {name=p2 lab=S}
+C {iopin.sym} 1180 -920 2 0 {name=p3 lab=G}

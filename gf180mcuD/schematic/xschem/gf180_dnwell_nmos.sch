@@ -6,17 +6,17 @@ S {}
 F {}
 E {}
 T {3.3 V NFET in a Deep N-Well} 1250 -1690 0 0 1 1 {hcenter=true}
-N 1230 -920 1270 -920 {}
-N 1270 -920 1270 -880 {}
-N 1230 -880 1270 -880 {}
-N 1230 -890 1230 -880 {}
-N 1230 -880 1230 -870 {}
-N 1310 -820 1330 -820 {}
-N 1230 -970 1230 -950 {}
-N 1170 -920 1190 -920 {}
-N 1310 -1000 1330 -1000 {}
+T {VDD ties the deep N-well, VSS the substrate.
+No device in this schematic connects to them.} 1050 -800 0 0 0.3 0.3 {}
+N 1150 -990 1150 -970 {}
+N 1150 -910 1150 -880 {}
+N 1150 -880 1150 -860 {}
+N 1150 -940 1290 -940 {}
+N 1290 -940 1290 -880 {}
+N 1150 -880 1290 -880 {}
+N 1090 -940 1110 -940 {}
 C {title-3.sym} 0 0 0 0 {name=l1 author="Julian Schwarz" rev=1.0 lock=true}
-C {gf180mcu_fd_pr/nfet_03v3.sym} 1210 -920 0 0 {name=M1
+C {gf180mcu_fd_pr/nfet_03v3.sym} 1130 -940 0 0 {name=M1
 L=0.70u
 W=0.42u
 nf=1
@@ -30,8 +30,8 @@ sa=0 sb=0 sd=0
 model=nfet_03v3
 spiceprefix=X
 }
-C {iopin.sym} 1230 -870 1 0 {name=p2 lab=S}
-C {iopin.sym} 1330 -820 0 0 {name=p5 lab=VSS}
-C {iopin.sym} 1230 -970 3 0 {name=p1 lab=D}
-C {iopin.sym} 1170 -920 2 0 {name=p3 lab=G}
-C {iopin.sym} 1330 -1000 0 0 {name=p4 lab=VDD}
+C {iopin.sym} 1150 -860 1 0 {name=p2 lab=S}
+C {iopin.sym} 1410 -860 0 0 {name=p5 lab=VSS}
+C {iopin.sym} 1150 -990 3 0 {name=p1 lab=D}
+C {iopin.sym} 1090 -940 2 0 {name=p3 lab=G}
+C {iopin.sym} 1410 -990 0 0 {name=p4 lab=VDD}

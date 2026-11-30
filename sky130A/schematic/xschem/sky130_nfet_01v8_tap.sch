@@ -6,15 +6,15 @@ S {}
 F {}
 E {}
 T {1.8 V NFET with Bulk Tie} 1250 -1690 0 0 1 1 {hcenter=true}
-N 1290 -910 1330 -910 {}
-N 1330 -910 1330 -870 {}
-N 1290 -870 1330 -870 {}
-N 1290 -880 1290 -870 {}
-N 1290 -870 1290 -860 {}
-N 1230 -910 1250 -910 {}
-N 1290 -960 1290 -940 {}
+N 1250 -970 1250 -950 {}
+N 1250 -890 1250 -860 {}
+N 1250 -860 1250 -840 {}
+N 1250 -920 1370 -920 {}
+N 1370 -920 1370 -860 {}
+N 1250 -860 1370 -860 {}
+N 1190 -920 1210 -920 {}
 C {title-3.sym} 0 0 0 0 {name=l1 author="Julian Schwarz" rev=1.0 lock=true}
-C {sky130_fd_pr/nfet_01v8.sym} 1270 -910 0 0 {name=M1
+C {sky130_fd_pr/nfet_01v8.sym} 1230 -920 0 0 {name=M1
 W=0.42
 L=0.15
 nf=1
@@ -28,6 +28,6 @@ sa=0 sb=0 sd=0
 model=nfet_01v8
 spiceprefix=X
 }
-C {iopin.sym} 1290 -960 3 0 {name=p1 lab=D}
-C {iopin.sym} 1290 -860 1 0 {name=p2 lab=S}
-C {iopin.sym} 1230 -910 2 0 {name=p3 lab=G}
+C {iopin.sym} 1250 -970 3 0 {name=p1 lab=D}
+C {iopin.sym} 1250 -840 1 0 {name=p2 lab=S}
+C {iopin.sym} 1190 -920 2 0 {name=p3 lab=G}

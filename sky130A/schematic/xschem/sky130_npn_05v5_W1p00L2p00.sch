@@ -6,17 +6,17 @@ S {}
 F {}
 E {}
 T {NPN npn_05v5 W1p00L2p00} 1250 -1690 0 0 1 1 {hcenter=true}
-N 1280 -960 1280 -940 {}
-N 1220 -910 1240 -910 {}
-N 1280 -880 1280 -860 {}
-N 1280 -910 1300 -910 {}
+N 1240 -960 1240 -940 {}
+N 1180 -910 1200 -910 {}
+N 1240 -880 1240 -860 {}
+N 1240 -910 1340 -910 {}
 C {title-3.sym} 0 0 0 0 {name=l1 author="Julian Schwarz" rev=1.0 lock=true}
-C {sky130_fd_pr/npn_05v5.sym} 1260 -910 0 0 {name=Q1
+C {sky130_fd_pr/npn_05v5.sym} 1220 -910 0 0 {name=Q1
 model=npn_05v5_W1p00L2p00
 m=1
 spiceprefix=X
 }
-C {iopin.sym} 1280 -960 3 0 {name=p1 lab=C}
-C {iopin.sym} 1220 -910 2 0 {name=p2 lab=B}
-C {iopin.sym} 1280 -860 1 0 {name=p3 lab=E}
-C {iopin.sym} 1300 -910 0 0 {name=p4 lab=S}
+C {iopin.sym} 1240 -960 3 0 {name=p1 lab=C}
+C {iopin.sym} 1180 -910 2 0 {name=p2 lab=B}
+C {iopin.sym} 1240 -860 1 0 {name=p3 lab=E}
+C {iopin.sym} 1340 -910 0 0 {name=p4 lab=S}

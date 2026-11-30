@@ -6,22 +6,23 @@ S {}
 F {}
 E {}
 T {1.8 V Inverter in a Deep N-Well} 1250 -1690 0 0 1 1 {hcenter=true}
-N 1250 -940 1250 -900 {}
-N 1250 -870 1290 -870 {}
-N 1290 -870 1290 -830 {}
-N 1250 -830 1290 -830 {}
-N 1250 -840 1250 -830 {}
-N 1250 -830 1250 -820 {}
-N 1330 -770 1350 -770 {}
-N 1250 -1020 1250 -1000 {}
-N 1250 -970 1330 -970 {}
-N 1170 -970 1210 -970 {}
-N 1170 -870 1210 -870 {}
-N 1170 -970 1170 -920 {}
-N 1170 -920 1170 -870 {}
-N 1150 -920 1170 -920 {}
+T {VSS ties the substrate.
+No device in this schematic connects to it.} 1080 -730 0 0 0.3 0.3 {}
+N 1180 -980 1180 -900 {}
+N 1120 -1010 1140 -1010 {}
+N 1120 -1010 1120 -940 {}
+N 1120 -940 1120 -870 {}
+N 1120 -870 1140 -870 {}
+N 1080 -940 1120 -940 {}
+N 1180 -1060 1180 -1040 {}
+N 1180 -1010 1280 -1010 {}
+N 1180 -870 1300 -870 {}
+N 1300 -870 1300 -810 {}
+N 1180 -810 1300 -810 {}
+N 1180 -840 1180 -810 {}
+N 1180 -810 1180 -790 {}
 C {title-3.sym} 0 0 0 0 {name=l1 author="Julian Schwarz" rev=1.0 lock=true}
-C {sky130_fd_pr/nfet_01v8.sym} 1230 -870 0 0 {name=M1
+C {sky130_fd_pr/nfet_01v8.sym} 1160 -870 0 0 {name=M1
 W=0.42
 L=0.15
 nf=1
@@ -35,9 +36,9 @@ sa=0 sb=0 sd=0
 model=nfet_01v8
 spiceprefix=X
 }
-C {iopin.sym} 1250 -820 1 0 {name=p2 lab=S}
-C {iopin.sym} 1350 -770 0 0 {name=p5 lab=VSS}
-C {sky130_fd_pr/pfet_01v8.sym} 1230 -970 0 0 {name=M2
+C {iopin.sym} 1180 -790 1 0 {name=p2 lab=S}
+C {iopin.sym} 1420 -790 0 0 {name=p5 lab=VSS}
+C {sky130_fd_pr/pfet_01v8.sym} 1160 -1010 0 0 {name=M2
 W=0.42
 L=0.15
 nf=1
@@ -51,6 +52,6 @@ sa=0 sb=0 sd=0
 model=pfet_01v8
 spiceprefix=X
 }
-C {iopin.sym} 1250 -1020 3 0 {name=p1 lab=D}
-C {iopin.sym} 1150 -920 2 0 {name=p3 lab=G}
-C {iopin.sym} 1330 -970 0 0 {name=p4 lab=VDD}
+C {iopin.sym} 1180 -1060 3 0 {name=p1 lab=D}
+C {iopin.sym} 1080 -940 2 0 {name=p3 lab=G}
+C {iopin.sym} 1280 -1010 0 0 {name=p4 lab=VDD}

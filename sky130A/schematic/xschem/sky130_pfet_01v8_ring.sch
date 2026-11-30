@@ -6,13 +6,12 @@ S {}
 F {}
 E {}
 T {1.8 V PFET with Drawn Guard Ring} 1250 -1690 0 0 1 1 {hcenter=true}
-N 1250 -910 1350 -910 {}
-N 1250 -880 1250 -860 {}
-N 1190 -910 1210 -910 {}
-N 1250 -960 1250 -940 {}
-N 1350 -910 1350 -880 {}
+N 1240 -960 1240 -940 {}
+N 1240 -880 1240 -860 {}
+N 1180 -910 1200 -910 {}
+N 1240 -910 1340 -910 {}
 C {title-3.sym} 0 0 0 0 {name=l1 author="Julian Schwarz" rev=1.0 lock=true}
-C {sky130_fd_pr/pfet_01v8.sym} 1230 -910 0 0 {name=M1
+C {sky130_fd_pr/pfet_01v8.sym} 1220 -910 0 0 {name=M1
 W=0.42
 L=0.15
 nf=1
@@ -26,7 +25,7 @@ sa=0 sb=0 sd=0
 model=pfet_01v8
 spiceprefix=X
 }
-C {iopin.sym} 1250 -960 3 0 {name=p1 lab=S}
-C {iopin.sym} 1250 -860 1 0 {name=p2 lab=D}
-C {iopin.sym} 1190 -910 2 0 {name=p3 lab=G}
-C {iopin.sym} 1350 -880 1 0 {name=p4 lab=B}
+C {iopin.sym} 1240 -960 3 0 {name=p1 lab=S}
+C {iopin.sym} 1240 -860 1 0 {name=p2 lab=D}
+C {iopin.sym} 1180 -910 2 0 {name=p3 lab=G}
+C {iopin.sym} 1340 -910 0 0 {name=p4 lab=B}
