@@ -89,7 +89,6 @@
   }
 
   .page { max-width: 1080px; margin: 0 auto; padding: 0 28px 96px; }
-  .prose { max-width: 68ch; }
 
   /* ---------- masthead ---------- */
 
@@ -115,13 +114,11 @@
     letter-spacing: -0.021em;
     margin: 0 0 18px;
     text-wrap: balance;
-    max-width: 20ch;
   }
   .standfirst {
     font-size: 19px;
     color: var(--ink-2);
     margin: 0 0 30px;
-    max-width: 64ch;
   }
   .runmeta {
     display: grid;
@@ -277,7 +274,7 @@
   td.d-bad  { color: var(--bad); font-weight: 600; }
   td.d-warn { color: var(--warn); }
   td.d-cool { color: var(--cool); }
-  .tnote { font-size: 14px; color: var(--ink-2); margin: 0 0 32px; max-width: 68ch; }
+  .tnote { font-size: 14px; color: var(--ink-2); margin: 0 0 32px; }
 
   /* ---------- code ---------- */
 
@@ -332,7 +329,7 @@
 
   figure { margin: 0 0 32px; }
   figure svg { width: 100%; height: auto; display: block; }
-  figcaption { font-size: 14px; color: var(--ink-2); margin-top: 8px; max-width: 68ch; }
+  figcaption { font-size: 14px; color: var(--ink-2); margin-top: 8px; }
   .chartbox {
     border: 1px solid var(--rule);
     background: var(--surface);
@@ -383,10 +380,7 @@
   <p class="eyebrow">Extraction bench &middot; IHP SG13G2</p>
   <h1>Three extractors, one deck, six disagreements</h1>
   <p class="standfirst">
-    Sixty-three dummy metal layouts with hand-computable parasitics, put through Magic, kpex's 2.5D
-    engine and a mesh-converged FasterCap solve. The capacitance and resistance <em>models</em> are
-    exact. Six things around them are not, and two of the template's make targets disagree with each
-    other by 16&nbsp;% on the same layout.
+    Sixty-three dummy metal layouts with hand-computable parasitics, put through Magic, kpex's 2.5D engine and a mesh-converged FasterCap solve. The capacitance and resistance <em>models</em> are exact. Six things around them are not, and two of the template's make targets disagree with each other by 16&nbsp;% on the same layout.
   </p>
   <dl class="runmeta">
     <div><dt>Extractors</dt><dd>Magic 8.3 r681, kpex 0.3.15</dd></div>
@@ -404,49 +398,35 @@
   <div class="verdicts">
     <div class="verdict">
       <span class="chip ok">Exact</span>
-      <p><strong>Capacitance to substrate, sheet resistance, contact resistance.</strong> All three
-      implementations reproduce the deck to six digits on all seven metals and all four via types,
-      including the 1/n scaling for parallel cuts.</p>
+      <p><strong>Capacitance to substrate, sheet resistance, contact resistance.</strong> All three implementations reproduce the deck to six digits on all seven metals and all four via types, including the 1/n scaling for parallel cuts.</p>
     </div>
     <div class="verdict">
       <span class="chip ok">Corroborated</span>
-      <p><strong>The deck's substrate coefficients are consistent with a field solve</strong> on Metal1
-      to Metal4, within the roughly 10&nbsp;% the triangulation was still moving. Sound, not yet
-      precise.</p>
+      <p><strong>The deck's substrate coefficients are consistent with a field solve</strong> on Metal1 to Metal4, within the roughly 10&nbsp;% the triangulation was still moving. Sound, not yet precise.</p>
     </div>
     <div class="verdict">
       <span class="chip bad">Defect 1</span>
-      <p><strong>EXT_MODE=3 double-counts coupling</strong> at <span class="m">MINDELAY=0</span>.
-      Total extracted capacitance on the template inverter goes from 248&nbsp;fF to 511&nbsp;fF.</p>
+      <p><strong>EXT_MODE=3 double-counts coupling</strong> at <span class="m">MINDELAY=0</span>. Total extracted capacitance on the template inverter goes from 248&nbsp;fF to 511&nbsp;fF.</p>
     </div>
     <div class="verdict">
       <span class="chip bad">Defect 2</span>
-      <p><strong>EXT_MODE=3 collapses resistor networks</strong> at the shipped
-      <span class="m">MINDELAY=1</span>. A four-terminal net loses two arms and one port is left floating.</p>
+      <p><strong>EXT_MODE=3 collapses resistor networks</strong> at the shipped <span class="m">MINDELAY=1</span>. A four-terminal net loses two arms and one port is left floating.</p>
     </div>
     <div class="verdict">
       <span class="chip bad">Defect 3</span>
-      <p><strong>EXT_MODE=1 discards interconnect coupling</strong> rather than lumping it to ground.
-      The inverter input nets come out with zero wiring capacitance.</p>
+      <p><strong>EXT_MODE=1 discards interconnect coupling</strong> rather than lumping it to ground. The inverter input nets come out with zero wiring capacitance.</p>
     </div>
     <div class="verdict">
       <span class="chip bad">Defect 4</span>
-      <p><strong>magic-pex and klayout-pex are the same engine and still disagree.</strong>
-      <span class="m">sak-pex.sh</span> issues <span class="m">ext2spice lvs</span>, which loses
-      40.5&nbsp;fF of substrate capacitance on the inverter.</p>
+      <p><strong>magic-pex and klayout-pex are the same engine and still disagree.</strong> <span class="m">sak-pex.sh</span> issues <span class="m">ext2spice lvs</span>, which loses 40.5&nbsp;fF of substrate capacitance on the inverter.</p>
     </div>
     <div class="verdict">
       <span class="chip bad">Defect 5</span>
-      <p><strong>Magic's lateral coupling is half the deck value</strong> and 23&nbsp;% to 56&nbsp;%
-      below a converged field solve at every spacing. A regression: the halving arrived in
-      <span class="m">8.3.679</span> on 2026-08-02 and the double-count it compensates for does not
-      happen. kpex's 2.5D engine, reading the same coefficients, emits the full value.</p>
+      <p><strong>Magic's lateral coupling is half the deck value</strong> and 23&nbsp;% to 56&nbsp;% below a converged field solve at every spacing. A regression: the halving arrived in <span class="m">8.3.679</span> on 2026-08-02 and the double-count it compensates for does not happen. kpex's 2.5D engine, reading the same coefficients, emits the full value.</p>
     </div>
     <div class="verdict">
       <span class="chip bad">Defect 6</span>
-      <p><strong>Magic's halo model sends shielded plate-to-plate coupling to the substrate.</strong>
-      On TopMetal1 over Metal1 it under-reports the coupling by 30&nbsp;% and assigns 0.8&nbsp;fF to
-      the substrate where the field solve puts 0.13&nbsp;fF there and 0.38&nbsp;fF leaving upward.</p>
+      <p><strong>Magic's halo model sends shielded plate-to-plate coupling to the substrate.</strong> On TopMetal1 over Metal1 it under-reports the coupling by 30&nbsp;% and assigns 0.8&nbsp;fF to the substrate where the field solve puts 0.13&nbsp;fF there and 0.38&nbsp;fF leaving upward.</p>
     </div>
   </div>
 </section>
@@ -458,58 +438,38 @@
   <div class="engines">
     <div class="engine">
       <h4>deck</h4>
-      <p>The arithmetic of <span class="m">ihp-sg13g2-extract.tech</span> variant <span class="m">()</span>,
-      done by hand. The reference the PDK specifies.</p>
+      <p>The arithmetic of <span class="m">ihp-sg13g2-extract.tech</span> variant <span class="m">()</span>, done by hand. The reference the PDK specifies.</p>
     </div>
     <div class="engine">
       <h4>Magic</h4>
-      <p><span class="m">sak-pex.sh</span>, that is <span class="m">make magic-pex</span>. Magic's
-      implementation of that deck.</p>
+      <p><span class="m">sak-pex.sh</span>, that is <span class="m">make magic-pex</span>. Magic's implementation of that deck.</p>
     </div>
     <div class="engine">
       <h4>kpex 2.5D</h4>
-      <p><span class="m">kpex --2.5D</span>. A second, independent implementation, reading the identical
-      coefficients from <span class="m">ihp-sg13g2_tech.pb.json</span>.</p>
+      <p><span class="m">kpex --2.5D</span>. A second, independent implementation, reading the identical coefficients from <span class="m">ihp-sg13g2_tech.pb.json</span>.</p>
     </div>
     <div class="engine">
       <h4>FasterCap</h4>
-      <p><span class="m">kpex --fastercap</span>. A boundary-element field solve on the same stack.
-      No model, no coefficients.</p>
+      <p><span class="m">kpex --fastercap</span>. A boundary-element field solve on the same stack. No model, no coefficients.</p>
     </div>
   </div>
 
-  <div class="prose">
+  <div>
     <p>
-      Those four columns are the whole point of the exercise. The deck and Magic tell you whether the
-      tool implements the model. kpex's 2.5D engine is the control: it reads the same numbers, so where
-      it disagrees with Magic exactly one of them has a bug. FasterCap then arbitrates, because it
-      knows nothing about either.
+      Those four columns are the whole point of the exercise. The deck and Magic tell you whether the tool implements the model. kpex's 2.5D engine is the control: it reads the same numbers, so where it disagrees with Magic exactly one of them has a bug. FasterCap then arbitrates, because it knows nothing about either.
     </p>
     <p>
-      <strong>The one target that is not a fourth opinion is <span class="m">make klayout-pex</span>.</strong>
-      It passes <span class="m">--magic --magic_mode CC</span>, so it drives Magic. Its coupling
-      capacitors on the inverter are bit-identical to <span class="m">make magic-pex</span>: 26.3603,
-      15.8261, 9.20502, 0.02526 fF and so on, every digit. The repository has two PEX targets and one
-      capacitance engine.
+      <strong>The one target that is not a fourth opinion is <span class="m">make klayout-pex</span>.</strong> It passes <span class="m">--magic --magic_mode CC</span>, so it drives Magic. Its coupling capacitors on the inverter are bit-identical to <span class="m">make magic-pex</span>: 26.3603, 15.8261, 9.20502, 0.02526 fF and so on, every digit. The repository has two PEX targets and one capacitance engine.
     </p>
     <p>
-      kpex's process stack matches the PDK cross-section exactly, which is what makes the field solve
-      admissible as an arbiter: Metal1 <span class="m">z=1.04 t=0.42</span>, Metal2 to Metal5
-      <span class="m">t=0.49</span>, TopMetal1 <span class="m">t=2.0</span>, TopMetal2
-      <span class="m">t=3.0</span>, ILD <span class="m">k=4.1</span>, all identical to
-      <span class="m">sg13g2_for_EM.xs</span>.
+      kpex's process stack matches the PDK cross-section exactly, which is what makes the field solve admissible as an arbiter: Metal1 <span class="m">z=1.04 t=0.42</span>, Metal2 to Metal5 <span class="m">t=0.49</span>, TopMetal1 <span class="m">t=2.0</span>, TopMetal2 <span class="m">t=3.0</span>, ILD <span class="m">k=4.1</span>, all identical to <span class="m">sg13g2_for_EM.xs</span>.
     </p>
   </div>
 
   <h3>The structures</h3>
-  <div class="prose">
+  <div>
     <p>
-      Each layout isolates one term. Substrate capacitance pairs a 50&nbsp;x&nbsp;50&nbsp;um plate
-      (A/P = 12.5) with a 0.5&nbsp;x&nbsp;50&nbsp;um wire (A/P = 0.25) on the same layer, 60&nbsp;um
-      apart: two shapes give two equations, so the area and perimeter coefficients separate instead of
-      trading off. Overlap centres a 10&nbsp;x&nbsp;10&nbsp;um upper plate inside a
-      30&nbsp;x&nbsp;30&nbsp;um lower one, so the upper plate sees nothing but the lower plate and its
-      own edge fringe. Resistance uses a 1&nbsp;um wide wire with a port at each end, 99&nbsp;um apart.
+      Each layout isolates one term. Substrate capacitance pairs a 50&nbsp;x&nbsp;50&nbsp;um plate (A/P = 12.5) with a 0.5&nbsp;x&nbsp;50&nbsp;um wire (A/P = 0.25) on the same layer, 60&nbsp;um apart: two shapes give two equations, so the area and perimeter coefficients separate instead of trading off. Overlap centres a 10&nbsp;x&nbsp;10&nbsp;um upper plate inside a 30&nbsp;x&nbsp;30&nbsp;um lower one, so the upper plate sees nothing but the lower plate and its own edge fringe. Resistance uses a 1&nbsp;um wide wire with a port at each end, 99&nbsp;um apart.
     </p>
   </div>
   <pre>C_substrate  = area x areacap  +  perimeter x perimc          <span class="c"># aF/um2, aF/um</span>
@@ -545,8 +505,7 @@ R            = squares x resist  +  cuts x contact             <span class="c">#
     </table>
   </div>
   <p class="tnote">
-    Fourteen independent checks against two independent implementations. Wherever Magic and kpex 2.5D
-    agree to six digits, as they do here, the model is not where a problem can be hiding.
+    Fourteen independent checks against two independent implementations. Wherever Magic and kpex 2.5D agree to six digits, as they do here, the model is not where a problem can be hiding.
   </p>
 
   <div class="tablewrap">
@@ -565,9 +524,7 @@ R            = squares x resist  +  cuts x contact             <span class="c">#
     </table>
   </div>
   <p class="tnote">
-    The residual 0.5&nbsp;mOhm is the half square under each 0.2&nbsp;um port box. Magic measures
-    between the label positions, not the wire ends, which is correct and worth knowing when a hand
-    check disagrees by exactly one square.
+    The residual 0.5&nbsp;mOhm is the half square under each 0.2&nbsp;um port box. Magic measures between the label positions, not the wire ends, which is correct and worth knowing when a hand check disagrees by exactly one square.
   </p>
 
   <div class="tablewrap">
@@ -583,11 +540,7 @@ R            = squares x resist  +  cuts x contact             <span class="c">#
     </table>
   </div>
   <p class="tnote">
-    Exact to the printed digits except the last two TopVia2 entries, where the cuts spread far enough
-    across the landing pad that the pad's own metal resistance moves. That is the fixture, not the tool.
-    A warning for anyone building a similar bench: the first attempt used 0.19&nbsp;um cut spacing on a
-    2&nbsp;um pad, which pushed cuts off the metal and made it look as though Magic were counting three
-    of four vias. It was counting exactly the cuts that were there.
+    Exact to the printed digits except the last two TopVia2 entries, where the cuts spread far enough across the landing pad that the pad's own metal resistance moves. That is the fixture, not the tool. A warning for anyone building a similar bench: the first attempt used 0.19&nbsp;um cut spacing on a 2&nbsp;um pad, which pushed cuts off the metal and made it look as though Magic were counting three of four vias. It was counting exactly the cuts that were there.
   </p>
 
   <div class="tablewrap">
@@ -613,17 +566,7 @@ R            = squares x resist  +  cuts x contact             <span class="c">#
     </table>
   </div>
   <p class="tnote">
-    FasterCap at <span class="m">--delaunay_amax 2</span>. The last column is the raw capacitance
-    matrix's asymmetry, weighted by magnitude and thresholded at 0.1&nbsp;fF, which is the convergence
-    tell. The greyed rows are above 5&nbsp;% and are <em>not quotable</em>: the upper metals sit far
-    enough from the substrate that this triangulation has not settled on them. The other four are
-    not fully settled either: between <span class="m">amax 50</span> and <span class="m">amax 2</span>
-    the plates moved 6 to 12&nbsp;% and the wires 13 to 15&nbsp;%, all downward, and the finer plate
-    solve was abandoned at 6.6&nbsp;GB. So the honest reading is that the deck's
-    <span class="m">areacap</span> and <span class="m">perimc</span> agree with a field solve to within
-    the 10&nbsp;% or so the mesh is still worth, on both a wide plate and a thin wire. That is enough
-    to say the substrate model is sound, and everything below is about what the tools do with it. It
-    is not enough to quote 2&nbsp;%.
+    FasterCap at <span class="m">--delaunay_amax 2</span>. The last column is the raw capacitance matrix's asymmetry, weighted by magnitude and thresholded at 0.1&nbsp;fF, which is the convergence tell. The greyed rows are above 5&nbsp;% and are <em>not quotable</em>: the upper metals sit far enough from the substrate that this triangulation has not settled on them. The other four are not fully settled either: between <span class="m">amax 50</span> and <span class="m">amax 2</span> the plates moved 6 to 12&nbsp;% and the wires 13 to 15&nbsp;%, all downward, and the finer plate solve was abandoned at 6.6&nbsp;GB. So the honest reading is that the deck's <span class="m">areacap</span> and <span class="m">perimc</span> agree with a field solve to within the 10&nbsp;% or so the mesh is still worth, on both a wide plate and a thin wire. That is enough to say the substrate model is sound, and everything below is about what the tools do with it. It is not enough to quote 2&nbsp;%.
   </p>
 </section>
 
@@ -637,8 +580,7 @@ R            = squares x resist  +  cuts x contact             <span class="c">#
       <h3>EXT_MODE=3 with MINDELAY=0</h3>
     </div>
     <p>
-      Two parallel Metal1 wires, 0.5&nbsp;um wide, 200&nbsp;um long, 0.2&nbsp;um apart, each given a
-      stub so both nets branch and qualify for resistance extraction. Same GDS, two settings:
+      Two parallel Metal1 wires, 0.5&nbsp;um wide, 200&nbsp;um long, 0.2&nbsp;um apart, each given a stub so both nets branch and qualify for resistance extraction. Same GDS, two settings:
     </p>
 <pre><span class="c">* EXT_MODE=2, the capacitance reference</span>
 C0 s1 s0        19.1567f      <span class="c"># coupling</span>
@@ -653,19 +595,10 @@ C2 b1  w#        4.35815f   <span class="hl">|</span> sum over net s1 = 33.2497 
 C3 a1  w#        4.37121f   <span class="hl">|</span>       = 14.0930 + 19.1567
 C8 s1.n0 w#      9.51957f  <span class="hl">/</span>  <span class="hl">the coupling, added to ground as well</span></pre>
     <p>
-      The relation is exact. Each net's substrate capacitance in the full-RC netlist equals its true
-      substrate capacitance plus the whole of its coupling capacitance, spread over the RC nodes, while
-      the coupling element itself is still emitted. Node <span class="m">s0</span> carries 52.4&nbsp;fF
-      where the correct answer is 33.25&nbsp;fF. On the smallest possible case, two coupled wires with
-      no resistor network at all, it reads <span class="m">7.85871 = 3.06954 + 4.78917</span> on each
-      node, again to the last digit.
+      The relation is exact. Each net's substrate capacitance in the full-RC netlist equals its true substrate capacitance plus the whole of its coupling capacitance, spread over the RC nodes, while the coupling element itself is still emitted. Node <span class="m">s0</span> carries 52.4&nbsp;fF where the correct answer is 33.25&nbsp;fF. On the smallest possible case, two coupled wires with no resistor network at all, it reads <span class="m">7.85871 = 3.06954 + 4.78917</span> on each node, again to the last digit.
     </p>
     <div class="impact">
-      <b>Impact on the template inverter</b>
-      Total extracted capacitance rises from 248.4&nbsp;fF to 510.8&nbsp;fF. The output node
-      <span class="m">vout1</span> goes from 35.8&nbsp;fF to 60.8&nbsp;fF, an over-estimate of
-      70&nbsp;%. A post-layout delay or power number taken from this netlist is pessimistic by roughly
-      that much.
+      <b>Impact on the template inverter</b> Total extracted capacitance rises from 248.4&nbsp;fF to 510.8&nbsp;fF. The output node <span class="m">vout1</span> goes from 35.8&nbsp;fF to 60.8&nbsp;fF, an over-estimate of 70&nbsp;%. A post-layout delay or power number taken from this netlist is pessimistic by roughly that much.
     </div>
   </div>
 
@@ -713,9 +646,7 @@ C8 s1.n0 w#      9.51957f  <span class="hl">/</span>  <span class="hl">the coupl
       </svg>
     </div>
     <figcaption>
-      Total extracted capacitance on <span class="m">inverter_top</span>, identical GDS, four settings
-      of one tool. Mode 3 with <span class="m">MINDELAY=1</span> only matches the reference because it
-      barely extracts any resistance. Turn the resistance on and the capacitance doubles.
+      Total extracted capacitance on <span class="m">inverter_top</span>, identical GDS, four settings of one tool. Mode 3 with <span class="m">MINDELAY=1</span> only matches the reference because it barely extracts any resistance. Turn the resistance on and the capacitance doubles.
     </figcaption>
   </figure>
 </section>
@@ -730,8 +661,7 @@ C8 s1.n0 w#      9.51957f  <span class="hl">/</span>  <span class="hl">the coupl
       <h3>EXT_MODE=3 with the default MINDELAY=1</h3>
     </div>
     <p>
-      One Metal1 net shaped as a cross: four arms of 199.5, 199.5, 299.5 and 199&nbsp;um meeting at one
-      junction, a port at the end of each arm, nothing else in the layout.
+      One Metal1 net shaped as a cross: four arms of 199.5, 199.5, 299.5 and 199&nbsp;um meeting at one junction, a port at the end of each arm, nothing else in the layout.
     </p>
 <pre><span class="c">* THRESHOLD=0 MINRES=0 MINDELAY=0 -- correct star, arms within 0.3 %</span>
 .subckt cross_m1 w e s n
@@ -747,24 +677,13 @@ R0 n s      21.9565
 R1 w n      21.9565
 .ends                        <span class="hl"># port e appears in no element at all</span></pre>
     <p>
-      Two failures in one netlist. Port <span class="m">e</span> is declared and connected to nothing,
-      so it is a floating node in simulation. Port <span class="m">n</span> survives but has been
-      silently aliased onto the junction, so its 21.82&nbsp;Ohm arm now reads zero. The same collapse
-      happens on a three-arm tee, where a 32.93&nbsp;Ohm arm disappears.
+      Two failures in one netlist. Port <span class="m">e</span> is declared and connected to nothing, so it is a floating node in simulation. Port <span class="m">n</span> survives but has been silently aliased onto the junction, so its 21.82&nbsp;Ohm arm now reads zero. The same collapse happens on a three-arm tee, where a 32.93&nbsp;Ohm arm disappears.
     </p>
     <p>
-      Any non-zero <span class="m">MINDELAY</span> does this, and the value does not matter: 1, 2 and 10
-      behave alike. <span class="m">MINRES</span>, the knob actually documented as the network
-      simplification control, is innocent. It merges nothing at 1000&nbsp;mOhm on 11&nbsp;Ohm arms,
-      exactly as it should.
+      Any non-zero <span class="m">MINDELAY</span> does this, and the value does not matter: 1, 2 and 10 behave alike. <span class="m">MINRES</span>, the knob actually documented as the network simplification control, is innocent. It merges nothing at 1000&nbsp;mOhm on 11&nbsp;Ohm arms, exactly as it should.
     </p>
     <div class="impact">
-      <b>Partial safety net</b>
-      The repo's <span class="m">scripts/check_pex_ports.py</span> catches the fully dropped port and
-      fails the target with exit 1. It cannot catch the aliased port, because that one is connected,
-      just to the wrong node through zero ohms. The inverter's netlist passes the check while carrying
-      32&nbsp;% fewer resistors than the same layout at <span class="m">MINDELAY=0</span> (1048 against
-      1539).
+      <b>Partial safety net</b> The repo's <span class="m">scripts/check_pex_ports.py</span> catches the fully dropped port and fails the target with exit 1. It cannot catch the aliased port, because that one is connected, just to the wrong node through zero ohms. The inverter's netlist passes the check while carrying 32&nbsp;% fewer resistors than the same layout at <span class="m">MINDELAY=0</span> (1048 against 1539).
     </div>
   </div>
 
@@ -774,24 +693,13 @@ R1 w n      21.9565
       <h3>Two-terminal and unbranched nets get no resistance at all</h3>
     </div>
     <p>
-      A 1&nbsp;um wide, 1000&nbsp;um long Metal1 wire is 110&nbsp;Ohm with 115&nbsp;fF against the
-      substrate, an RC delay of 12.6&nbsp;ps. At the shipped defaults it extracts as an ideal short, and
-      adding a third port in the middle changes nothing. Only <span class="m">THRESHOLD=0</span>
-      together with <span class="m">MINDELAY=0</span> produces the resistor, and then it is right:
-      <span class="m">R0 l r 109.891</span> against a hand value of 109.89.
+      A 1&nbsp;um wide, 1000&nbsp;um long Metal1 wire is 110&nbsp;Ohm with 115&nbsp;fF against the substrate, an RC delay of 12.6&nbsp;ps. At the shipped defaults it extracts as an ideal short, and adding a third port in the middle changes nothing. Only <span class="m">THRESHOLD=0</span> together with <span class="m">MINDELAY=0</span> produces the resistor, and then it is right: <span class="m">R0 l r 109.891</span> against a hand value of 109.89.
     </p>
     <p>
-      The threshold behaves as documented on a <em>branched</em> net, where the network survives at
-      <span class="m">THRESHOLD=10000</span> and disappears at 100000, bracketing the net's real
-      10.96&nbsp;Ohm. On a straight net it drops the network at any non-zero threshold, including
-      1&nbsp;mOhm. Magic's log states the split plainly: <span class="m">Nets extracted: 1</span>
-      followed by <span class="m">Nets output: 0</span>. The resistance is computed and then discarded.
+      The threshold behaves as documented on a <em>branched</em> net, where the network survives at <span class="m">THRESHOLD=10000</span> and disappears at 100000, bracketing the net's real 10.96&nbsp;Ohm. On a straight net it drops the network at any non-zero threshold, including 1&nbsp;mOhm. Magic's log states the split plainly: <span class="m">Nets extracted: 1</span> followed by <span class="m">Nets output: 0</span>. The resistance is computed and then discarded.
     </p>
     <div class="impact">
-      <b>What this hits in practice</b>
-      Point-to-point routes, a clock spine feeding one sink, supply stubs, any long wire between exactly
-      two things. These are the nets whose resistance a designer most wants to see, and they are exactly
-      the ones the default configuration omits.
+      <b>What this hits in practice</b> Point-to-point routes, a clock spine feeding one sink, supply stubs, any long wire between exactly two things. These are the nets whose resistance a designer most wants to see, and they are exactly the ones the default configuration omits.
     </div>
   </div>
 </section>
@@ -806,9 +714,7 @@ R1 w n      21.9565
       <h3>EXT_MODE=1</h3>
     </div>
     <p>
-      Both macro READMEs and the <span class="m">sak-pex.sh</span> header call mode 1 "C-decoupled",
-      which a reader takes to mean coupling capacitors referred to ground. That is not what comes out.
-      On the template inverter, mode 1 emits four capacitors in total:
+      Both macro READMEs and the <span class="m">sak-pex.sh</span> header call mode 1 "C-decoupled", which a reader takes to mean coupling capacitors referred to ground. That is not what comes out. On the template inverter, mode 1 emits four capacitors in total:
     </p>
 <pre><span class="c">* EXT_MODE=1, the complete capacitor list</span>
 C0 vout1 VSS 41.61635f
@@ -817,18 +723,10 @@ C2 vout3 VSS 41.61635f
 C3 vout4 VSS 41.61635f
 <span class="c">* VDD and all four vin nets carry no parasitic capacitance at all</span></pre>
     <p>
-      In mode 2 the net <span class="m">vin1</span> carries 26.36&nbsp;fF to VDD and 15.83&nbsp;fF to
-      <span class="m">vout1</span>, so 42.2&nbsp;fF of real wiring capacitance. In mode 1 it carries
-      zero. The dummy bench shows the mechanism: two coupled wires come out with exactly the
-      capacitance each would have in isolation, 4.8735&nbsp;fF, instead of the 7.859&nbsp;fF a properly
-      decoupled extraction gives. Magic is not lumping the neighbour's coupling to ground, it is
-      treating the neighbour as absent, which also removes the shielding of the substrate fringe.
+      In mode 2 the net <span class="m">vin1</span> carries 26.36&nbsp;fF to VDD and 15.83&nbsp;fF to <span class="m">vout1</span>, so 42.2&nbsp;fF of real wiring capacitance. In mode 1 it carries zero. The dummy bench shows the mechanism: two coupled wires come out with exactly the capacitance each would have in isolation, 4.8735&nbsp;fF, instead of the 7.859&nbsp;fF a properly decoupled extraction gives. Magic is not lumping the neighbour's coupling to ground, it is treating the neighbour as absent, which also removes the shielding of the substrate fringe.
     </p>
     <div class="impact">
-      <b>Impact</b>
-      33&nbsp;% of the inverter's total capacitance, and 100&nbsp;% of the wiring capacitance on a
-      shielded signal net. Mode 1 is the fast option reached for at the chip top level, where routing is
-      densest and the error is therefore largest.
+      <b>Impact</b> 33&nbsp;% of the inverter's total capacitance, and 100&nbsp;% of the wiring capacitance on a shielded signal net. Mode 1 is the fast option reached for at the chip top level, where routing is densest and the error is therefore largest.
     </div>
   </div>
 </section>
@@ -843,10 +741,7 @@ C3 vout4 VSS 41.61635f
       <h3>ext2spice lvs loses 16 % of the substrate capacitance</h3>
     </div>
     <p>
-      <span class="m">make klayout-pex</span> and <span class="m">make magic-pex</span> both run Magic,
-      and their coupling capacitors are identical to the last digit. Their substrate capacitors are not.
-      The only difference in how they drive Magic is one line: <span class="m">sak-pex.sh</span> issues
-      <span class="m">ext2spice lvs</span> and kpex does not.
+      <span class="m">make klayout-pex</span> and <span class="m">make magic-pex</span> both run Magic, and their coupling capacitors are identical to the last digit. Their substrate capacitors are not. The only difference in how they drive Magic is one line: <span class="m">sak-pex.sh</span> issues <span class="m">ext2spice lvs</span> and kpex does not.
     </p>
     <div class="tablewrap">
       <table>
@@ -867,32 +762,16 @@ C3 vout4 VSS 41.61635f
       </table>
     </div>
     <p>
-      Every coupling capacitor is unchanged. All 40.5&nbsp;fF of the difference is substrate
-      capacitance, and four <span class="m">vin</span> nets plus <span class="m">VDD</span> come out
-      with exactly zero.
+      Every coupling capacitor is unchanged. All 40.5&nbsp;fF of the difference is substrate capacitance, and four <span class="m">vin</span> nets plus <span class="m">VDD</span> come out with exactly zero.
     </p>
     <p>
-      The responsible sub-option is <span class="m">ext2spice hierarchy</span>, which
-      <span class="m">ext2spice lvs</span> switches on. Setting it alone reproduces the loss exactly,
-      and <span class="m">ext2spice lvs</span> followed by <span class="m">ext2spice hierarchy off</span>
-      restores the full 288.94&nbsp;fF. The other things the shortcut changes
-      (<span class="m">global off</span>, <span class="m">blackbox on</span>,
-      <span class="m">subcircuit top auto</span>, <span class="m">format ngspice</span>) each make no
-      difference on their own.
+      The responsible sub-option is <span class="m">ext2spice hierarchy</span>, which <span class="m">ext2spice lvs</span> switches on. Setting it alone reproduces the loss exactly, and <span class="m">ext2spice lvs</span> followed by <span class="m">ext2spice hierarchy off</span> restores the full 288.94&nbsp;fF. The other things the shortcut changes (<span class="m">global off</span>, <span class="m">blackbox on</span>, <span class="m">subcircuit top auto</span>, <span class="m">format ngspice</span>) each make no difference on their own.
     </p>
     <p>
-      It only bites on layouts containing devices. On the three device-less bench structures,
-      hierarchy on and off give byte-identical netlists. On a single
-      <span class="m">sg13g2_inv_1</span> the total is conserved at 0.71408&nbsp;fF either way, but net
-      <span class="m">A</span>'s 0.16306&nbsp;fF of substrate capacitance is moved onto
-      <span class="m">Y</span> and <span class="m">VDD</span> in exact halves. On the macro it is not
-      conserved at all.
+      It only bites on layouts containing devices. On the three device-less bench structures, hierarchy on and off give byte-identical netlists. On a single <span class="m">sg13g2_inv_1</span> the total is conserved at 0.71408&nbsp;fF either way, but net <span class="m">A</span>'s 0.16306&nbsp;fF of substrate capacitance is moved onto <span class="m">Y</span> and <span class="m">VDD</span> in exact halves. On the macro it is not conserved at all.
     </p>
     <p>
-      To remove any doubt about which of the two is right, the same standard cell was given a
-      0.5&nbsp;x&nbsp;200&nbsp;um Metal2 wire on its gate net <span class="m">A</span>, reached through
-      one Via1 in the pin. That wire is worth about 15.8&nbsp;fF of substrate capacitance by the deck,
-      and there is nothing else it could belong to.
+      To remove any doubt about which of the two is right, the same standard cell was given a 0.5&nbsp;x&nbsp;200&nbsp;um Metal2 wire on its gate net <span class="m">A</span>, reached through one Via1 in the pin. That wire is worth about 15.8&nbsp;fF of substrate capacitance by the deck, and there is nothing else it could belong to.
     </p>
 <pre><span class="c">* sg13g2_inv_1 with a 200 um Metal2 wire on A, ext2spice hierarchy off</span>
 C3 Y   VSS   0.16752f
@@ -904,17 +783,10 @@ C3 Y   VSS   <span class="hl">8.12832f</span>       <span class="c"># 0.16752 + 
 C4 VDD VSS   <span class="hl">8.09685f</span>       <span class="c"># 0.13605 + 7.9608</span>
                              <span class="hl"># A has no capacitance at all; 2 x 7.9608 = 15.9216</span></pre>
     <p>
-      With hierarchy on, the wire's entire capacitance leaves the gate net and lands in two exact halves
-      on the output and the supply. The total is conserved on this cell and not on the macro, so the
-      failure is not even consistent about that, but in both cases the flat output is the one that puts
-      the charge on the net that carries the metal.
+      With hierarchy on, the wire's entire capacitance leaves the gate net and lands in two exact halves on the output and the supply. The total is conserved on this cell and not on the macro, so the failure is not even consistent about that, but in both cases the flat output is the one that puts the charge on the net that carries the metal.
     </p>
     <div class="impact">
-      <b>Impact</b>
-      The repository ships two PEX targets that disagree by 16&nbsp;% on the same layout, and the one
-      most people run, <span class="m">magic-pex</span>, is the one losing capacitance. Fixing it is one
-      line: drop <span class="m">ext2spice lvs</span> from <span class="m">sak-pex.sh</span> and set the
-      options it was wanted for explicitly.
+      <b>Impact</b> The repository ships two PEX targets that disagree by 16&nbsp;% on the same layout, and the one most people run, <span class="m">magic-pex</span>, is the one losing capacitance. Fixing it is one line: drop <span class="m">ext2spice lvs</span> from <span class="m">sak-pex.sh</span> and set the options it was wanted for explicitly.
     </div>
   </div>
 </section>
@@ -923,23 +795,12 @@ C4 VDD VSS   <span class="hl">8.09685f</span>       <span class="c"># 0.13605 + 
   <h2>Defect 5 &nbsp;&middot;&nbsp; Lateral coupling is half the deck value, since 8.3.679</h2>
   <hr class="h2rule">
 
-  <div class="prose">
+  <div>
     <p>
-      The deck writes <span class="m">defaultsidewall allm1 metal1 28.735 -0.057</span>. Magic emits
-      <span class="m">14.3675 x L / (s - 0.05)</span>, to five digits at every spacing over a 16-fold
-      range: half the coefficient, with the offset quantised to whole lambda. Magic's tech reader halves
-      the parsed value on the stated grounds that both edges of a pair get visited, and on this geometry
-      the second visit does not happen. Writing <span class="m">57.470</span> in the deck instead returns
-      1.91567&nbsp;fF at 0.8&nbsp;um against the 1.93371 expected, so the single application of the 0.5
-      is the whole of the effect.
+      The deck writes <span class="m">defaultsidewall allm1 metal1 28.735 -0.057</span>. Magic emits <span class="m">14.3675 x L / (s - 0.05)</span>, to five digits at every spacing over a 16-fold range: half the coefficient, with the offset quantised to whole lambda. Magic's tech reader halves the parsed value on the stated grounds that both edges of a pair get visited, and on this geometry the second visit does not happen. Writing <span class="m">57.470</span> in the deck instead returns 1.91567&nbsp;fF at 0.8&nbsp;um against the 1.93371 expected, so the single application of the 0.5 is the whole of the effect.
     </p>
     <p>
-      <strong>kpex's 2.5D engine settles what that means.</strong> It reads the identical coefficients
-      (<span class="m">"capacitance": 28.735, "offset": -0.057, "side_halo": 8</span> in
-      <span class="m">ihp-sg13g2_tech.pb.json</span>) and emits the full value:
-      10.0472&nbsp;fF at 0.2&nbsp;um, 1.93371&nbsp;fF at 0.8&nbsp;um, matching the deck formula to six
-      digits at every spacing. Two implementations of one deck, differing by exactly two on this term
-      and agreeing to six digits on every other term. One of them is wrong.
+      <strong>kpex's 2.5D engine settles what that means.</strong> It reads the identical coefficients (<span class="m">"capacitance": 28.735, "offset": -0.057, "side_halo": 8</span> in <span class="m">ihp-sg13g2_tech.pb.json</span>) and emits the full value: 10.0472&nbsp;fF at 0.2&nbsp;um, 1.93371&nbsp;fF at 0.8&nbsp;um, matching the deck formula to six digits at every spacing. Two implementations of one deck, differing by exactly two on this term and agreeing to six digits on every other term. One of them is wrong.
     </p>
   </div>
 
@@ -949,17 +810,10 @@ C4 VDD VSS   <span class="hl">8.09685f</span>       <span class="c"># 0.13605 + 
       <h3>It arrived on 2026-08-02, in 8.3.679</h3>
     </div>
     <p>
-      Two commits that afternoon.
-      <span class="m">51522d6</span> (8.3.678 to 8.3.679) introduced the halving in
-      <span class="m">ExtCouple.c</span>, and
-      <span class="m">c81b995</span> moved it to the tech-file parser without changing the result.
-      Before them there was no halving anywhere, so a deck carrying capiche's coefficients extracted
-      the full value. The same layout and the same PDK therefore give half the sidewall coupling in
-      8.3.679 that they gave in 8.3.678.
+      Two commits that afternoon. <span class="m">51522d6</span> (8.3.678 to 8.3.679) introduced the halving in <span class="m">ExtCouple.c</span>, and <span class="m">c81b995</span> moved it to the tech-file parser without changing the result. Before them there was no halving anywhere, so a deck carrying capiche's coefficients extracted the full value. The same layout and the same PDK therefore give half the sidewall coupling in 8.3.679 that they gave in 8.3.678.
     </p>
     <p>
-      The commit message is also the specification, and it says the open-PDK numbers are the full
-      coefficient rather than a pre-halved one:
+      The commit message is also the specification, and it says the open-PDK numbers are the full coefficient rather than a pre-halved one:
     </p>
 <pre><span class="c">51522d6, "Multiple changes", 2026-08-02</span>
 Changed the way that magic interprets the "sidewall" coefficient
@@ -975,16 +829,10 @@ Important!  The sidewall coeffient is correct for the coupling between
 edges, but <span class="hl">both edges will be checked, causing a double-count</span>, so each
 edge should contribute half of the total.</pre>
     <p>
-      The premise in that last sentence is what fails. On two parallel wires the second edge is not
-      checked, the halving is never undone, and what comes out is half of the coefficient the PDK
-      wrote. Current master, 8.3.683, still halves; nothing since 2026-08-02 has touched this code.
+      The premise in that last sentence is what fails. On two parallel wires the second edge is not checked, the halving is never undone, and what comes out is half of the coefficient the PDK wrote. Current master, 8.3.683, still halves; nothing since 2026-08-02 has touched this code.
     </p>
     <div class="impact">
-      <b>What this changes about the finding</b>
-      It is not a long-standing modelling convention to be argued about, it is a four-week-old
-      regression with a commit, a version and the maintainer's own statement of intent. It also
-      settles the Magic-versus-kpex disagreement in kpex's favour: the 2.5D engine emitting the full
-      value is doing what the commit message says the coefficient means.
+      <b>What this changes about the finding</b> It is not a long-standing modelling convention to be argued about, it is a four-week-old regression with a commit, a version and the maintainer's own statement of intent. It also settles the Magic-versus-kpex disagreement in kpex's favour: the 2.5D engine emitting the full value is doing what the commit message says the coefficient means.
     </div>
   </div>
 
@@ -1002,9 +850,7 @@ edge should contribute half of the total.</pre>
     </table>
   </div>
   <p class="tnote">
-    FasterCap at <span class="m">--delaunay_amax 0.1 --tolerance 0.01</span>, matrix asymmetry
-    0.03&nbsp;% to 0.16&nbsp;% on every row, so these five values are converged. Mean absolute error
-    against the field solve: <strong>Magic 44.9&nbsp;%, kpex 2.5D 20.0&nbsp;%</strong>.
+    FasterCap at <span class="m">--delaunay_amax 0.1 --tolerance 0.01</span>, matrix asymmetry 0.03&nbsp;% to 0.16&nbsp;% on every row, so these five values are converged. Mean absolute error against the field solve: <strong>Magic 44.9&nbsp;%, kpex 2.5D 20.0&nbsp;%</strong>.
   </p>
 
   <figure>
@@ -1072,27 +918,16 @@ edge should contribute half of the total.</pre>
       </svg>
     </div>
     <figcaption>
-      The shape of the disagreement, on a log axis. The deck formula straddles the field solve: too high
-      at 0.2 and 0.4&nbsp;um, too low at 0.8 and 1.6, right again at 3.2. That crossing pattern is what
-      a least-squares fit of a <span class="m">1/(s+off)</span> form to a curve of a different shape
-      looks like. Magic's curve is the same shape sitting entirely below the target. A fitted model does
-      not lie below its own fitting data at every point; a fitted model divided by two does.
+      The shape of the disagreement, on a log axis. The deck formula straddles the field solve: too high at 0.2 and 0.4&nbsp;um, too low at 0.8 and 1.6, right again at 3.2. That crossing pattern is what a least-squares fit of a <span class="m">1/(s+off)</span> form to a curve of a different shape looks like. Magic's curve is the same shape sitting entirely below the target. A fitted model does not lie below its own fitting data at every point; a fitted model divided by two does.
     </figcaption>
   </figure>
 
-  <div class="prose">
+  <div>
     <p>
-      So the evidence runs four ways and all four point the same direction. Magic and kpex 2.5D
-      implement the same deck and agree to six digits on the substrate terms, and differ by exactly two
-      here. Magic
-      applies a halving whose justification does not hold on this geometry. The converged field solve
-      sits above Magic at every one of five spacings, by 23&nbsp;% to 56&nbsp;%. And the commit that
-      introduced the halving says in as many words that the open-PDK coefficients are the full value.
+      So the evidence runs four ways and all four point the same direction. Magic and kpex 2.5D implement the same deck and agree to six digits on the substrate terms, and differ by exactly two here. Magic applies a halving whose justification does not hold on this geometry. The converged field solve sits above Magic at every one of five spacings, by 23&nbsp;% to 56&nbsp;%. And the commit that introduced the halving says in as many words that the open-PDK coefficients are the full value.
     </p>
     <p>
-      The remaining honest caveat is that the deck's own model is a poor fit at close spacing, 61&nbsp;%
-      high at 0.2&nbsp;um. Fixing the factor of two would leave that. But 20&nbsp;% mean error with the
-      sign changing is a fit; 45&nbsp;% mean error with the sign never changing is a bug.
+      The remaining honest caveat is that the deck's own model is a poor fit at close spacing, 61&nbsp;% high at 0.2&nbsp;um. Fixing the factor of two would leave that. But 20&nbsp;% mean error with the sign changing is a fit; 45&nbsp;% mean error with the sign never changing is a bug.
     </p>
   </div>
 </section>
@@ -1118,8 +953,7 @@ edge should contribute half of the total.</pre>
     </table>
   </div>
   <p class="tnote">
-    The TopMetal1-over-Metal5 row has 11.8&nbsp;% matrix asymmetry and is not quotable. The rest are
-    below 2.5&nbsp;%.
+    The TopMetal1-over-Metal5 row has 11.8&nbsp;% matrix asymmetry and is not quotable. The rest are below 2.5&nbsp;%.
   </p>
 
   <div class="finding">
@@ -1128,10 +962,7 @@ edge should contribute half of the total.</pre>
       <h3>The upper plate's edge charge goes to ground instead of to the plate below</h3>
     </div>
     <p>
-      Magic applies a halo fringe model that splits the upper plate's edge capacitance between the plate
-      below and the substrate, capped by <span class="m">sidehalo 8</span>. kpex 2.5D applies no such
-      split. For adjacent layers the two land within 1.4&nbsp;% of each other and it does not matter.
-      For distant layers it matters a lot, and the field solve says the split is wrong:
+      Magic applies a halo fringe model that splits the upper plate's edge capacitance between the plate below and the substrate, capped by <span class="m">sidehalo 8</span>. kpex 2.5D applies no such split. For adjacent layers the two land within 1.4&nbsp;% of each other and it does not matter. For distant layers it matters a lot, and the field solve says the split is wrong:
     </p>
 <pre><span class="c">* TopMetal1 10x10 plate centred on a Metal1 30x30 plate</span>
                         top-to-bottom   top-to-substrate   top-to-far-field
@@ -1139,23 +970,10 @@ Magic                        1.6024             0.7957         (no such node)
 kpex 2.5D                    2.3178             (none)         (no such node)
 FasterCap                    <span class="gd">2.2861</span>             <span class="gd">0.1267</span>             0.3809</pre>
     <p>
-      The upper plate is completely covered by the lower one, so almost nothing should reach the
-      substrate, and the field solve puts 0.13&nbsp;fF there. It also sends 0.38&nbsp;fF upward into the
-      far field, which Magic has no node for, so the fairest comparison gives Magic's substrate term
-      0.51&nbsp;fF to account for. Magic assigns 0.80&nbsp;fF, and takes it out of the plate-to-plate
-      coupling, which it then under-reports by 30&nbsp;%. The same shape appears on the other
-      Metal1-based pair, Metal3 over Metal1, where Magic's coupling is 19&nbsp;% below the solve and
-      kpex 2.5D's 13&nbsp;%. On adjacent layers the two models sit within 1.4&nbsp;% of each other
-      and the split is harmless. On TopMetal2 over TopMetal1 Magic is in fact the closer of the two,
-      so this is a defect of the deep-stack case, not of the halo idea as such.
+      The upper plate is completely covered by the lower one, so almost nothing should reach the substrate, and the field solve puts 0.13&nbsp;fF there. It also sends 0.38&nbsp;fF upward into the far field, which Magic has no node for, so the fairest comparison gives Magic's substrate term 0.51&nbsp;fF to account for. Magic assigns 0.80&nbsp;fF, and takes it out of the plate-to-plate coupling, which it then under-reports by 30&nbsp;%. The same shape appears on the other Metal1-based pair, Metal3 over Metal1, where Magic's coupling is 19&nbsp;% below the solve and kpex 2.5D's 13&nbsp;%. On adjacent layers the two models sit within 1.4&nbsp;% of each other and the split is harmless. On TopMetal2 over TopMetal1 Magic is in fact the closer of the two, so this is a defect of the deep-stack case, not of the halo idea as such.
     </p>
     <div class="impact">
-      <b>Why the direction matters</b>
-      This is not a magnitude error, it is charge sent to the wrong node. Capacitance to a signal net
-      below and capacitance to ground behave completely differently: one carries crosstalk and Miller
-      loading, the other does not. An extraction that moves 0.7&nbsp;fF from the first to the second is
-      optimistic about coupling in exactly the case, a wide plate over a distant plane, where a designer
-      is relying on the extractor rather than intuition.
+      <b>Why the direction matters</b> This is not a magnitude error, it is charge sent to the wrong node. Capacitance to a signal net below and capacitance to ground behave completely differently: one carries crosstalk and Miller loading, the other does not. An extraction that moves 0.7&nbsp;fF from the first to the second is optimistic about coupling in exactly the case, a wide plate over a distant plane, where a designer is relying on the extractor rather than intuition.
     </div>
   </div>
 </section>
@@ -1163,19 +981,12 @@ FasterCap                    <span class="gd">2.2861</span>             <span cl
 <section>
   <h2>Running the kpex field solver correctly</h2>
   <hr class="h2rule">
-  <div class="prose">
+  <div>
     <p>
-      One trap is worth writing down because it silently produces confident wrong numbers.
-      <strong><span class="m">kpex --mesh</span> does nothing.</strong> kpex invokes FasterCap in auto
-      mode, <span class="m">FasterCap -b -i -v -a0.05 -d0.5 -m0.5 -f2 -ap</span>, and FasterCap's own log
-      says <em>"Auto calculation with max error: 0.05. Remark: Auto option overrides all other Manual
-      settings"</em>. A four-point <span class="m">--mesh</span> sweep returns four identical numbers,
-      which reads as a converged result and is nothing of the kind.
+      One trap is worth writing down because it silently produces confident wrong numbers. <strong><span class="m">kpex --mesh</span> does nothing.</strong> kpex invokes FasterCap in auto mode, <span class="m">FasterCap -b -i -v -a0.05 -d0.5 -m0.5 -f2 -ap</span>, and FasterCap's own log says <em>"Auto calculation with max error: 0.05. Remark: Auto option overrides all other Manual settings"</em>. A four-point <span class="m">--mesh</span> sweep returns four identical numbers, which reads as a converged result and is nothing of the kind.
     </p>
     <p>
-      The knobs that work are <span class="m">--delaunay_amax</span>, the KLayout-side triangulation,
-      default <strong>50&nbsp;um&sup2;</strong>, and <span class="m">--tolerance</span>, FasterCap's
-      auto target. On a 0.2&nbsp;um gap the default triangulation is worth 11&nbsp;% on the coupling.
+      The knobs that work are <span class="m">--delaunay_amax</span>, the KLayout-side triangulation, default <strong>50&nbsp;um&sup2;</strong>, and <span class="m">--tolerance</span>, FasterCap's auto target. On a 0.2&nbsp;um gap the default triangulation is worth 11&nbsp;% on the coupling.
     </p>
   </div>
 
@@ -1193,35 +1004,15 @@ FasterCap                    <span class="gd">2.2861</span>             <span cl
     </table>
   </div>
   <p class="tnote">
-    Judge convergence from the raw capacitance matrix's asymmetry, weighted by magnitude and thresholded
-    at 0.1&nbsp;fF so a sign flip on a numerically zero entry does not dominate. Below about
-    0.2&nbsp;% the answer has settled. The 18.7&nbsp;% on <span class="m">capsub_tm2</span> is why those
-    rows in table D are greyed out rather than quoted. The triangulation is rebuilt from scratch each
-    run, so neighbouring points carry uncorrelated scatter, and that scatter is the error bar.
+    Judge convergence from the raw capacitance matrix's asymmetry, weighted by magnitude and thresholded at 0.1&nbsp;fF so a sign flip on a numerically zero entry does not dominate. Below about 0.2&nbsp;% the answer has settled. The 18.7&nbsp;% on <span class="m">capsub_tm2</span> is why those rows in table D are greyed out rather than quoted. The triangulation is rebuilt from scratch each run, so neighbouring points carry uncorrelated scatter, and that scatter is the error bar.
   </p>
 
-  <div class="prose">
+  <div>
     <p>
-      Two further things to know before comparing a field solve to a model. kpex reports the far-field
-      residual, the flux that escapes the simulation box, as <span class="m">Cext_i_i</span> tied to
-      VSUBS in the emitted netlist. It is a boundary artifact, between 0.17 and 4.2&nbsp;fF on this
-      bench, and it belongs in its own column, not added to the substrate term. And on a layout
-      containing devices the totals are not comparable at all: Magic deliberately excludes the device
-      region because the compact models cover it, while FasterCap treats the gate and the diffusion as
-      plain conductors. Only device-less structures give an apples-to-apples capacitance comparison,
-      which is why the whole bench is metal-only.
+      Two further things to know before comparing a field solve to a model. kpex reports the far-field residual, the flux that escapes the simulation box, as <span class="m">Cext_i_i</span> tied to VSUBS in the emitted netlist. It is a boundary artifact, between 0.17 and 4.2&nbsp;fF on this bench, and it belongs in its own column, not added to the substrate term. And on a layout containing devices the totals are not comparable at all: Magic deliberately excludes the device region because the compact models cover it, while FasterCap treats the gate and the diffusion as plain conductors. Only device-less structures give an apples-to-apples capacitance comparison, which is why the whole bench is metal-only.
     </p>
     <p>
-      On resistance, kpex drives Magic rather than solving anything itself, using a different recipe
-      than <span class="m">sak-pex.sh</span> does: <span class="m">ext2sim</span> plus
-      <span class="m">extresist all</span> with the deprecated <span class="m">extresist tolerance</span>,
-      against sak-pex's <span class="m">extract do resistance</span> plus the threshold/mindelay/minres
-      triple. On the template inverter that recipe gives 881 resistors and, notably, the correct total
-      capacitance of 288.94&nbsp;fF, so it avoids defects 1 and 4. Its resistor topology on the
-      device-less bench cases is not right (on the asymmetric tee it emits the correct star plus a
-      duplicate degenerate mesh), but kpex's resistance support is young and device-less nets are
-      outside what <span class="m">extresist</span> is built for, so that is recorded as an observation
-      rather than counted as a defect.
+      On resistance, kpex drives Magic rather than solving anything itself, using a different recipe than <span class="m">sak-pex.sh</span> does: <span class="m">ext2sim</span> plus <span class="m">extresist all</span> with the deprecated <span class="m">extresist tolerance</span>, against sak-pex's <span class="m">extract do resistance</span> plus the threshold/mindelay/minres triple. On the template inverter that recipe gives 881 resistors and, notably, the correct total capacitance of 288.94&nbsp;fF, so it avoids defects 1 and 4. Its resistor topology on the device-less bench cases is not right (on the asymmetric tee it emits the correct star plus a duplicate degenerate mesh), but kpex's resistance support is young and device-less nets are outside what <span class="m">extresist</span> is built for, so that is recorded as an observation rather than counted as a defect.
     </p>
   </div>
 </section>
@@ -1230,44 +1021,19 @@ FasterCap                    <span class="gd">2.2861</span>             <span cl
   <h2>What to do</h2>
   <hr class="h2rule">
   <ol class="recs">
-    <li><p><strong>Do not ship a full-RC netlist from this flow yet.</strong> Neither setting of
-      EXT_MODE=3 is usable: <span class="m">MINDELAY=1</span> gives correct capacitance with a wrong
-      resistor network, <span class="m">MINDELAY=0</span> gives a correct resistor network with doubled
-      coupling. Use EXT_MODE=2 for capacitance and treat resistance separately until this is fixed.</p></li>
-    <li><p><strong>Drop <span class="m">ext2spice lvs</span> from <span class="m">sak-pex.sh</span></strong>
-      and set the options it was wanted for explicitly, leaving <span class="m">hierarchy</span> off.
-      That is a one-line change and it recovers 16&nbsp;% of the substrate capacitance, and it makes the
-      two PEX targets agree.</p></li>
-    <li><p><strong>Stop using EXT_MODE=1.</strong> It is faster because it extracts less, and what it
-      leaves out is the interconnect coupling. Correct the word "decoupled" in both macro READMEs and in
-      the <span class="m">sak-pex.sh</span> header to say the coupling is omitted.</p></li>
-    <li><p><strong>Add a mode-2 against mode-3 total-capacitance check to the flow.</strong> The two
-      modes run on the same geometry with the same capacitance deck, so their per-net totals should
-      agree within the RC node split. A ratio near 2 is the double count, and it is a few lines against
-      netlists the flow already produces.</p></li>
-    <li><p><strong>Report defects 2, 3, 4 and 5 upstream to Magic</strong> with the cross, sidewall,
-      hierarchy and coupling cases. They are a handful of shapes each and reproduce in under a second.
-      Defect 1 is already open as <a href="https://github.com/RTimothyEdwards/magic/issues/550">#550</a>,
-      filed from reading the source with no reproduction case, so it wants a comment rather than a
-      duplicate. Defect 5 is the one to lead with: it is a regression in 8.3.679 with a commit and a
-      stated intent behind it.</p></li>
-    <li><p><strong>Pin the Magic version in the container, and treat 8.3.679 as the boundary.</strong>
-      Any SG13G2 crosstalk number extracted since 2026-08-02 is half what the deck specifies, and any
-      taken before it is not. That is worth knowing before an old result is compared with a new one.</p></li>
-    <li><p><strong>Ask IHP to re-fit the sidewall coefficients against a field solve.</strong> Even with
-      the factor of two corrected, the <span class="m">1/(s+off)</span> form is 61&nbsp;% high at
-      0.2&nbsp;um spacing and 12&nbsp;% low at 1.6&nbsp;um. The five converged FasterCap points in table
-      F are enough to start from.</p></li>
-    <li><p><strong>Keep the bench.</strong> Every defect here reproduces in seconds on a handful of
-      rectangles, and the same 63 layouts will tell you immediately whether an upstream fix worked.</p></li>
+    <li><p><strong>Do not ship a full-RC netlist from this flow yet.</strong> Neither setting of EXT_MODE=3 is usable: <span class="m">MINDELAY=1</span> gives correct capacitance with a wrong resistor network, <span class="m">MINDELAY=0</span> gives a correct resistor network with doubled coupling. Use EXT_MODE=2 for capacitance and treat resistance separately until this is fixed.</p></li>
+    <li><p><strong>Drop <span class="m">ext2spice lvs</span> from <span class="m">sak-pex.sh</span></strong> and set the options it was wanted for explicitly, leaving <span class="m">hierarchy</span> off. That is a one-line change and it recovers 16&nbsp;% of the substrate capacitance, and it makes the two PEX targets agree.</p></li>
+    <li><p><strong>Stop using EXT_MODE=1.</strong> It is faster because it extracts less, and what it leaves out is the interconnect coupling. Correct the word "decoupled" in both macro READMEs and in the <span class="m">sak-pex.sh</span> header to say the coupling is omitted.</p></li>
+    <li><p><strong>Add a mode-2 against mode-3 total-capacitance check to the flow.</strong> The two modes run on the same geometry with the same capacitance deck, so their per-net totals should agree within the RC node split. A ratio near 2 is the double count, and it is a few lines against netlists the flow already produces.</p></li>
+    <li><p><strong>Report defects 2, 3, 4 and 5 upstream to Magic</strong> with the cross, sidewall, hierarchy and coupling cases. They are a handful of shapes each and reproduce in under a second. Defect 1 is already open as <a href="https://github.com/RTimothyEdwards/magic/issues/550">#550</a>, filed from reading the source with no reproduction case, so it wants a comment rather than a duplicate. Defect 5 is the one to lead with: it is a regression in 8.3.679 with a commit and a stated intent behind it.</p></li>
+    <li><p><strong>Pin the Magic version in the container, and treat 8.3.679 as the boundary.</strong> Any SG13G2 crosstalk number extracted since 2026-08-02 is half what the deck specifies, and any taken before it is not. That is worth knowing before an old result is compared with a new one.</p></li>
+    <li><p><strong>Ask IHP to re-fit the sidewall coefficients against a field solve.</strong> Even with the factor of two corrected, the <span class="m">1/(s+off)</span> form is 61&nbsp;% high at 0.2&nbsp;um spacing and 12&nbsp;% low at 1.6&nbsp;um. The five converged FasterCap points in table F are enough to start from.</p></li>
+    <li><p><strong>Keep the bench.</strong> Every defect here reproduces in seconds on a handful of rectangles, and the same 63 layouts will tell you immediately whether an upstream fix worked.</p></li>
   </ol>
 </section>
 
 <footer>
-  Bench, generators and sweeps: open-pdks-regression-tests/ihp-sg13g2/pex_bench/ &nbsp;&middot;&nbsp; 63 structures, 4 extraction
-  modes, 3 model implementations, 40 field solves &nbsp;&middot;&nbsp; deck reference:
-  libs.tech/magic/ihp-sg13g2-extract.tech variant () &nbsp;&middot;&nbsp; kpex reference:
-  klayout_pex_protobuf/ihp-sg13g2_tech.pb.json
+  Bench, generators and sweeps: open-pdks-regression-tests/ihp-sg13g2/pex_bench/ &nbsp;&middot;&nbsp; 63 structures, 4 extraction modes, 3 model implementations, 40 field solves &nbsp;&middot;&nbsp; deck reference: libs.tech/magic/ihp-sg13g2-extract.tech variant () &nbsp;&middot;&nbsp; kpex reference: klayout_pex_protobuf/ihp-sg13g2_tech.pb.json
 </footer>
 
 </div>

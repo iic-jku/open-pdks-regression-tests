@@ -189,8 +189,7 @@ Reproduction: `ihp-sg13g2/pex_bench` in https://github.com/iic-jku/open-pdks-reg
 
 ## 5. New issue: sidewall coefficient halved (a regression in 8.3.679)
 
-Rewritten 2026-09-04 after finding the commit that introduced it. It is a regression with a known
-commit and version, and the maintainer's own commit message supplies the specification.
+Rewritten 2026-09-04 after finding the commit that introduced it. It is a regression with a known commit and version, and the maintainer's own commit message supplies the specification.
 
 **Title**
 
@@ -205,9 +204,7 @@ Magic 8.3 r681, PDK ihp-sg13g2 1.0.1, in IIC-OSIC-TOOLS. Current master (8.3.683
 
 51522d6 ("Multiple changes", 2026-08-02, 8.3.678 -> 8.3.679) changed the sidewall coefficient convention so that the tech file carries the actual coefficient and magic halves it, on the grounds stated in `extract/ExtCouple.c`:
 
-> Important!  The sidewall coeffient is correct for the coupling between
-> edges, but both edges will be checked, causing a double-count, so each
-> edge should contribute half of the total.
+> Important!  The sidewall coeffient is correct for the coupling between edges, but both edges will be checked, causing a double-count, so each edge should contribute half of the total.
 
 On two parallel wires the second edge is not checked, so the halving is never undone and the emitted capacitance is half of the coefficient the tech file carries.
 
