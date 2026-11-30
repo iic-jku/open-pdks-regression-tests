@@ -105,7 +105,7 @@ Each folder switches make to its own PDK with `sak-pdk-script.sh` (the PDK guard
 
 `make regression` runs these steps on every cell in `layout/`, in this order:
 
-| Step | Tool | What it checks |
+| Step | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Tool&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | What it checks |
 | --- | --- | --- |
 | `klayout-drc` | KLayout<br>(`sak-drc.sh -k`) | DRC at `DRC_LEVEL=macro` |
 | `klayout-lvs` | KLayout<br>(`sak-lvs.sh -k`) | LVS against the Xschem CDL netlist |
@@ -181,29 +181,29 @@ The four regression workflows share the job in [`regression-common.yml`](.github
 <details>
 <summary>Click to expand</summary>
 
-```
-.
-├── common.mk                  # every target, included by the Makefile of each PDK folder
-├── scripts/                   # PEX port and mode checks, FasterCap reference helper
-├── ihp-sg13g2/                # one folder per PDK, all four with the same structure
-│   ├── Makefile               # REQUIRED_PDK, KNOWN_FAILS, EXPECTED_FAILS, KNOWN_FALSE_PASSES
-│   ├── README.md              # targets, regression rules, status of every cell
-│   ├── KNOWN_ISSUES.md        # why each KNOWN_FAILS and KNOWN_FALSE_PASSES entry is there
-│   ├── EXPECTED_FAILS.md      # what is broken in each cell broken on purpose
-│   ├── FINDINGS.md            # PDK pitfalls found while drawing the cells
-│   ├── layout/                # one GDS per cell
-│   ├── schematic/xschem/      # one schematic per cell, xschemrc
-│   ├── netlist/               # generated netlists (git-ignored)
-│   ├── verification/          # generated DRC and LVS reports (git-ignored)
-│   └── pex_bench/             # PEX bench: Makefile, generators, layouts, expected results
-├── ihp-sg13cmos5l/
-├── gf180mcuD/
-├── sky130A/
-├── doc/fig/                   # README figures
-├── .github/workflows/         # regression per PDK, license check
-├── CITATION.cff
-├── LICENSE
-└── REUSE.toml
+```text
+📁 open-pdks-regression-tests/
+├─ common.mk                   # every target, included by the Makefile of each PDK folder
+├─ 📁 scripts/                 # PEX port and mode checks, FasterCap reference helper
+├─ 📁 ihp-sg13g2/              # one folder per PDK, all four with the same structure
+│  ├─ Makefile                 # REQUIRED_PDK, KNOWN_FAILS, EXPECTED_FAILS, KNOWN_FALSE_PASSES
+│  ├─ README.md                # targets, regression rules, status of every cell
+│  ├─ KNOWN_ISSUES.md          # why each KNOWN_FAILS and KNOWN_FALSE_PASSES entry is there
+│  ├─ EXPECTED_FAILS.md        # what is broken in each cell broken on purpose
+│  ├─ FINDINGS.md              # PDK pitfalls found while drawing the cells
+│  ├─ 📁 layout/               # one GDS per cell
+│  ├─ 📁 schematic/xschem/     # one schematic per cell, xschemrc
+│  ├─ 📁 netlist/              # generated netlists (git-ignored)
+│  ├─ 📁 verification/         # generated DRC and LVS reports (git-ignored)
+│  └─ 📁 pex_bench/            # PEX bench: Makefile, generators, layouts, expected results
+├─ 📁 ihp-sg13cmos5l/
+├─ 📁 gf180mcuD/
+├─ 📁 sky130A/
+├─ 📁 doc/fig/                 # README figures
+├─ 📁 .github/workflows/       # regression per PDK, license check
+├─ CITATION.cff
+├─ LICENSE
+└─ REUSE.toml
 ```
 
 </details>
