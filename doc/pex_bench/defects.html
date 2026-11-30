@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PEX Bench Defects</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&amp;display=swap">
+<link rel="stylesheet" href="report.css">
+</head>
+<body>
+<div class="page">
+
+<header class="mast">
+  <p class="eyebrow">Extraction bench &middot; all PDKs</p>
+  <h1>Six extractor defects</h1>
+  <p class="standfirst">The PEX bench found six defects in Magic and kpex on its first run, on <code>ihp-sg13g2</code> in September 2026. Four of them are fixed upstream. <code>make pex-bench-defects</code> reruns every one on its smallest case in each of the four benches and decides from the numbers whether it is still there. This page explains each defect once. The current verdict per PDK is on the <a href="index.html">overview</a>, and the numbers behind it on each bench report.</p>
+  <dl class="runmeta">
+    <div><dt>Found</dt><dd>2026-09-04, ihp-sg13g2, Magic 8.3 r681, kpex 0.3.15</dd></div>
+    <div><dt>Rechecked</dt><dd>2026-11-30, all four PDKs, Magic 8.3.709, kpex 0.12.0</dd></div>
+    <div><dt>Fixed</dt><dd>defects 1, 2, 4, 5</dd></div>
+    <div><dt>Still present</dt><dd>defects 3, 6</dd></div>
+  </dl>
+</header>
+
+<section>
+  <h2>How a verdict is reached</h2>
+  <hr class="h2rule">
+  <p><code>scripts/defects.py</code> extracts each case into a fresh directory under <code>runs/defects/</code>, through <code>sak-pex.sh</code> as the flow does, and only defect 4 drives Magic directly, because it needs <code>ext2spice hierarchy</code> switched on and off. Every verdict is a comparison of two extracted numbers, or of a number with the deck, so it says <span class="chip bad">present</span> or <span class="chip ok">fixed</span> only when the numbers fit one of the two, and <span class="chip warn">unclear</span> otherwise. Defect 6 needs the bench's FasterCap matrices and says <span class="chip warn">no reference</span> without them.</p>
+  <p>The check was tested against both states. On the 2026.10 image (Magic 8.3.685, kpex 0.6.8) it reports all seven checks of <code>ihp-sg13g2</code> present, with the numbers of the September report. It reports defects 1, 2, 4 and 5 fixed on <code>ihp-sg13g2</code> on the 2026.11 image (Magic 8.3.706), and on all four PDKs on the nightly of 2026-11-30 (Magic 8.3.709).</p>
+</section>
+
+<section id="defect-1">
+  <h2>Defect 1 &nbsp;&middot;&nbsp; Full-RC adds every coupling capacitance to ground as well</h2>
+  <hr class="h2rule">
+  <p><span class="chip ok">fixed</span> between Magic 8.3.693 and 8.3.706. <a href="https://github.com/RTimothyEdwards/magic/issues/550">magic#550</a> is still open.</p>
+  <p>In <code>EXT_MODE=3</code> each net's capacitance to substrate came out as its real substrate capacitance plus its whole coupling capacitance, spread over the RC nodes, while the coupling capacitor itself was still emitted. On <code>rc_tee_pair_m1</code>, two 200&nbsp;um Metal1 wires 0.2&nbsp;um apart that both branch, net <code>s1</code> carried 33.2497&nbsp;fF to substrate in September, exactly its 14.0930&nbsp;fF plus the 19.1567&nbsp;fF coupling. On the template inverter the total extracted capacitance rose from 248.4&nbsp;fF to 510.8&nbsp;fF.</p>
+  <p>The check extracts <code>sidewall_m1_s0p2</code> at <code>THRESHOLD=MINRES=MINDELAY=0</code> and <code>rc_tee_pair_m1</code> at 10000, 1000 and 0, each also in mode 2, and divides the mode 3 total minus the mode 2 total by twice the coupling: 1 is the double count, 0 is correct. It was 1.000 on Magic 8.3.685 and still present on 8.3.693 on 2026-11-04. It is 0.000 on 8.3.706 and, on all four PDKs, on 8.3.709, with a six-resistor network on <code>rc_tee_pair_m1</code>.</p>
+</section>
+
+<section id="defect-2">
+  <h2>Defect 2 &nbsp;&middot;&nbsp; The shipped extresist defaults collapsed resistor networks</h2>
+  <hr class="h2rule">
+  <p><span class="chip ok">fixed</span> in Magic 8.3.692, released 2026-11-02 (findings 3 and 4 of <a href="https://github.com/RTimothyEdwards/magic/issues/557">magic#557</a>).</p>
+  <p><strong>2a.</strong> <code>cross_m1</code> is one Metal1 net with four arms of 199.5, 199.5, 299.5 and 199&nbsp;um and a port at the end of each. At the defaults of <code>sak-pex.sh</code>, <code>THRESHOLD=10000 MINRES=1000 MINDELAY=1</code>, Magic up to 8.3.691 wrote two of the four resistors: port <code>e</code> was connected to nothing, and port <code>n</code> was aliased onto the junction, so its 21.82&nbsp;Ohm arm read zero. Any non-zero <code>MINDELAY</code> did this. The check counts the resistors at the defaults against the ungated run and checks that every port reaches an element.</p>
+  <p><strong>2b.</strong> <code>res_long_m1</code>, a 1&nbsp;um wide, 1000&nbsp;um long Metal1 wire (109.89&nbsp;Ohm on <code>ihp-sg13g2</code>), came out as an ideal short at the defaults although it is far above the 10&nbsp;Ohm <code>THRESHOLD</code>. The check wants at least one resistor at the defaults on a wire whose ungated resistance exceeds 10&nbsp;Ohm.</p>
+  <p>Since 8.3.692 a net whose RC delay is below <code>MINDELAY</code> is written as one lumped node with its ports merged, which is what <code>res_tee_m1</code> shows at the defaults. That is the intended behaviour, not this defect.</p>
+</section>
+
+<section id="defect-3">
+  <h2>Defect 3 &nbsp;&middot;&nbsp; C-decoupled drops coupling instead of grounding it</h2>
+  <hr class="h2rule">
+  <p><span class="chip bad">present</span> on all four PDKs.</p>
+  <p><code>sak-pex.sh</code> calls <code>EXT_MODE=1</code> "C-decoupled", which reads as coupling capacitors referred to ground. What Magic writes is each net's capacitance as if its neighbours were absent: on <code>sidewall_m1_s0p2</code> each wire gets the substrate capacitance of a lone wire, and the coupling is gone rather than grounded. On the template inverter in September mode 1 wrote four capacitors in total, and the four input nets carried no wiring capacitance at all.</p>
+  <div class="tablewrap"><table>
+    <caption>sidewall_m1_s0p2 per wire, Magic 8.3.709 [fF]</caption>
+    <thead><tr><th>PDK</th><th>Mode 1</th><th>Mode 2 substrate + coupling</th></tr></thead>
+    <tbody>
+      <tr><td>ihp-sg13g2</td><td>4.8734</td><td>8.9472</td></tr>
+      <tr><td>ihp-sg13cmos5l</td><td>4.8698</td><td>8.9589</td></tr>
+      <tr><td>gf180mcuD</td><td>4.7728</td><td>10.1640</td></tr>
+      <tr><td>sky130A</td><td>4.3118</td><td>7.4863</td></tr>
+    </tbody>
+  </table></div>
+  <p class="tnote">Use <code>EXT_MODE=2</code> for capacitance. Mode 1 is faster because it extracts less, and what it leaves out is the interconnect coupling.</p>
+</section>
+
+<section id="defect-4">
+  <h2>Defect 4 &nbsp;&middot;&nbsp; ext2spice hierarchy on moved wire capacitance to other nets</h2>
+  <hr class="h2rule">
+  <p><span class="chip ok">fixed</span> between Magic 8.3.693 and 8.3.706 (finding 2 of <a href="https://github.com/RTimothyEdwards/magic/issues/557">magic#557</a>, which is still open).</p>
+  <p><code>hier_test</code> is the PDK's inverter with a 0.5 x 200&nbsp;um Metal2 wire on its input net, worth about 15.9&nbsp;fF to substrate. With <code>ext2spice hierarchy on</code>, Magic up to 8.3.693 took that capacitance off the input net and wrote it in two exact halves on the output and the supply (15.9216&nbsp;fF on <code>ihp-sg13g2</code>). <code>sak-pex.sh</code> issues <code>ext2spice lvs</code>, which switches hierarchy on, so <code>make magic-pex</code> lost 40.5&nbsp;fF, 16&nbsp;%, of substrate capacitance on the template inverter against Magic driven by kpex.</p>
+  <p>The check extracts <code>hier_test</code> flat with hierarchy off and on and sums the capacitance that changes net. It was 15.9216&nbsp;fF on 8.3.685 and is 0 on 8.3.706 and, on all four PDKs, on 8.3.709. <code>sak-pex.sh</code> still issues <code>ext2spice lvs</code>, which is harmless on these versions.</p>
+</section>
+
+<section id="defect-5">
+  <h2>Defect 5 &nbsp;&middot;&nbsp; Magic's lateral coupling was half the deck coefficient</h2>
+  <hr class="h2rule">
+  <p><span class="chip ok">fixed</span> in Magic 8.3.693, released 2026-11-03 (finding 1 of <a href="https://github.com/RTimothyEdwards/magic/issues/557">magic#557</a>), together with the re-fitted IHP decks of <a href="https://github.com/IHP-GmbH/IHP-Open-PDK/pull/1328">IHP-Open-PDK#1328</a>. Neither works without the other.</p>
+  <p>Magic 8.3.679 (commit <code>51522d6</code>, 2026-08-02) started halving the parsed <code>defaultsidewall</code> coefficient on the grounds that both edges of a pair are visited, and on two parallel wires the second visit does not happen. Through 8.3.692 Magic emitted half the deck value at every spacing, while kpex 2.5D, reading the same coefficients, emitted the full value. kpex 2.5D halved its sidewall to match from 0.4.3 to 0.8.1.</p>
+  <p>The check compares Magic's coupling on <code>sidewall_m1_s0p8</code> with <code>k x 50 / (0.8 + offset)</code> from the first Metal1 sidewall line of the PDK's extract deck, the nominal variant. It was 0.4953 times the deck on 8.3.685 and is 1.0000 on all four PDKs. <code>scripts/try_sw.sh</code> runs the same cell against edited copies of the deck, to show whether <code>sidewall</code> and <code>defaultsidewall</code> agree.</p>
+</section>
+
+<section id="defect-6">
+  <h2>Defect 6 &nbsp;&middot;&nbsp; The halo model sends shielded plate-to-plate coupling to the substrate</h2>
+  <hr class="h2rule">
+  <p><span class="chip bad">present</span> on <code>ihp-sg13g2</code>. The other PDKs follow from their FasterCap matrices, see the <a href="index.html">overview</a>.</p>
+  <p>Magic splits the edge capacitance of an upper plate between the plate below and the substrate, capped by <code>sidehalo</code>. kpex 2.5D applies no such split. For adjacent layers the two land close together. For a deep pair the field solve says the split is wrong: on <code>overlap_m1_tm1</code> of <code>ihp-sg13g2</code>, a 10 x 10&nbsp;um TopMetal1 plate centred on a 30 x 30&nbsp;um Metal1 plate, Magic writes 1.6267&nbsp;fF of coupling, 28.8&nbsp;% below the field solve's 2.2861&nbsp;fF, and 0.81&nbsp;fF from the upper plate to substrate, where the solve puts 0.13&nbsp;fF to substrate and 0.38&nbsp;fF to the far field. That is charge on the wrong node: coupling to a signal below carries crosstalk and Miller loading, capacitance to ground does not.</p>
+  <p>The check takes the deepest overlap pair of the bench (<code>overlap_m1_tm1</code> on the IHP PDKs, <code>overlap_m1_m5</code> on <code>gf180mcuD</code> and <code>sky130A</code>) and calls the defect present when Magic's coupling is more than 10&nbsp;% below the finest filed FasterCap solve and Magic's upper plate to substrate exceeds what the solve sends to substrate and far field together.</p>
+</section>
+
+<section>
+  <h2>Upstream drafts</h2>
+  <hr class="h2rule">
+  <p>The issue drafts written from the September report are kept as they were filed: <a href="upstream_issues.md">upstream_issues.md</a> per Magic finding and <a href="upstream_issue_combined.md">upstream_issue_combined.md</a> as one issue, <a href="upstream_issues_kpex.md">upstream_issues_kpex.md</a> and <a href="upstream_issue_kpex_combined.md">upstream_issue_kpex_combined.md</a> for kpex. The Magic findings were filed as <a href="https://github.com/RTimothyEdwards/magic/issues/557">magic#557</a>, the kpex ones as <a href="https://github.com/iic-jku/klayout-pex/issues/198">klayout-pex#198</a>. Their numbers are those of Magic 8.3 r681 and kpex 0.3.15.</p>
+</section>
+
+<footer>
+  <p>Bench: <code>&lt;pdk&gt;/pex_bench/</code>, check: <code>scripts/defects.py</code> in each bench, run by <code>make pex-bench-defects</code>.</p>
+</footer>
+
+</div>
+</body>
+</html>
