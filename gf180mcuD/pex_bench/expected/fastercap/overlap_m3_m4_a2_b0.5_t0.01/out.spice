@@ -1,0 +1,14 @@
+*********************************************************
+*** NGSPICE file created by KPEX 0.12.0
+*** -----------------------------------------------------
+***     Extraction Engine: KPEX/FasterCap
+***     Technology: gf180mcud
+***     Date: 2026-12-01 00:25:05
+*********************************************************
+
+.SUBCKT overlap_m3_m4 bot top SUB
+CCext_0_1 SUB bot 13.3913f
+CCext_1_2 bot top 8.33775f
+CCext_1_1 bot SUB 1.16276f
+CCext_2_2 top SUB 0.156817f
+.ENDS overlap_m3_m4

@@ -1,0 +1,15 @@
+*********************************************************
+*** NGSPICE file created by KPEX 0.12.0
+*** -----------------------------------------------------
+***     Extraction Engine: KPEX/FasterCap
+***     Technology: gf180mcud
+***     Date: 2026-11-30 21:37:45
+*********************************************************
+
+.SUBCKT sidewall_m1_s1p6 a b SUB
+CCext_0_1 SUB a 3.87828f
+CCext_0_2 SUB b 3.87957f
+CCext_1_2 a b 1.26052f
+CCext_1_1 a SUB 0.206789f
+CCext_2_2 b SUB 0.206759f
+.ENDS sidewall_m1_s1p6

@@ -1,0 +1,15 @@
+*********************************************************
+*** NGSPICE file created by KPEX 0.12.0
+*** -----------------------------------------------------
+***     Extraction Engine: KPEX/FasterCap
+***     Technology: ihp_sg13cmos5l
+***     Date: 2026-12-01 00:21:17
+*********************************************************
+
+.SUBCKT overlap_m3_m4 sub!
+CCext_0_1 sub! \$2 15.3031f
+CCext_0_2 sub! \$3 0.114646f
+CCext_1_2 \$2 \$3 8.44137f
+CCext_1_1 \$2 sub! 1.01774f
+CCext_2_2 \$3 sub! 0.0883047f
+.ENDS overlap_m3_m4

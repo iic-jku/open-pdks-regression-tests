@@ -52,7 +52,7 @@ The calibrate table prints two values per point: the coupling between the two si
 
 ## The committed sets
 
-All four sets were solved on 2026-11-30 with kpex 0.12.0 in the IIC-OSIC-TOOLS nightly of that day, at `--tolerance 0.01` and `--delaunay_b 0.5`, in two runs per bench: the five sidewall cells at `--amax "0.1 0.5 2 10 50"`, which table I shows in full, and the plates (`capsub_*`, `overlap_*`) at `--amax "2 50"`. Each bench's `PROVENANCE.md` lists every solve with its wall time and asymmetry.
+All four sets were solved on 2026-11-30 and 2026-12-01 with kpex 0.12.0 in the IIC-OSIC-TOOLS nightly of 2026-11-30, at `--tolerance 0.01` and `--delaunay_b 0.5`, in two runs per bench: the five sidewall cells at `--amax "0.1 0.5 2 10 50"`, which table I shows in full, and the plates (`capsub_*`, `overlap_*`) at `--amax "2 50"`. Each bench's `PROVENANCE.md` lists every solve with its wall time and asymmetry.
 
 The settings come from `--calibrate` on the tightest gap, `sidewall_m1_s0p2`, and on the plate `capsub_m1`, at `--threads 8` and `--timeout 3600` on a 64-thread host shared with other jobs. Coupling of the tightest gap in fF:
 
@@ -83,7 +83,9 @@ What that means for the committed values:
 
 - The sidewall coupling still rises from amax 0.5 to 0.1, by 2.1 % on the IHP stacks and 0.9 % on `gf180mcuD`, and at amax 0.1 the tolerance still moves the IHP value by 0.5 %. The quoted sidewall values are within about 1 % of converged, not the 0.5 % aimed for.
 - The plate falls by about 2 % from amax 10 to 2 on every stack measured and does not solve at amax 0.5: the `gf180mcuD` plate there has 290898 panels, its first iteration took 10455 CPU seconds, and the solve timed out after an hour. The plate values are the amax 2 solve, with an error of the order of that last step, about 2 %.
-- `sky130A` costs about 3.7 times the other stacks at the same amax, because its stack has more dielectric interfaces: at amax 50 the tightest gap has 11534 panels, 10644 of them dielectric, against 4333 and 3635 on `ihp-sg13g2`. Its sidewall solves at amax 0.1 (261444 panels, 13801 CPU seconds in the first iteration) did not finish within an hour, so its set solved them last, alone, with a longer timeout.
+- `sky130A` costs about 3.7 times the other stacks at the same amax, because its stack has more dielectric interfaces: at amax 50 the tightest gap has 11534 panels, 10644 of them dielectric, against 4333 and 3635 on `ihp-sg13g2`. Its sidewall solves at amax 0.1 (261444 panels, 13801 CPU seconds in the first iteration) did not finish within an hour, so its set solved them last, alone, with a longer timeout. They took 79 to 102 min each on 6 threads.
+- Those five `sky130A` solves completed, but kpex exited with status 2 on each: its log file handle went stale on the host's shared NFS home about an hour before the end (`OSError: [Errno 116] Stale file handle` on closing the log), while FasterCap ran on and kpex still wrote both matrices and the netlist. The script records such a solve as failed and files nothing, so the five were filed by hand in its layout, and a run of the script that found every solve finished rewrote `PROVENANCE.md`. That is why the last-run table of `sky130A` shows 0 s.
+- Producing the four sets took 4.9 h (`ihp-sg13g2`), 5.7 h (`ihp-sg13cmos5l`), 6.0 h (`gf180mcuD`) and 9.1 h (`sky130A`) of wall time on the shared host, with 33 FasterCap threads in all.
 - The `Iteration time` in FasterCap's log is CPU time summed over the threads, not wall time.
 - The `ihp-sg13g2` set of 2026-09 (kpex 0.3.15) gave the same tightest-gap coupling at amax 0.1 and tolerance 0.01 (6.2195 against 6.2196 fF). At the same tolerance kpex 0.12.0 reads 1.1 % lower at amax 2 and 0.5 % higher at amax 0.5, and the filed 2026-09 plate `capsub_m1` at amax 2 read 90.19 against 96.68 fF (7.2 %). Never mix kpex versions in one set.
 

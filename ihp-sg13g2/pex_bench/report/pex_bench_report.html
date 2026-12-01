@@ -15,7 +15,7 @@
 <p class="eyebrow">Extraction bench &middot; ihp-sg13g2</p>
 <h1>ihp-sg13g2 PEX bench</h1>
 <p class="standfirst">63 dummy metal layouts with hand-computable parasitics, extracted by Magic and kpex 2.5D and compared with the PDK deck and a FasterCap field solve. This page is generated from the committed expected values by <code>make pex-bench-report</code>. Do not edit it by hand.</p>
-<dl class="runmeta"><div><dt>PDK</dt><dd>ihp-sg13g2</dd></div><div><dt>Magic</dt><dd>8.3.709</dd></div><div><dt>kpex</dt><dd>0.12.0</dd></div><div><dt>FasterCap reference</dt><dd>62 filed solves, no PROVENANCE.md</dd></div><div><dt>Structures</dt><dd>63 layouts</dd></div><div><dt>Checked values</dt><dd>208 in expected/results.json</dd></div></dl>
+<dl class="runmeta"><div><dt>PDK</dt><dd>ihp-sg13g2</dd></div><div><dt>Magic</dt><dd>8.3.709</dd></div><div><dt>kpex</dt><dd>0.12.0</dd></div><div><dt>FasterCap reference</dt><dd>2026-11-30, kpex 0.12.0, amax 0.1 and 2, tolerance 0.01</dd></div><div><dt>Structures</dt><dd>63 layouts</dd></div><div><dt>Checked values</dt><dd>208 in expected/results.json</dd></div></dl>
 </header>
 <section>
 <h2>Defects</h2>
@@ -28,7 +28,7 @@
 <tr><td class="wrap"><a href="../../../doc/pex_bench/defects.html#defect-3">3</a> C-decoupled (EXT_MODE=1) drops coupling instead of grounding it</td><td><span class="chip bad">present</span></td><td>sidewall_m1_s0p2</td><td class="wrap">Mode 1 gives 4.8734 fF per wire, grounding the coupling would give 8.9472 fF.</td></tr>
 <tr><td class="wrap"><a href="../../../doc/pex_bench/defects.html#defect-4">4</a> ext2spice hierarchy on moves wire capacitance to other nets</td><td><span class="chip ok">fixed</span></td><td>hier_test</td><td class="wrap">0.0000 fF of 16.6270 fF lands on another net with hierarchy on.</td></tr>
 <tr><td class="wrap"><a href="../../../doc/pex_bench/defects.html#defect-5">5</a> Magic&#x27;s lateral coupling is half the deck coefficient</td><td><span class="chip ok">fixed</span></td><td>sidewall_m1_s0p8</td><td class="wrap">Magic emits 1.0000 x the deck value.</td></tr>
-<tr><td class="wrap"><a href="../../../doc/pex_bench/defects.html#defect-6">6</a> The halo model sends shielded plate-to-plate coupling to the substrate</td><td><span class="chip bad">present</span></td><td>overlap_m1_tm1</td><td class="wrap">Magic&#x27;s coupling is 28.8 % below the field solve, and its 0.8100 fF to substrate exceeds the 0.5077 fF the solve sends to substrate and far field.</td></tr>
+<tr><td class="wrap"><a href="../../../doc/pex_bench/defects.html#defect-6">6</a> The halo model sends shielded plate-to-plate coupling to the substrate</td><td><span class="chip bad">present</span></td><td>overlap_m1_tm1</td><td class="wrap">Magic&#x27;s coupling is 30.4 % below the field solve, and its 0.8100 fF to substrate exceeds the 0.5859 fF the solve sends to substrate and far field.</td></tr>
 </tbody></table></div>
 </section>
 <section>
@@ -108,43 +108,43 @@
 <div class="tablewrap"><table>
 <caption>F &middot; Capacitance to substrate: three models against a field solve [fF]</caption>
 <thead><tr><th>Structure</th><th>deck</th><th>Magic</th><th>kpex 2.5D</th><th>FasterCap</th><th>FC asym.</th><th>deck vs FasterCap</th><th>Magic vs FasterCap</th><th>kpex 2.5D vs FasterCap</th></tr></thead><tbody>
-<tr><td>m1 plate</td><td>95.4543</td><td>95.4543</td><td>95.4544</td><td>90.1901</td><td title="capsub_m1_a2">1.63 %</td><td class="d-warn">+5.84 %</td><td class="d-warn">+5.84 %</td><td class="d-warn">+5.84 %</td></tr>
-<tr><td>m1 wire</td><td>4.8734</td><td>4.8734</td><td>4.8734</td><td>4.9716</td><td title="capsub_m1_a2">1.63 %</td><td class="">-1.98 %</td><td class="">-1.98 %</td><td class="">-1.98 %</td></tr>
-<tr><td>m2 plate</td><td>52.4168</td><td>52.4168</td><td>52.4169</td><td>51.6560</td><td title="capsub_m2_a2">1.08 %</td><td class="">+1.47 %</td><td class="">+1.47 %</td><td class="">+1.47 %</td></tr>
-<tr><td>m2 wire</td><td>3.9727</td><td>3.9727</td><td>3.9728</td><td>3.9883</td><td title="capsub_m2_a2">1.08 %</td><td class="d-ok">-0.39 %</td><td class="d-ok">-0.39 %</td><td class="d-ok">-0.39 %</td></tr>
-<tr><td>m3 plate</td><td>36.2682</td><td>36.2682</td><td>36.2683</td><td>36.7783</td><td title="capsub_m3_a2">0.33 %</td><td class="">-1.39 %</td><td class="">-1.39 %</td><td class="">-1.39 %</td></tr>
-<tr><td>m3 wire</td><td>3.4729</td><td>3.4729</td><td>3.4730</td><td>3.4818</td><td title="capsub_m3_a2">0.33 %</td><td class="d-ok">-0.26 %</td><td class="d-ok">-0.26 %</td><td class="d-ok">-0.25 %</td></tr>
-<tr><td>m4 plate</td><td>28.2286</td><td>28.2286</td><td>28.2288</td><td>29.1726</td><td title="capsub_m4_a2">1.66 %</td><td class="">-3.24 %</td><td class="">-3.24 %</td><td class="">-3.24 %</td></tr>
-<tr><td>m4 wire</td><td>3.1823</td><td>3.1823</td><td>3.1825</td><td>3.1656</td><td title="capsub_m4_a2">1.66 %</td><td class="">+0.53 %</td><td class="">+0.53 %</td><td class="">+0.53 %</td></tr>
-<tr class="unconv"><td>m5 plate</td><td>23.3972</td><td>23.3972</td><td>23.3974</td><td>27.0297</td><td title="capsub_m5_a2">16.01 %</td><td class="d-warn">-13.44 %</td><td class="d-warn">-13.44 %</td><td class="d-warn">-13.44 %</td></tr>
-<tr class="unconv"><td>m5 wire</td><td>2.9848</td><td>2.9848</td><td>2.9850</td><td>3.0467</td><td title="capsub_m5_a2">16.01 %</td><td class="">-2.03 %</td><td class="">-2.03 %</td><td class="">-2.03 %</td></tr>
-<tr class="unconv"><td>tm1 plate</td><td>21.7335</td><td>21.7335</td><td>21.7338</td><td>20.5111</td><td title="capsub_tm1_a2">5.47 %</td><td class="d-warn">+5.96 %</td><td class="d-warn">+5.96 %</td><td class="d-warn">+5.96 %</td></tr>
-<tr class="unconv"><td>tm1 wire</td><td>3.9848</td><td>3.9848</td><td>3.9851</td><td>3.2775</td><td title="capsub_tm1_a2">5.47 %</td><td class="d-bad">+21.58 %</td><td class="d-bad">+21.58 %</td><td class="d-bad">+21.59 %</td></tr>
-<tr class="unconv"><td>tm2 plate</td><td>14.9567</td><td>14.9567</td><td>14.9571</td><td>13.6810</td><td title="capsub_tm2_a2">18.66 %</td><td class="d-warn">+9.33 %</td><td class="d-warn">+9.33 %</td><td class="d-warn">+9.33 %</td></tr>
-<tr class="unconv"><td>tm2 wire</td><td>3.5523</td><td>3.5523</td><td>3.5527</td><td>2.6950</td><td title="capsub_tm2_a2">18.66 %</td><td class="d-bad">+31.81 %</td><td class="d-bad">+31.81 %</td><td class="d-bad">+31.82 %</td></tr>
+<tr><td>m1 plate</td><td>95.4543</td><td>95.4543</td><td>95.4544</td><td>96.6750</td><td title="capsub_m1_a2_b0.5_t0.01">0.12 %</td><td class="">-1.26 %</td><td class="">-1.26 %</td><td class="">-1.26 %</td></tr>
+<tr><td>m1 wire</td><td>4.8734</td><td>4.8734</td><td>4.8734</td><td>5.0640</td><td title="capsub_m1_a2_b0.5_t0.01">0.12 %</td><td class="">-3.76 %</td><td class="">-3.76 %</td><td class="">-3.76 %</td></tr>
+<tr><td>m2 plate</td><td>52.4168</td><td>52.4168</td><td>52.4169</td><td>54.1362</td><td title="capsub_m2_a2_b0.5_t0.01">0.19 %</td><td class="">-3.18 %</td><td class="">-3.18 %</td><td class="">-3.18 %</td></tr>
+<tr><td>m2 wire</td><td>3.9727</td><td>3.9727</td><td>3.9728</td><td>4.0835</td><td title="capsub_m2_a2_b0.5_t0.01">0.19 %</td><td class="">-2.71 %</td><td class="">-2.71 %</td><td class="">-2.71 %</td></tr>
+<tr><td>m3 plate</td><td>36.2682</td><td>36.2682</td><td>36.2683</td><td>38.0979</td><td title="capsub_m3_a2_b0.5_t0.01">0.27 %</td><td class="">-4.80 %</td><td class="">-4.80 %</td><td class="">-4.80 %</td></tr>
+<tr><td>m3 wire</td><td>3.4729</td><td>3.4729</td><td>3.4730</td><td>3.5434</td><td title="capsub_m3_a2_b0.5_t0.01">0.27 %</td><td class="">-1.99 %</td><td class="">-1.99 %</td><td class="">-1.99 %</td></tr>
+<tr><td>m4 plate</td><td>28.2286</td><td>28.2286</td><td>28.2288</td><td>29.9820</td><td title="capsub_m4_a2_b0.5_t0.01">0.35 %</td><td class="d-warn">-5.85 %</td><td class="d-warn">-5.85 %</td><td class="d-warn">-5.85 %</td></tr>
+<tr><td>m4 wire</td><td>3.1823</td><td>3.1823</td><td>3.1825</td><td>3.2112</td><td title="capsub_m4_a2_b0.5_t0.01">0.35 %</td><td class="">-0.90 %</td><td class="">-0.90 %</td><td class="">-0.90 %</td></tr>
+<tr><td>m5 plate</td><td>23.3972</td><td>23.3972</td><td>23.3974</td><td>25.0184</td><td title="capsub_m5_a2_b0.5_t0.01">0.42 %</td><td class="d-warn">-6.48 %</td><td class="d-warn">-6.48 %</td><td class="d-warn">-6.48 %</td></tr>
+<tr><td>m5 wire</td><td>2.9848</td><td>2.9848</td><td>2.9850</td><td>2.9724</td><td title="capsub_m5_a2_b0.5_t0.01">0.42 %</td><td class="d-ok">+0.42 %</td><td class="d-ok">+0.42 %</td><td class="d-ok">+0.42 %</td></tr>
+<tr><td>tm1 plate</td><td>21.7335</td><td>21.7335</td><td>21.7338</td><td>21.1278</td><td title="capsub_tm1_a2_b0.5_t0.01">0.44 %</td><td class="">+2.87 %</td><td class="">+2.87 %</td><td class="">+2.87 %</td></tr>
+<tr><td>tm1 wire</td><td>3.9848</td><td>3.9848</td><td>3.9851</td><td>3.4534</td><td title="capsub_tm1_a2_b0.5_t0.01">0.44 %</td><td class="d-warn">+15.39 %</td><td class="d-warn">+15.39 %</td><td class="d-warn">+15.40 %</td></tr>
+<tr><td>tm2 plate</td><td>14.9567</td><td>14.9567</td><td>14.9571</td><td>14.2870</td><td title="capsub_tm2_a2_b0.5_t0.01">0.37 %</td><td class="">+4.69 %</td><td class="">+4.69 %</td><td class="">+4.69 %</td></tr>
+<tr><td>tm2 wire</td><td>3.5523</td><td>3.5523</td><td>3.5527</td><td>2.7509</td><td title="capsub_tm2_a2_b0.5_t0.01">0.37 %</td><td class="d-bad">+29.13 %</td><td class="d-bad">+29.13 %</td><td class="d-bad">+29.15 %</td></tr>
 </tbody></table></div>
 <p class="tnote">FasterCap is the finest filed solve per cell. FC asym. is the raw matrix asymmetry, the convergence tell: greyed rows are above 5 %% and not quotable.</p>
 <div class="tablewrap"><table>
 <caption>G &middot; Interlayer overlap, plate-to-plate coupling [fF]</caption>
 <thead><tr><th>Structure</th><th>deck</th><th>Magic</th><th>kpex 2.5D</th><th>FasterCap</th><th>FC asym.</th><th>deck vs FasterCap</th><th>Magic vs FasterCap</th><th>kpex 2.5D vs FasterCap</th></tr></thead><tbody>
-<tr><td>m2 over m1</td><td>8.7044</td><td>8.5874</td><td>8.7044</td><td>9.5845</td><td title="overlap_m1_m2_a2">0.37 %</td><td class="d-warn">-9.18 %</td><td class="d-warn">-10.40 %</td><td class="d-warn">-9.18 %</td></tr>
-<tr><td>m3 over m2</td><td>8.7044</td><td>8.5874</td><td>8.7044</td><td>9.3835</td><td title="overlap_m2_m3_a2">1.38 %</td><td class="d-warn">-7.24 %</td><td class="d-warn">-8.48 %</td><td class="d-warn">-7.24 %</td></tr>
-<tr><td>m4 over m3</td><td>8.7042</td><td>8.5872</td><td>8.7043</td><td>9.2278</td><td title="overlap_m3_m4_a2">2.38 %</td><td class="d-warn">-5.67 %</td><td class="d-warn">-6.94 %</td><td class="d-warn">-5.67 %</td></tr>
-<tr><td>m5 over m4</td><td>8.7040</td><td>8.5870</td><td>8.7040</td><td>9.2045</td><td title="overlap_m4_m5_a2">1.78 %</td><td class="d-warn">-5.44 %</td><td class="d-warn">-6.71 %</td><td class="d-warn">-5.44 %</td></tr>
-<tr class="unconv"><td>tm1 over m5</td><td>6.9212</td><td>6.6759</td><td>6.9212</td><td>6.7619</td><td title="overlap_m5_tm1_a2">11.79 %</td><td class="">+2.35 %</td><td class="">-1.27 %</td><td class="">+2.36 %</td></tr>
-<tr><td>tm2 over tm1</td><td>3.3327</td><td>2.7504</td><td>3.3329</td><td>2.7327</td><td title="overlap_tm1_tm2_a2">2.41 %</td><td class="d-bad">+21.96 %</td><td class="">+0.65 %</td><td class="d-bad">+21.96 %</td></tr>
-<tr><td>m3 over m1</td><td>3.7940</td><td>3.5450</td><td>3.7941</td><td>4.3790</td><td title="overlap_m1_m3_a2">0.40 %</td><td class="d-warn">-13.36 %</td><td class="d-warn">-19.05 %</td><td class="d-warn">-13.36 %</td></tr>
-<tr><td>tm1 over m1</td><td>2.3619</td><td>1.6267</td><td>2.3621</td><td>2.2861</td><td title="overlap_m1_tm1_a2">0.35 %</td><td class="">+3.32 %</td><td class="d-bad">-28.84 %</td><td class="">+3.33 %</td></tr>
+<tr><td>m2 over m1</td><td>8.7044</td><td>8.5874</td><td>8.7044</td><td>9.3785</td><td title="overlap_m1_m2_a2_b0.5_t0.01">0.09 %</td><td class="d-warn">-7.19 %</td><td class="d-warn">-8.44 %</td><td class="d-warn">-7.19 %</td></tr>
+<tr><td>m3 over m2</td><td>8.7044</td><td>8.5874</td><td>8.7044</td><td>9.3186</td><td title="overlap_m2_m3_a2_b0.5_t0.01">0.15 %</td><td class="d-warn">-6.59 %</td><td class="d-warn">-7.85 %</td><td class="d-warn">-6.59 %</td></tr>
+<tr><td>m4 over m3</td><td>8.7042</td><td>8.5872</td><td>8.7043</td><td>9.3012</td><td title="overlap_m3_m4_a2_b0.5_t0.01">0.18 %</td><td class="d-warn">-6.42 %</td><td class="d-warn">-7.68 %</td><td class="d-warn">-6.42 %</td></tr>
+<tr><td>m5 over m4</td><td>8.7040</td><td>8.5870</td><td>8.7040</td><td>9.2983</td><td title="overlap_m4_m5_a2_b0.5_t0.01">0.19 %</td><td class="d-warn">-6.39 %</td><td class="d-warn">-7.65 %</td><td class="d-warn">-6.39 %</td></tr>
+<tr><td>tm1 over m5</td><td>6.9212</td><td>6.6759</td><td>6.9212</td><td>7.0213</td><td title="overlap_m5_tm1_a2_b0.5_t0.01">0.21 %</td><td class="">-1.43 %</td><td class="">-4.92 %</td><td class="">-1.42 %</td></tr>
+<tr><td>tm2 over tm1</td><td>3.3327</td><td>2.7504</td><td>3.3329</td><td>3.1608</td><td title="overlap_tm1_tm2_a2_b0.5_t0.01">0.40 %</td><td class="d-warn">+5.44 %</td><td class="d-warn">-12.99 %</td><td class="d-warn">+5.44 %</td></tr>
+<tr><td>m3 over m1</td><td>3.7940</td><td>3.5450</td><td>3.7941</td><td>4.2684</td><td title="overlap_m1_m3_a2_b0.5_t0.01">0.11 %</td><td class="d-warn">-11.11 %</td><td class="d-warn">-16.95 %</td><td class="d-warn">-11.11 %</td></tr>
+<tr><td>tm1 over m1</td><td>2.3619</td><td>1.6267</td><td>2.3621</td><td>2.3364</td><td title="overlap_m1_tm1_a2_b0.5_t0.01">0.20 %</td><td class="">+1.09 %</td><td class="d-bad">-30.37 %</td><td class="">+1.10 %</td></tr>
 </tbody></table></div>
 <p class="tnote">FasterCap is the finest filed solve per cell. FC asym. is the raw matrix asymmetry, the convergence tell: greyed rows are above 5 %% and not quotable.</p>
 <div class="tablewrap"><table>
 <caption>H &middot; Lateral sidewall coupling, Metal1, W = 0.5 um, L = 50 um [fF]</caption>
 <thead><tr><th>Structure</th><th>deck</th><th>Magic</th><th>kpex 2.5D</th><th>FasterCap</th><th>FC asym.</th><th>deck vs FasterCap</th><th>Magic vs FasterCap</th><th>kpex 2.5D vs FasterCap</th></tr></thead><tbody>
-<tr><td>0.2 um</td><td>5.8777</td><td>5.8777</td><td>5.8777</td><td>6.2195</td><td title="sidewall_m1_s0p2_a0.1_b0.5_t0.01">0.16 %</td><td class="d-warn">-5.50 %</td><td class="d-warn">-5.50 %</td><td class="d-warn">-5.50 %</td></tr>
-<tr><td>0.4 um</td><td>3.1502</td><td>3.1502</td><td>3.1502</td><td>3.6468</td><td title="sidewall_m1_s0p4_a0.1_b0.5_t0.01">0.05 %</td><td class="d-warn">-13.62 %</td><td class="d-warn">-13.62 %</td><td class="d-warn">-13.62 %</td></tr>
-<tr><td>0.8 um</td><td>1.6339</td><td>1.6339</td><td>1.6339</td><td>2.0777</td><td title="sidewall_m1_s0p8_a0.1_b0.5_t0.01">0.06 %</td><td class="d-bad">-21.36 %</td><td class="d-bad">-21.36 %</td><td class="d-bad">-21.36 %</td></tr>
-<tr><td>1.6 um</td><td>0.8325</td><td>0.8325</td><td>0.8325</td><td>1.0585</td><td title="sidewall_m1_s1p6_a0.1_b0.5_t0.01">0.06 %</td><td class="d-bad">-21.36 %</td><td class="d-bad">-21.36 %</td><td class="d-bad">-21.36 %</td></tr>
-<tr><td>3.2 um</td><td>0.4202</td><td>0.4202</td><td>0.4202</td><td>0.4364</td><td title="sidewall_m1_s3p2_a0.1_b0.5_t0.01">0.03 %</td><td class="">-3.70 %</td><td class="">-3.70 %</td><td class="">-3.70 %</td></tr>
+<tr><td>0.2 um</td><td>5.8777</td><td>5.8777</td><td>5.8777</td><td>6.2196</td><td title="sidewall_m1_s0p2_a0.1_b0.5_t0.01">0.09 %</td><td class="d-warn">-5.50 %</td><td class="d-warn">-5.50 %</td><td class="d-warn">-5.50 %</td></tr>
+<tr><td>0.4 um</td><td>3.1502</td><td>3.1502</td><td>3.1502</td><td>3.6299</td><td title="sidewall_m1_s0p4_a0.1_b0.5_t0.01">0.15 %</td><td class="d-warn">-13.21 %</td><td class="d-warn">-13.21 %</td><td class="d-warn">-13.21 %</td></tr>
+<tr><td>0.8 um</td><td>1.6339</td><td>1.6339</td><td>1.6339</td><td>2.0662</td><td title="sidewall_m1_s0p8_a0.1_b0.5_t0.01">0.19 %</td><td class="d-bad">-20.92 %</td><td class="d-bad">-20.92 %</td><td class="d-bad">-20.92 %</td></tr>
+<tr><td>1.6 um</td><td>0.8325</td><td>0.8325</td><td>0.8325</td><td>1.0541</td><td title="sidewall_m1_s1p6_a0.1_b0.5_t0.01">0.22 %</td><td class="d-bad">-21.02 %</td><td class="d-bad">-21.02 %</td><td class="d-bad">-21.02 %</td></tr>
+<tr><td>3.2 um</td><td>0.4202</td><td>0.4202</td><td>0.4202</td><td>0.4395</td><td title="sidewall_m1_s3p2_a0.1_b0.5_t0.01">0.19 %</td><td class="">-4.39 %</td><td class="">-4.39 %</td><td class="">-4.39 %</td></tr>
 </tbody></table></div>
 <p class="tnote">FasterCap is the finest filed solve per cell. FC asym. is the raw matrix asymmetry, the convergence tell: greyed rows are above 5 %% and not quotable.</p>
 </section>

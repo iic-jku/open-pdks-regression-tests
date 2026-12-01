@@ -1,0 +1,14 @@
+*********************************************************
+*** NGSPICE file created by KPEX 0.12.0
+*** -----------------------------------------------------
+***     Extraction Engine: KPEX/FasterCap
+***     Technology: sky130a
+***     Date: 2026-12-01 00:48:33
+*********************************************************
+
+.SUBCKT overlap_li1_m1 sky130_gnd
+CCext_0_1 sky130_gnd \$1 38.3565f
+CCext_0_2 sky130_gnd \$2 0.149763f
+CCext_1_2 \$1 \$2 14.5316f
+CCext_1_1 \$1 sky130_gnd 1.12188f
+.ENDS overlap_li1_m1

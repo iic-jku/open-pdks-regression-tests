@@ -1,0 +1,15 @@
+*********************************************************
+*** NGSPICE file created by KPEX 0.12.0
+*** -----------------------------------------------------
+***     Extraction Engine: KPEX/FasterCap
+***     Technology: ihp_sg13cmos5l
+***     Date: 2026-12-01 00:12:50
+*********************************************************
+
+.SUBCKT capsub_m1 sub!
+CCext_0_1 sub! \$2 98.5053f
+CCext_0_2 sub! \$3 4.56389f
+CCext_1_2 \$2 \$3 0.0142826f
+CCext_1_1 \$2 sub! 1.30567f
+CCext_2_2 \$3 sub! 0.110785f
+.ENDS capsub_m1

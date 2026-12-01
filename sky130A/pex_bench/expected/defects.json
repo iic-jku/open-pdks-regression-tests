@@ -79,12 +79,17 @@
    "id": "6",
    "title": "The halo model sends shielded plate-to-plate coupling to the substrate",
    "case": "overlap_m1_m5",
-   "verdict": "no reference",
+   "verdict": "present",
    "values": {
     "magic_coupling_fF": 2.04894,
-    "magic_top_sub_fF": 0.69059
+    "magic_top_sub_fF": 0.69059,
+    "fastercap_coupling_fF": 2.60775,
+    "fastercap_top_sub_fF": 0.2349,
+    "fastercap_far_field_fF": 0.32811,
+    "fastercap_asymmetry_pct": 0.16,
+    "fastercap_run": "overlap_m1_m5_a2_b0.5_t0.01"
    },
-   "note": "No FasterCap matrices in expected/fastercap/ for this cell."
+   "note": "Magic's coupling is 21.4 % below the field solve, and its 0.6906 fF to substrate exceeds the 0.5630 fF the solve sends to substrate and far field."
   }
  ]
 }

@@ -83,13 +83,13 @@
    "values": {
     "magic_coupling_fF": 1.62672,
     "magic_top_sub_fF": 0.81003,
-    "fastercap_coupling_fF": 2.28606,
-    "fastercap_top_sub_fF": 0.12675,
-    "fastercap_far_field_fF": 0.38092,
-    "fastercap_asymmetry_pct": 0.35,
-    "fastercap_run": "overlap_m1_tm1_a2"
+    "fastercap_coupling_fF": 2.33637,
+    "fastercap_top_sub_fF": 0.22861,
+    "fastercap_far_field_fF": 0.35727,
+    "fastercap_asymmetry_pct": 0.2,
+    "fastercap_run": "overlap_m1_tm1_a2_b0.5_t0.01"
    },
-   "note": "Magic's coupling is 28.8 % below the field solve, and its 0.8100 fF to substrate exceeds the 0.5077 fF the solve sends to substrate and far field."
+   "note": "Magic's coupling is 30.4 % below the field solve, and its 0.8100 fF to substrate exceeds the 0.5859 fF the solve sends to substrate and far field."
   }
  ]
 }
