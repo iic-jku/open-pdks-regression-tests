@@ -147,11 +147,12 @@ make klayout-pex CELL=sg13_lv_nmos_tap
 make klayout-pex CELL=sg13_lv_nmos_tap EXT_MODE=3
 ```
 
-On top of the extraction the target does three things:
+On top of the extraction the target does four things:
 
 - It keeps MIM and MOM capacitors as devices with their models (`--blackbox y`), which kpex would otherwise replace by the extracted capacitance of their plates.
 - It reduces the full-RC netlist with TICER (`KPEX_REDUCE`, default `ticer`), which leaves far fewer elements and a faster simulation. `floating` only merges the floating islands and removes the capacitor-only nodes, `none` keeps every node.
 - It keeps the substrate port `sub!` of the 2.5D netlist (`PEX_SUB_NET`, empty by default): the cells here name their bulk pin `B`, not `VSS`, so there is no net to tie it to. `PEX_SUB_NET=<net>` ties it to that port of the cell, as the chip templates tie it to `VSS`.
+- It stops on a device kpex has no model for, except on the cells of `KPEX_UNMAPPED_CELLS` (empty here), where it keeps the device with its LVS class name as model (`sak-pex.sh -u`).
 
 Unlike the chip templates, the target passes no schematic to kpex (`sak-pex.sh -S`): its device check would fail the full-RC extraction of every cell whose layout and schematic differ, which is what the LVS steps report. A PEX step checks the extraction, not the cell.
 

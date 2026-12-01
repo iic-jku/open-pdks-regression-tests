@@ -22,6 +22,10 @@ GDSCHECK_STEP :=
 # make help: sky130A runs every KLayout rule deck as its own process.
 DRC_JOBS_HELP := caps the KLayout DRC processes running at once (default: one per rule deck)
 
+# Cells whose klayout-pex keeps a device kpex has no model for (sak-pex.sh -u): the PDK has no
+# model for the photodiode, so kpex would stop on it in every mode.
+KPEX_UNMAPPED_CELLS ?= sky130_photodiode
+
 # Steps of regression that do not simply pass. ../common.mk has the entry syntax and what
 # each outcome is reported as.
 #   KNOWN_FAILS         tool bug: the step fails although it should pass (KNOWN_ISSUES.md)
@@ -31,7 +35,6 @@ DRC_JOBS_HELP := caps the KLayout DRC processes running at once (default: one pe
 KNOWN_FAILS ?= sky130_diode_pd2nw_05v5_lvt:magic-lvs sky130_diode_pd2nw_05v5_hvt:magic-lvs \
 	sky130_diode_pd2nw_05v5_lvt:magic-drc sky130_diode_pd2nw_05v5_hvt:magic-drc \
 	sky130_npn_11v0_W1p00L1p00:magic-lvs sky130_npn_11v0_W1p00L1p00:magic-drc \
-	sky130_photodiode:klayout-pex1 sky130_photodiode:klayout-pex2 \
 	sky130_cap_vpp_11p5x11p7_m1m2m3m4_shieldl1m5:magic-lvs sky130_cap_vpp_11p5x11p7_m1m2_noshield:magic-lvs \
 	sky130_cap_vpp_08p6x07p8_m1m2_shieldl1:magic-lvs sky130_cap_vpp_04p4x04p6_m1m2_shieldl1:magic-lvs \
 	sky130_photodiode:klayout-drc sky130_photodiode:magic-drc sky130_photodiode:magic-lvs \
@@ -44,7 +47,7 @@ KNOWN_FAILS ?= sky130_diode_pd2nw_05v5_lvt:magic-lvs sky130_diode_pd2nw_05v5_hvt
 	sky130_res_high_po_0p35:magic-drc sky130_res_high_po_0p69:magic-drc \
 	sky130_res_xhigh_po_0p35:magic-drc sky130_res_xhigh_po_0p69:magic-drc sky130_combined:magic-drc \
 	sky130_pfet_g5v0d16v0:magic-drc \
-	sky130_photodiode:magic-pex3 sky130_photodiode:klayout-pex3 \
+	sky130_photodiode:magic-pex3 \
 	sky130_combined:magic-lvs \
 	sky130_diode_pd2nw_05v5:klayout-lvs sky130_diode_pd2nw_05v5_lvt:klayout-lvs sky130_diode_pd2nw_05v5_hvt:klayout-lvs \
 	sky130_diode_pd2nw_05v5_psd8:klayout-lvs sky130_diode_pd2nw_11v0:klayout-lvs \

@@ -108,7 +108,7 @@ Full-RC extraction with Magic (`magic-pex3`) loses the connection between a devi
 
 - `sky130_photodiode`: the anode of the extracted diode is the node `w_n338_n339#` (`D0 w_n338_n339# C ...`), which no resistor connects to the pin A. The C-coupled netlist has `D0 A C`.
 
-Why is not known. A simulation of this netlist would leave the anode floating. `scripts/check_pex_ports.py` passes it, since every port still reaches an element. `scripts/check_pex_modes.py` compares the device terminals with the C-coupled netlist and fails the step. It finds no other cell here. The kpex 2.5D engine stops on the photodiode before any extraction (see "kpex has no model mapping for the photodiode").
+Why is not known. A simulation of this netlist would leave the anode floating. `scripts/check_pex_ports.py` passes it, since every port still reaches an element. `scripts/check_pex_modes.py` compares the device terminals with the C-coupled netlist and fails the step. It finds no other cell here. kpex 2.5D keeps the anode on A in its full-RC netlist (`klayout-pex3`, with `sak-pex.sh -u` from `KPEX_UNMAPPED_CELLS`).
 
 ## Magic + Netgen LVS: `VM` of the varactors is compared
 
@@ -149,14 +149,6 @@ The same short hits `sky130_dnwell_nmos` and `sky130_dnwell_inv`, where it does 
 The extraction of `sky130_fd_pr__npn_11v0_W1p00L1p00` (line 2115 of `sky130.lvs`) aborts on KLayout 0.30.12 with `'extract_devices': There are multiple conversion constructors available to convert object of type PolygonWithProperties to type Region for argument #1 ('other') in Region::&`. No netlist and no `.lvsdb` are written, and `sak-lvs.sh` exits with 5. It still does on KLayout 0.30.14.
 
 kpex fixed the same error in its own copy of the deck in 0.11.1 ([kpex#588](https://github.com/iic-jku/kpex/issues/588)), and `klayout-pex` extracts the transistor in all three modes since. The PDK's deck is not reported upstream.
-
-## kpex has no model mapping for the photodiode
-
-`KNOWN_FAILS` entries: `sky130_photodiode:klayout-pex1`, `sky130_photodiode:klayout-pex2`, `sky130_photodiode:klayout-pex3`
-
-The LVS step of kpex 0.10.0 extracts the diode (`D$1 A C sky130_fd_pr__photodiode A=0.1681 P=1.64`), and kpex then stops in every mode: `The device model mappings of the tech info are missing or invalid for these LVS device classes: sky130_fd_pr__photodiode (1 devices): no mapping`. Its `sky130A` tech info maps no model to that device class. Magic extracts the cell in the C-decoupled and C-coupled modes, and its full-RC netlist loses the anode (see "Full-RC PEX leaves device terminals unconnected").
-
-kpex 0.11.1 still stops. It keeps such a device with the option `--unmapped-devices keep` since that version ([kpex#589](https://github.com/iic-jku/kpex/issues/589)), but `sak-pex.sh -k` does not pass it. [kpex#254](https://github.com/iic-jku/kpex/issues/254) lists the photodiode as still without a model, since the PDK has none.
 
 ## KLayout LVS has no 16 V MOS
 

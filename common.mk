@@ -140,6 +140,11 @@ PEX_SUB_NET ?=
 # Override with: make klayout-pex KPEX_REDUCE=<none|floating|ticer>
 KPEX_REDUCE ?= ticer
 
+# Cells whose klayout-pex keeps a device kpex has no model for, with its LVS class name as model (sak-pex.sh -u, kpex --unmapped-devices keep). Set per PDK in its Makefile, for devices the PDK has no model for: on every other cell such a device still stops kpex and fails the step.
+# Override with: make klayout-pex KPEX_UNMAPPED_CELLS="<cell> ..."
+KPEX_UNMAPPED_CELLS ?=
+_KPEX_UNMAPPED_OPT = $(if $(filter $(CELL),$(KPEX_UNMAPPED_CELLS)),-u)
+
 # sak-drc.sh to run, e.g. a newer one than the image ships (default: the one on PATH)
 # Override with: make <target> SAK_DRC=<path to sak-drc.sh>
 SAK_DRC ?= sak-drc.sh
@@ -290,7 +295,7 @@ REGRESSION_SH = \
 
 # Help Target
 help: ## Show this help message
-	@echo 'Usage: make <target> [CELL=<cellname>] [EXT_MODE=<1|2|3>] [CTHRESH=<fF>] [THRESHOLD=<mOhm>] [MINRES=<mOhm>] [MINDELAY=<ps>] [DRC_LEVEL=<precheck|macro|regular>] [GDSCHECK_SUITE=<suite>|GDSCHECK_DECKS=<decks>] [DRC_JOBS=<n>] [KPEX_REDUCE=<none|floating|ticer>] [PEX_SUB_NET=<net>] [EV_PRECISION=<digits>] [SAK_DRC=<path>] [SAK_LVS=<path>] [SAK_PEX=<path>] [OPEN_ARGS=<options>]'
+	@echo 'Usage: make <target> [CELL=<cellname>] [EXT_MODE=<1|2|3>] [CTHRESH=<fF>] [THRESHOLD=<mOhm>] [MINRES=<mOhm>] [MINDELAY=<ps>] [DRC_LEVEL=<precheck|macro|regular>] [GDSCHECK_SUITE=<suite>|GDSCHECK_DECKS=<decks>] [DRC_JOBS=<n>] [KPEX_REDUCE=<none|floating|ticer>] [PEX_SUB_NET=<net>] [KPEX_UNMAPPED_CELLS="<cell> ..."] [EV_PRECISION=<digits>] [SAK_DRC=<path>] [SAK_LVS=<path>] [SAK_PEX=<path>] [OPEN_ARGS=<options>]'
 	@echo ''
 	@echo 'Available targets:'
 	@grep -h -E '^[a-zA-Z0-9_.-]+:.*## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "}; {printf "  %-20s %s\n", $$1, $$2}'
@@ -309,6 +314,7 @@ help: ## Show this help message
 	@echo 'DRC_JOBS $(DRC_JOBS_HELP).'
 	@echo 'PEX_SUB_NET defaults to empty, which keeps the substrate port of the kpex 2.5D netlist of klayout-pex. A port net ties the substrate port to that net.'
 	@echo 'KPEX_REDUCE defaults to ticer. Sets the RC network reduction of klayout-pex in EXT_MODE=3 (none|floating|ticer).'
+	@echo 'KPEX_UNMAPPED_CELLS lists the cells whose klayout-pex keeps a device kpex has no model for (sak-pex.sh -u), set per PDK (currently: $(or $(KPEX_UNMAPPED_CELLS),none)).'
 	@echo 'EV_PRECISION defaults to 5 significant digits for Xschem ev function.'
 	@echo 'SAK_DRC, SAK_LVS and SAK_PEX default to sak-drc.sh, sak-lvs.sh and sak-pex.sh on PATH. Point one at another copy to test that one, regression passes it on to every step.'
 	@echo 'OPEN_ARGS passes extra options to sak-open.py for the open target (e.g. --all).'
@@ -446,11 +452,11 @@ magic-lvs: check-pdk ## Run Magic + Netgen LVS of the CELL cell (usage: make mag
 # ================================================================================================
 
 # PEX Targets
-klayout-pex: check-pdk ## Run Parasitic Extraction with the KPEX 2.5D engine of the CELL cell (usage: make klayout-pex [CELL=<cellname>] [EXT_MODE=<1|2|3>] [KPEX_REDUCE=<none|floating|ticer>] [PEX_SUB_NET=<net>])
+klayout-pex: check-pdk ## Run Parasitic Extraction with the KPEX 2.5D engine of the CELL cell (usage: make klayout-pex [CELL=<cellname>] [EXT_MODE=<1|2|3>] [KPEX_REDUCE=<none|floating|ticer>] [PEX_SUB_NET=<net>] [KPEX_UNMAPPED_CELLS="<cell> ..."])
 	mkdir -p $(NET_PEX_DIR)
 	@# No schematic for kpex (sak-pex.sh -S): its device check fails the full-RC extraction of every cell whose layout and schematic differ, which is what the LVS steps report.
 	@# A PEX step checks the extraction, not the cell.
-	$(SAK_PEX) -d -k -m $(EXT_MODE) -n $(CELL)_pex -R $(KPEX_REDUCE) -g "$(PEX_SUB_NET)" -w $(NET_PEX_DIR) $(LAY_DIR)/$(CELL).gds
+	$(SAK_PEX) -d -k -m $(EXT_MODE) -n $(CELL)_pex -R $(KPEX_REDUCE) -g "$(PEX_SUB_NET)" $(_KPEX_UNMAPPED_OPT) -w $(NET_PEX_DIR) $(LAY_DIR)/$(CELL).gds
 	mv $(NET_PEX_DIR)/$(CELL).pex.spice $(NET_PEX_DIR)/$(CELL)_klayout_pex_$(EXT_MODE).spice
 	python3 $(SCRIPTS_DIR)/check_pex_ports.py $(NET_PEX_DIR)/$(CELL)_klayout_pex_$(EXT_MODE).spice
 	@# full-RC only: compare the connections with the C-coupled netlist of the same cell, which regression extracts first (klayout-pex2 runs before klayout-pex3)
