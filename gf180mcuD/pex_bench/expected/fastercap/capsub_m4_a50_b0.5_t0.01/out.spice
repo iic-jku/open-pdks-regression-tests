@@ -1,0 +1,15 @@
+*********************************************************
+*** NGSPICE file created by KPEX 0.12.0
+*** -----------------------------------------------------
+***     Extraction Engine: KPEX/FasterCap
+***     Technology: gf180mcud
+***     Date: 2026-12-01 00:36:00
+*********************************************************
+
+.SUBCKT capsub_m4 plate wire SUB
+CCext_0_1 SUB plate 26.2901f
+CCext_0_2 SUB wire 3.00048f
+CCext_1_2 plate wire 0.0162134f
+CCext_1_1 plate SUB 1.82784f
+CCext_2_2 wire SUB 0.278902f
+.ENDS capsub_m4

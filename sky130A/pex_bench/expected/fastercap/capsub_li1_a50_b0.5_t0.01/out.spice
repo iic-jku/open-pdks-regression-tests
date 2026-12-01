@@ -1,0 +1,15 @@
+*********************************************************
+*** NGSPICE file created by KPEX 0.12.0
+*** -----------------------------------------------------
+***     Extraction Engine: KPEX/FasterCap
+***     Technology: sky130a
+***     Date: 2026-12-01 00:27:42
+*********************************************************
+
+.SUBCKT capsub_li1 sky130_gnd
+CCext_0_1 sky130_gnd \$1 99.6489f
+CCext_0_2 sky130_gnd \$2 4.45999f
+CCext_1_2 \$1 \$2 0.00764192f
+CCext_1_1 \$1 sky130_gnd 2.07448f
+CCext_2_2 \$2 sky130_gnd 0.169378f
+.ENDS capsub_li1

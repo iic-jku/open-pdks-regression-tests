@@ -5,6 +5,9 @@
 #
 # Find which extresist setting makes the coupling cap also appear lumped to substrate.
 cd "$(dirname "$0")/.." || exit 1
+# the sweep reads $PDK and $PDKPATH from the shell, so they have to be those of this bench
+want=$(basename "$(dirname "$PWD")")
+[ "$PDK" = "$want" ] || { echo "[ERROR] PDK is '$PDK', this bench needs $want: source sak-pdk-script.sh $want first" >&2; exit 1; }
 mkdir -p runs/try8
 cell=sidewall_m1_s0p2
 for set in "0 0 0" "0 0 1" "0 1000 0" "1 0 0" "10000 0 0" "10000 1000 0" "10000 1000 1" "10000 1000 2"; do

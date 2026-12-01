@@ -1,17 +1,15 @@
 *********************************************************
-*** NGSPICE file created by KLayout-PEX 0.3.15
+*** NGSPICE file created by KPEX 0.12.0
 *** -----------------------------------------------------
 ***     Extraction Engine: KPEX/FasterCap
 ***     Technology: ihp_sg13g2
-***     Date: 2026-09-04 11:29:24
+***     Date: 2026-11-30 21:07:49
 *********************************************************
 
-.SUBCKT sidewall_m1_s0p4
-CCext_0_1 VSUBS \$2 3.4063f
-CCext_0_2 VSUBS \$3 3.41025f
-CCext_1_2 \$2 \$3 3.59381f
-CCext_1_1 \$2 VSUBS 170.175a
-CCext_2_2 \$3 VSUBS 170.37a
-RRext_FC_GND_GND FC_GND GND 0 PEX_RES
-RRext_VSUBS_GND VSUBS GND 0 PEX_RES
+.SUBCKT sidewall_m1_s0p4 sub!
+CCext_0_1 sub! \$2 3.44521f
+CCext_0_2 sub! \$3 3.44408f
+CCext_1_2 \$2 \$3 3.50917f
+CCext_1_1 \$2 sub! 0.158079f
+CCext_2_2 \$3 sub! 0.15797f
 .ENDS sidewall_m1_s0p4

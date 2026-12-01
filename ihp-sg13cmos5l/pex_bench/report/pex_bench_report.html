@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ihp-sg13cmos5l PEX Bench</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&amp;display=swap">
+<link rel="stylesheet" href="../../../doc/pex_bench/report.css">
+</head>
+<body>
+<div class="page">
+<header class="mast">
+<p class="eyebrow">Extraction bench &middot; ihp-sg13cmos5l</p>
+<h1>ihp-sg13cmos5l PEX bench</h1>
+<p class="standfirst">54 dummy metal layouts with hand-computable parasitics, extracted by Magic and kpex 2.5D and compared with the PDK deck and a FasterCap field solve. This page is generated from the committed expected values by <code>make pex-bench-report</code>. Do not edit it by hand.</p>
+<dl class="runmeta"><div><dt>PDK</dt><dd>ihp-sg13cmos5l</dd></div><div><dt>Magic</dt><dd>8.3.709</dd></div><div><dt>kpex</dt><dd>0.12.0</dd></div><div><dt>FasterCap reference</dt><dd>2026-11-30, kpex 0.12.0, amax 0.1 and 2, tolerance 0.01</dd></div><div><dt>Structures</dt><dd>54 layouts</dd></div><div><dt>Checked values</dt><dd>168 in expected/results.json</dd></div></dl>
+</header>
+<section>
+<h2>Defects</h2>
+<hr class="h2rule">
+<p>The six extractor defects the bench found, rerun on this PDK by <code>make pex-bench-defects</code>. What each one is and how it was found is in the <a href="../../../doc/pex_bench/defects.html">shared write-up</a>.</p>
+<div class="tablewrap"><table><thead><tr><th class="wrap">Defect</th><th>Verdict</th><th>Case</th><th class="wrap">Evidence</th></tr></thead><tbody>
+<tr><td class="wrap"><a href="../../../doc/pex_bench/defects.html#defect-1">1</a> Full-RC (EXT_MODE=3) adds every coupling capacitance to ground as well</td><td><span class="chip ok">fixed</span></td><td>rc_tee_pair_m1</td><td class="wrap">Mode 3 with 6 resistors exceeds mode 2 by 0.000 x the coupling per net (1 = double count, 0 = correct).</td></tr>
+<tr><td class="wrap"><a href="../../../doc/pex_bench/defects.html#defect-2">2a</a> The shipped MINDELAY=1 collapses a branched resistor network</td><td><span class="chip ok">fixed</span></td><td>cross_m1</td><td class="wrap">At the shipped defaults 4 of 4 resistors, every port connected.</td></tr>
+<tr><td class="wrap"><a href="../../../doc/pex_bench/defects.html#defect-2">2b</a> An unbranched net above THRESHOLD gets no resistor at the shipped defaults</td><td><span class="chip ok">fixed</span></td><td>res_long_m1</td><td class="wrap">109.89 Ohm wire, 1 resistor(s) at the shipped defaults.</td></tr>
+<tr><td class="wrap"><a href="../../../doc/pex_bench/defects.html#defect-3">3</a> C-decoupled (EXT_MODE=1) drops coupling instead of grounding it</td><td><span class="chip bad">present</span></td><td>sidewall_m1_s0p2</td><td class="wrap">Mode 1 gives 4.8698 fF per wire, the wire alone 4.8698 fF, grounding the coupling would give 8.9589 fF.</td></tr>
+<tr><td class="wrap"><a href="../../../doc/pex_bench/defects.html#defect-4">4</a> ext2spice hierarchy on moves wire capacitance to other nets</td><td><span class="chip ok">fixed</span></td><td>hier_test</td><td class="wrap">0.0000 fF of 16.5924 fF lands on another net with hierarchy on.</td></tr>
+<tr><td class="wrap"><a href="../../../doc/pex_bench/defects.html#defect-5">5</a> Magic&#x27;s lateral coupling is half the deck coefficient</td><td><span class="chip ok">fixed</span></td><td>sidewall_m1_s0p8</td><td class="wrap">Magic emits 1.0000 x the deck value.</td></tr>
+<tr><td class="wrap"><a href="../../../doc/pex_bench/defects.html#defect-6">6</a> The halo model sends shielded plate-to-plate coupling to the substrate</td><td><span class="chip bad">present</span></td><td>overlap_m1_tm1</td><td class="wrap">Magic&#x27;s coupling is 21.9 % below the field solve, and its 0.7431 fF to substrate exceeds the 0.4301 fF the solve sends to substrate and far field.</td></tr>
+</tbody></table></div>
+</section>
+<section>
+<h2>Model against tools</h2>
+<hr class="h2rule">
+<p>Tables A to E hold the deck arithmetic against Magic, tables F to H the three models against the field solve. Deltas within 0.5 % are green, above 5 % amber, above 20 % red.</p>
+<div class="tablewrap"><table>
+<caption>A &middot; Capacitance to substrate: C = A*areacap + P*perimc [fF]</caption>
+<thead><tr><th>Structure</th><th>deck</th><th>Magic</th><th>Magic vs deck</th></tr></thead><tbody>
+<tr><td>m1 plate</td><td>95.4473</td><td>95.4473</td><td class="d-ok">+0.00 %</td></tr>
+<tr><td>m1 wire</td><td>4.8698</td><td>4.8698</td><td class="d-ok">-0.00 %</td></tr>
+<tr><td>m2 plate</td><td>52.3994</td><td>52.3994</td><td class="d-ok">+0.00 %</td></tr>
+<tr><td>m2 wire</td><td>3.9639</td><td>3.9640</td><td class="d-ok">+0.00 %</td></tr>
+<tr><td>m3 plate</td><td>36.2370</td><td>36.2370</td><td class="d-ok">+0.00 %</td></tr>
+<tr><td>m3 wire</td><td>3.4571</td><td>3.4571</td><td class="d-ok">+0.00 %</td></tr>
+<tr><td>m4 plate</td><td>28.1774</td><td>28.1774</td><td class="d-ok">+0.00 %</td></tr>
+<tr><td>m4 wire</td><td>3.1564</td><td>3.1564</td><td class="d-ok">+0.00 %</td></tr>
+<tr><td>tm1 plate</td><td>24.6125</td><td>24.6125</td><td class="d-ok">+0.00 %</td></tr>
+<tr><td>tm1 wire</td><td>4.1047</td><td>4.1047</td><td class="d-ok">+0.00 %</td></tr>
+</tbody></table></div>
+<div class="tablewrap"><table>
+<caption>B &middot; Overlap between layers: C = A*overlap + P*sideoverlap [fF]</caption>
+<thead><tr><th>Structure</th><th>deck</th><th>Magic</th><th>Magic vs deck</th></tr></thead><tbody>
+<tr><td>m2 over m1</td><td>8.7030</td><td>8.5861</td><td class="">-1.34 %</td></tr>
+<tr><td>m3 over m2</td><td>8.7024</td><td>8.5855</td><td class="">-1.34 %</td></tr>
+<tr><td>m4 over m3</td><td>8.7012</td><td>8.5844</td><td class="">-1.34 %</td></tr>
+<tr><td>tm1 over m4</td><td>6.8996</td><td>6.6563</td><td class="">-3.53 %</td></tr>
+<tr><td>m3 over m1</td><td>3.7900</td><td>3.5416</td><td class="d-warn">-6.55 %</td></tr>
+<tr><td>tm1 over m1</td><td>2.6240</td><td>1.9779</td><td class="d-bad">-24.62 %</td></tr>
+</tbody></table></div>
+<div class="tablewrap"><table>
+<caption>C &middot; Lateral sidewall coupling, M1, W=0.5 um, L=50 um [fF]</caption>
+<thead><tr><th>Structure</th><th>deck</th><th>Magic</th><th>Magic vs deck</th></tr></thead><tbody>
+<tr><td>0.2 um</td><td>5.8913</td><td>5.8913</td><td class="d-ok">-0.00 %</td></tr>
+<tr><td>0.4 um</td><td>3.1575</td><td>3.1575</td><td class="d-ok">-0.00 %</td></tr>
+<tr><td>0.8 um</td><td>1.6377</td><td>1.6377</td><td class="d-ok">+0.00 %</td></tr>
+<tr><td>1.6 um</td><td>0.8344</td><td>0.8344</td><td class="d-ok">+0.00 %</td></tr>
+<tr><td>3.2 um</td><td>0.4212</td><td>0.4212</td><td class="d-ok">-0.00 %</td></tr>
+</tbody></table></div>
+<div class="tablewrap"><table>
+<caption>D &middot; Sheet resistance, 1 um wide wire, ports 99 um apart [Ohm]</caption>
+<thead><tr><th>Structure</th><th>deck</th><th>Magic</th><th>Magic vs deck</th></tr></thead><tbody>
+<tr><td>m1</td><td>10.8900</td><td>10.8905</td><td class="d-ok">+0.00 %</td></tr>
+<tr><td>m2</td><td>8.7120</td><td>8.7125</td><td class="d-ok">+0.01 %</td></tr>
+<tr><td>m3</td><td>8.7120</td><td>8.7125</td><td class="d-ok">+0.01 %</td></tr>
+<tr><td>m4</td><td>8.7120</td><td>8.7125</td><td class="d-ok">+0.01 %</td></tr>
+<tr><td>tm1</td><td>1.7820</td><td>1.7825</td><td class="d-ok">+0.03 %</td></tr>
+</tbody></table></div>
+<div class="tablewrap"><table>
+<caption>E &middot; Contact resistance, n cuts in parallel [Ohm]</caption>
+<thead><tr><th>Structure</th><th>deck</th><th>Magic</th><th>Magic vs deck</th></tr></thead><tbody>
+<tr><td>m1-m2, 1 cut</td><td>9.0000</td><td>9.0000</td><td class="d-ok">+0.00 %</td></tr>
+<tr><td>m1-m2, 2 cuts</td><td>4.5000</td><td>4.5000</td><td class="d-ok">+0.00 %</td></tr>
+<tr><td>m1-m2, 4 cuts</td><td>2.2500</td><td>2.2500</td><td class="d-ok">+0.00 %</td></tr>
+<tr><td>m1-m2, 8 cuts</td><td>1.1250</td><td>1.1250</td><td class="d-ok">+0.00 %</td></tr>
+<tr><td>m2-m3, 1 cut</td><td>9.0000</td><td>9.0000</td><td class="d-ok">+0.00 %</td></tr>
+<tr><td>m2-m3, 2 cuts</td><td>4.5000</td><td>4.5000</td><td class="d-ok">+0.00 %</td></tr>
+<tr><td>m2-m3, 4 cuts</td><td>2.2500</td><td>2.2500</td><td class="d-ok">+0.00 %</td></tr>
+<tr><td>m2-m3, 8 cuts</td><td>1.1250</td><td>1.1250</td><td class="d-ok">+0.00 %</td></tr>
+<tr><td>m3-m4, 1 cut</td><td>9.0000</td><td>9.0000</td><td class="d-ok">+0.00 %</td></tr>
+<tr><td>m3-m4, 2 cuts</td><td>4.5000</td><td>4.5000</td><td class="d-ok">+0.00 %</td></tr>
+<tr><td>m3-m4, 4 cuts</td><td>2.2500</td><td>2.2500</td><td class="d-ok">+0.00 %</td></tr>
+<tr><td>m3-m4, 8 cuts</td><td>1.1250</td><td>1.1250</td><td class="d-ok">+0.00 %</td></tr>
+<tr><td>m4-tm1, 1 cut</td><td>2.2000</td><td>2.2000</td><td class="d-ok">+0.00 %</td></tr>
+<tr><td>m4-tm1, 2 cuts</td><td>1.1000</td><td>1.1000</td><td class="d-ok">+0.00 %</td></tr>
+<tr><td>m4-tm1, 4 cuts</td><td>0.5500</td><td>0.5500</td><td class="d-ok">+0.00 %</td></tr>
+<tr><td>m4-tm1, 8 cuts</td><td>0.2750</td><td>0.2750</td><td class="d-ok">+0.00 %</td></tr>
+</tbody></table></div>
+<div class="tablewrap"><table>
+<caption>F &middot; Capacitance to substrate: three models against a field solve [fF]</caption>
+<thead><tr><th>Structure</th><th>deck</th><th>Magic</th><th>kpex 2.5D</th><th>FasterCap</th><th>FC asym.</th><th>deck vs FasterCap</th><th>Magic vs FasterCap</th><th>kpex 2.5D vs FasterCap</th></tr></thead><tbody>
+<tr><td>m1 plate</td><td>95.4473</td><td>95.4473</td><td>95.4474</td><td>96.2854</td><td title="capsub_m1_a2_b0.5_t0.01">0.11 %</td><td class="">-0.87 %</td><td class="">-0.87 %</td><td class="">-0.87 %</td></tr>
+<tr><td>m1 wire</td><td>4.8698</td><td>4.8698</td><td>4.8699</td><td>5.0592</td><td title="capsub_m1_a2_b0.5_t0.01">0.11 %</td><td class="">-3.74 %</td><td class="">-3.74 %</td><td class="">-3.74 %</td></tr>
+<tr><td>m2 plate</td><td>52.3994</td><td>52.3994</td><td>52.3995</td><td>53.7231</td><td title="capsub_m2_a2_b0.5_t0.01">0.16 %</td><td class="">-2.46 %</td><td class="">-2.46 %</td><td class="">-2.46 %</td></tr>
+<tr><td>m2 wire</td><td>3.9639</td><td>3.9640</td><td>3.9641</td><td>4.0650</td><td title="capsub_m2_a2_b0.5_t0.01">0.16 %</td><td class="">-2.49 %</td><td class="">-2.49 %</td><td class="">-2.48 %</td></tr>
+<tr><td>m3 plate</td><td>36.2370</td><td>36.2370</td><td>36.2371</td><td>37.6218</td><td title="capsub_m3_a2_b0.5_t0.01" class="d-warn">0.22 %</td><td class="">-3.68 %</td><td class="">-3.68 %</td><td class="">-3.68 %</td></tr>
+<tr><td>m3 wire</td><td>3.4571</td><td>3.4571</td><td>3.4573</td><td>3.5032</td><td title="capsub_m3_a2_b0.5_t0.01" class="d-warn">0.22 %</td><td class="">-1.31 %</td><td class="">-1.31 %</td><td class="">-1.31 %</td></tr>
+<tr><td>m4 plate</td><td>28.1774</td><td>28.1774</td><td>28.1776</td><td>29.4078</td><td title="capsub_m4_a2_b0.5_t0.01" class="d-warn">0.31 %</td><td class="">-4.18 %</td><td class="">-4.18 %</td><td class="">-4.18 %</td></tr>
+<tr><td>m4 wire</td><td>3.1564</td><td>3.1564</td><td>3.1566</td><td>3.1365</td><td title="capsub_m4_a2_b0.5_t0.01" class="d-warn">0.31 %</td><td class="">+0.64 %</td><td class="">+0.64 %</td><td class="">+0.64 %</td></tr>
+<tr><td>tm1 plate</td><td>24.6125</td><td>24.6125</td><td>24.6128</td><td>23.7421</td><td title="capsub_tm1_a2_b0.5_t0.01" class="d-warn">0.38 %</td><td class="">+3.67 %</td><td class="">+3.67 %</td><td class="">+3.67 %</td></tr>
+<tr><td>tm1 wire</td><td>4.1047</td><td>4.1047</td><td>4.1049</td><td>3.3879</td><td title="capsub_tm1_a2_b0.5_t0.01" class="d-warn">0.38 %</td><td class="d-bad">+21.16 %</td><td class="d-bad">+21.16 %</td><td class="d-bad">+21.17 %</td></tr>
+</tbody></table></div>
+<p class="tnote">FasterCap is the finest filed solve per cell. FC asym. is the raw matrix asymmetry, an estimate of the numerical error of that solve: marked above 0.2 %, where the solve has not settled to that criterion, greyed above 5 %, where it is not quotable. How far each mesh is from converged is in <a href="../../../doc/pex_bench/fastercap.md">fastercap.md</a>.</p>
+<div class="tablewrap"><table>
+<caption>G &middot; Interlayer overlap, plate-to-plate coupling [fF]</caption>
+<thead><tr><th>Structure</th><th>deck</th><th>Magic</th><th>kpex 2.5D</th><th>FasterCap</th><th>FC asym.</th><th>deck vs FasterCap</th><th>Magic vs FasterCap</th><th>kpex 2.5D vs FasterCap</th></tr></thead><tbody>
+<tr><td>m2 over m1</td><td>8.7030</td><td>8.5861</td><td>8.7030</td><td>9.3763</td><td title="overlap_m1_m2_a2_b0.5_t0.01">0.12 %</td><td class="d-warn">-7.18 %</td><td class="d-warn">-8.43 %</td><td class="d-warn">-7.18 %</td></tr>
+<tr><td>m3 over m2</td><td>8.7024</td><td>8.5855</td><td>8.7025</td><td>9.2865</td><td title="overlap_m2_m3_a2_b0.5_t0.01">0.15 %</td><td class="d-warn">-6.29 %</td><td class="d-warn">-7.55 %</td><td class="d-warn">-6.29 %</td></tr>
+<tr><td>m4 over m3</td><td>8.7012</td><td>8.5844</td><td>8.7012</td><td>9.2167</td><td title="overlap_m3_m4_a2_b0.5_t0.01" class="d-warn">0.21 %</td><td class="d-warn">-5.59 %</td><td class="d-warn">-6.86 %</td><td class="d-warn">-5.59 %</td></tr>
+<tr><td>tm1 over m4</td><td>6.8996</td><td>6.6563</td><td>6.8996</td><td>6.7405</td><td title="overlap_m4_tm1_a2_b0.5_t0.01" class="d-warn">0.23 %</td><td class="">+2.36 %</td><td class="">-1.25 %</td><td class="">+2.36 %</td></tr>
+<tr><td>m3 over m1</td><td>3.7900</td><td>3.5416</td><td>3.7901</td><td>4.2479</td><td title="overlap_m1_m3_a2_b0.5_t0.01">0.07 %</td><td class="d-warn">-10.78 %</td><td class="d-warn">-16.63 %</td><td class="d-warn">-10.78 %</td></tr>
+<tr><td>tm1 over m1</td><td>2.6240</td><td>1.9779</td><td>2.6242</td><td>2.5311</td><td title="overlap_m1_tm1_a2_b0.5_t0.01">0.08 %</td><td class="">+3.67 %</td><td class="d-bad">-21.86 %</td><td class="">+3.68 %</td></tr>
+</tbody></table></div>
+<p class="tnote">FasterCap is the finest filed solve per cell. FC asym. is the raw matrix asymmetry, an estimate of the numerical error of that solve: marked above 0.2 %, where the solve has not settled to that criterion, greyed above 5 %, where it is not quotable. How far each mesh is from converged is in <a href="../../../doc/pex_bench/fastercap.md">fastercap.md</a>.</p>
+<div class="tablewrap"><table>
+<caption>H &middot; Lateral sidewall coupling, Metal1, W = 0.5 um, L = 50 um [fF]</caption>
+<thead><tr><th>Structure</th><th>deck</th><th>Magic</th><th>kpex 2.5D</th><th>FasterCap</th><th>FC asym.</th><th>deck vs FasterCap</th><th>Magic vs FasterCap</th><th>kpex 2.5D vs FasterCap</th></tr></thead><tbody>
+<tr><td>0.2 um</td><td>5.8913</td><td>5.8913</td><td>5.8913</td><td>6.2256</td><td title="sidewall_m1_s0p2_a0.1_b0.5_t0.01">0.11 %</td><td class="d-warn">-5.37 %</td><td class="d-warn">-5.37 %</td><td class="d-warn">-5.37 %</td></tr>
+<tr><td>0.4 um</td><td>3.1575</td><td>3.1575</td><td>3.1575</td><td>3.6364</td><td title="sidewall_m1_s0p4_a0.1_b0.5_t0.01">0.17 %</td><td class="d-warn">-13.17 %</td><td class="d-warn">-13.17 %</td><td class="d-warn">-13.17 %</td></tr>
+<tr><td>0.8 um</td><td>1.6377</td><td>1.6377</td><td>1.6377</td><td>2.0739</td><td title="sidewall_m1_s0p8_a0.1_b0.5_t0.01" class="d-warn">0.22 %</td><td class="d-bad">-21.03 %</td><td class="d-bad">-21.03 %</td><td class="d-bad">-21.03 %</td></tr>
+<tr><td>1.6 um</td><td>0.8344</td><td>0.8344</td><td>0.8344</td><td>1.0631</td><td title="sidewall_m1_s1p6_a0.1_b0.5_t0.01" class="d-warn">0.24 %</td><td class="d-bad">-21.52 %</td><td class="d-bad">-21.52 %</td><td class="d-bad">-21.52 %</td></tr>
+<tr><td>3.2 um</td><td>0.4212</td><td>0.4212</td><td>0.4212</td><td>0.4484</td><td title="sidewall_m1_s3p2_a0.1_b0.5_t0.01" class="d-warn">0.23 %</td><td class="d-warn">-6.07 %</td><td class="d-warn">-6.07 %</td><td class="d-warn">-6.07 %</td></tr>
+</tbody></table></div>
+<p class="tnote">FasterCap is the finest filed solve per cell. FC asym. is the raw matrix asymmetry, an estimate of the numerical error of that solve: marked above 0.2 %, where the solve has not settled to that criterion, greyed above 5 %, where it is not quotable. How far each mesh is from converged is in <a href="../../../doc/pex_bench/fastercap.md">fastercap.md</a>.</p>
+</section>
+<footer>
+<p>Regenerate with <code>make -C ihp-sg13cmos5l/pex_bench pex-bench-report</code> after <code>make pex-bench-expected</code>. Bench: <code>ihp-sg13cmos5l/pex_bench/</code>, generator: <code>scripts/make_pex_report.py</code>.</p>
+</footer>
+</div>
+</body>
+</html>

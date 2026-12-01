@@ -1,0 +1,96 @@
+{
+ "pdk": "sky130A",
+ "magic": "8.3.709",
+ "kpex": "0.12.0",
+ "defects": [
+  {
+   "id": "1",
+   "title": "Full-RC (EXT_MODE=3) adds every coupling capacitance to ground as well",
+   "case": "rc_tee_pair_m1",
+   "verdict": "fixed",
+   "values": {
+    "coupling_fF": 19.4701,
+    "excess_fF": 1e-05,
+    "factor": 0.0,
+    "resistors": 6
+   },
+   "note": "Mode 3 with 6 resistors exceeds mode 2 by 0.000 x the coupling per net (1 = double count, 0 = correct)."
+  },
+  {
+   "id": "2a",
+   "title": "The shipped MINDELAY=1 collapses a branched resistor network",
+   "case": "cross_m1",
+   "verdict": "fixed",
+   "values": {
+    "resistors_open": 4,
+    "resistors_default": 4,
+    "ports_unconnected": []
+   },
+   "note": "At the shipped defaults 4 of 4 resistors, every port connected."
+  },
+  {
+   "id": "2b",
+   "title": "An unbranched net above THRESHOLD gets no resistor at the shipped defaults",
+   "case": "res_long_m1",
+   "verdict": "fixed",
+   "values": {
+    "resistance_open_ohm": 124.876,
+    "resistors_default": 1
+   },
+   "note": "124.88 Ohm wire, 1 resistor(s) at the shipped defaults."
+  },
+  {
+   "id": "3",
+   "title": "C-decoupled (EXT_MODE=1) drops coupling instead of grounding it",
+   "case": "sidewall_m1_s0p2",
+   "verdict": "present",
+   "values": {
+    "mode1_per_net_fF": 4.31178,
+    "lone_wire_fF": 4.31178,
+    "grounded_per_net_fF": 7.48627,
+    "coupling_fF": 4.86752
+   },
+   "note": "Mode 1 gives 4.3118 fF per wire, the wire alone 4.3118 fF, grounding the coupling would give 7.4863 fF."
+  },
+  {
+   "id": "4",
+   "title": "ext2spice hierarchy on moves wire capacitance to other nets",
+   "case": "hier_test",
+   "verdict": "fixed",
+   "values": {
+    "moved_fF": 0.0,
+    "total_off_fF": 16.62998,
+    "total_on_fF": 16.62998
+   },
+   "note": "0.0000 fF of 16.6300 fF lands on another net with hierarchy on."
+  },
+  {
+   "id": "5",
+   "title": "Magic's lateral coupling is half the deck coefficient",
+   "case": "sidewall_m1_s0p8",
+   "verdict": "fixed",
+   "values": {
+    "magic_fF": 2.13296,
+    "deck_fF": 2.13296,
+    "ratio": 1.0
+   },
+   "note": "Magic emits 1.0000 x the deck value."
+  },
+  {
+   "id": "6",
+   "title": "The halo model sends shielded plate-to-plate coupling to the substrate",
+   "case": "overlap_m1_m5",
+   "verdict": "present",
+   "values": {
+    "magic_coupling_fF": 2.04894,
+    "magic_top_sub_fF": 0.69059,
+    "fastercap_coupling_fF": 2.60775,
+    "fastercap_top_sub_fF": 0.2349,
+    "fastercap_far_field_fF": 0.32811,
+    "fastercap_asymmetry_pct": 0.16,
+    "fastercap_run": "overlap_m1_m5_a2_b0.5_t0.01"
+   },
+   "note": "Magic's coupling is 21.4 % below the field solve, and its 0.6906 fF to substrate exceeds the 0.5630 fF the solve sends to substrate and far field."
+  }
+ ]
+}

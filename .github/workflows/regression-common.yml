@@ -96,13 +96,26 @@ jobs:
         if: ${{ !cancelled() && steps.regression.conclusion != 'skipped' }}
         run: make -C "$PDK_DIR" pex-bench 2>&1 | tee pex-bench.log
 
+      - name: Check generated reports
+        id: reports
+        # The bench report and the overview are written from the committed expected/ and committed too, so they have to match it.
+        if: ${{ !cancelled() }}
+        run: make -C "$PDK_DIR/pex_bench" pex-bench-report-check 2>&1 | tee reports.log
+
+      - name: Check shared bench scripts
+        id: copies
+        # Every bench carries its own copy of these scripts, and the copies have to stay identical.
+        if: ${{ !cancelled() }}
+        run: bash scripts/check_bench_copies.sh 2>&1 | tee copies.log
+
       - name: Write job summary
         if: always()
         run: |
           # The verdict lines of the two logs.
           # Empty when a log is missing or a run died before its summary, which must not fail this step (the shell runs with -e and pipefail).
           regression=$(grep -h '^\[REGRESSION\] SUMMARY:' regression.log 2>/dev/null || true)
-          bench=$(grep -h -E '^\[CHECK\] ([0-9]+ ok|INCOMPLETE|DECK|TOOL|.* is (not there|unreadable))' pex-bench.log 2>/dev/null || true)
+          bench=$(grep -h -E '^\[CHECK\] ([0-9]+ ok|INCOMPLETE|DECK|TOOL|.* is (not there|unreadable))|^\[DEFECTS\] ([0-9]+ verdicts|CHANGED|FAILED|.* is incomplete)' pex-bench.log 2>/dev/null || true)
+          checks=$(grep -h -E '^\[REPORT\]|^\[COPIES\] (DIFFER|MISSING)' reports.log copies.log 2>/dev/null || true)
           {
             echo "#### Regression: ${{ steps.regression.outcome }}"
             echo
@@ -114,6 +127,12 @@ jobs:
             echo
             echo '```'
             echo "${bench:-$(tail -n 5 pex-bench.log 2>/dev/null || echo "No log.")}"
+            echo '```'
+            echo
+            echo "#### Generated reports: ${{ steps.reports.outcome }}, shared bench scripts: ${{ steps.copies.outcome }}"
+            echo
+            echo '```'
+            echo "${checks:-No output, see reports.log and copies.log in the artifact.}"
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
           # The same lines as annotations, so the run page shows the verdicts without the log.
@@ -129,10 +148,16 @@ jobs:
           while IFS= read -r line; do
             case "$line" in
               "") ;;
-              "[CHECK] "[0-9]*" ok,"*) annotate notice "PEX bench $PDK_DIR" "${line#\[CHECK\] }" ;;
-              *) annotate error "PEX bench $PDK_DIR" "${line#\[CHECK\] }" ;;
+              "[CHECK] "[0-9]*" ok,"*|"[DEFECTS] "[0-9]*" verdicts as expected") annotate notice "PEX bench $PDK_DIR" "${line#\[*\] }" ;;
+              *) annotate error "PEX bench $PDK_DIR" "${line#\[*\] }" ;;
             esac
           done <<< "$bench"
+          while IFS= read -r line; do
+            case "$line" in
+              ""|*" match expected/") ;;
+              *) annotate error "Checks $PDK_DIR" "${line#\[*\] }" ;;
+            esac
+          done <<< "$checks"
 
       - name: Upload logs and reports
         if: always()
@@ -142,6 +167,8 @@ jobs:
           path: |
             regression.log
             pex-bench.log
+            reports.log
+            copies.log
             ${{ inputs.pdk }}/verification/
             ${{ inputs.pdk }}/netlist/
             ${{ inputs.pdk }}/pex_bench/runs/

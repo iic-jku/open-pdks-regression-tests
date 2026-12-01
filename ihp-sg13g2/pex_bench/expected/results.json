@@ -621,7 +621,7 @@
   "table": "F",
   "key": "m1_plate",
   "source": "fastercap",
-  "value": 90.1901
+  "value": 96.6750440421
  },
  {
   "table": "F",
@@ -645,7 +645,7 @@
   "table": "F",
   "key": "m1_wire",
   "source": "fastercap",
-  "value": 4.9716450000000005
+  "value": 5.0640142924500005
  },
  {
   "table": "F",
@@ -669,7 +669,7 @@
   "table": "F",
   "key": "m2_plate",
   "source": "fastercap",
-  "value": 51.655950000000004
+  "value": 54.1361564827
  },
  {
   "table": "F",
@@ -693,7 +693,7 @@
   "table": "F",
   "key": "m2_wire",
   "source": "fastercap",
-  "value": 3.9882649999999997
+  "value": 4.083466076160001
  },
  {
   "table": "F",
@@ -717,7 +717,7 @@
   "table": "F",
   "key": "m3_plate",
   "source": "fastercap",
-  "value": 36.7783
+  "value": 38.0979317984
  },
  {
   "table": "F",
@@ -741,7 +741,7 @@
   "table": "F",
   "key": "m3_wire",
   "source": "fastercap",
-  "value": 3.48177
+  "value": 3.54339059045
  },
  {
   "table": "F",
@@ -765,7 +765,7 @@
   "table": "F",
   "key": "m4_plate",
   "source": "fastercap",
-  "value": 29.172600000000003
+  "value": 29.982019595500002
  },
  {
   "table": "F",
@@ -789,7 +789,7 @@
   "table": "F",
   "key": "m4_wire",
   "source": "fastercap",
-  "value": 3.16555
+  "value": 3.21123497319
  },
  {
   "table": "F",
@@ -813,7 +813,7 @@
   "table": "F",
   "key": "m5_plate",
   "source": "fastercap",
-  "value": 27.02965
+  "value": 25.0183985142
  },
  {
   "table": "F",
@@ -837,7 +837,7 @@
   "table": "F",
   "key": "m5_wire",
   "source": "fastercap",
-  "value": 3.04673
+  "value": 2.97239831843
  },
  {
   "table": "F",
@@ -861,7 +861,7 @@
   "table": "F",
   "key": "tm1_plate",
   "source": "fastercap",
-  "value": 20.51105
+  "value": 21.127800016000002
  },
  {
   "table": "F",
@@ -885,7 +885,7 @@
   "table": "F",
   "key": "tm1_wire",
   "source": "fastercap",
-  "value": 3.27747
+  "value": 3.45337716374
  },
  {
   "table": "F",
@@ -909,7 +909,7 @@
   "table": "F",
   "key": "tm2_plate",
   "source": "fastercap",
-  "value": 13.680950000000001
+  "value": 14.287024107399999
  },
  {
   "table": "F",
@@ -933,7 +933,7 @@
   "table": "F",
   "key": "tm2_wire",
   "source": "fastercap",
-  "value": 2.6950250000000002
+  "value": 2.75087321662
  },
  {
   "table": "G",
@@ -957,7 +957,7 @@
   "table": "G",
   "key": "m2_over_m1",
   "source": "fastercap",
-  "value": 9.58446
+  "value": 9.37850595611
  },
  {
   "table": "G",
@@ -981,7 +981,7 @@
   "table": "G",
   "key": "m3_over_m2",
   "source": "fastercap",
-  "value": 9.38347
+  "value": 9.31864986513
  },
  {
   "table": "G",
@@ -1005,7 +1005,7 @@
   "table": "G",
   "key": "m4_over_m3",
   "source": "fastercap",
-  "value": 9.227765
+  "value": 9.30124626369
  },
  {
   "table": "G",
@@ -1029,7 +1029,7 @@
   "table": "G",
   "key": "m5_over_m4",
   "source": "fastercap",
-  "value": 9.204479999999998
+  "value": 9.29833460084
  },
  {
   "table": "G",
@@ -1053,7 +1053,7 @@
   "table": "G",
   "key": "tm1_over_m5",
   "source": "fastercap",
-  "value": 6.7619299999999996
+  "value": 7.0212578025
  },
  {
   "table": "G",
@@ -1077,7 +1077,7 @@
   "table": "G",
   "key": "tm2_over_tm1",
   "source": "fastercap",
-  "value": 2.7327049999999997
+  "value": 3.16084181054
  },
  {
   "table": "G",
@@ -1101,7 +1101,7 @@
   "table": "G",
   "key": "m3_over_m1",
   "source": "fastercap",
-  "value": 4.37901
+  "value": 4.26842426542
  },
  {
   "table": "G",
@@ -1125,7 +1125,7 @@
   "table": "G",
   "key": "tm1_over_m1",
   "source": "fastercap",
-  "value": 2.286065
+  "value": 2.33637057089
  },
  {
   "table": "H",
@@ -1149,7 +1149,7 @@
   "table": "H",
   "key": "s0p2",
   "source": "fastercap",
-  "value": 6.2195149999999995
+  "value": 6.21955268575
  },
  {
   "table": "H",
@@ -1173,7 +1173,7 @@
   "table": "H",
   "key": "s0p4",
   "source": "fastercap",
-  "value": 3.6468
+  "value": 3.62985315599
  },
  {
   "table": "H",
@@ -1197,7 +1197,7 @@
   "table": "H",
   "key": "s0p8",
   "source": "fastercap",
-  "value": 2.077715
+  "value": 2.06618591263
  },
  {
   "table": "H",
@@ -1221,7 +1221,7 @@
   "table": "H",
   "key": "s1p6",
   "source": "fastercap",
-  "value": 1.05853
+  "value": 1.0540835133
  },
  {
   "table": "H",
@@ -1245,6 +1245,6 @@
   "table": "H",
   "key": "s3p2",
   "source": "fastercap",
-  "value": 0.436392
+  "value": 0.439518909394
  }
 ]

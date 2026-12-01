@@ -3,7 +3,28 @@
 Metal-only dummy layouts whose parasitics can be computed by hand from the PDK extraction deck, extracted with Magic and with the kpex engines, compared term by term, and checked against expected values.
 It is the test that says whether the parasitic extractors in IIC-OSIC-TOOLS implement the deck.
 
-This is the [`ihp-sg13g2` bench](../../ihp-sg13g2/pex_bench/) ported to `sky130A`. The geometry is unchanged, the layers and every coefficient are read from this PDK. See that directory's README for the investigation that built the bench, the report on the six defects it found, and the upstream issue drafts. Those defects are properties of the tools, not of the PDK.
+This is the [`ihp-sg13g2` bench](../../ihp-sg13g2/pex_bench/) ported to `sky130A`. The geometry is unchanged, the layers and every coefficient are read from this PDK. See that directory's README for the investigation that built the bench. The six extractor defects it found are properties of the tools, not of the PDK, and this bench reruns them like the others (see [Report and defects](#report-and-defects)).
+
+Everything runs inside the IIC-OSIC-TOOLS container from this directory. `make help` lists the targets.
+
+```sh
+make pex-bench                  # Magic modes 1/2/3 on every layout, kpex 2.5D on the comparison cells, tables, check
+make pex-bench FASTERCAP=1      # also field-solve the comparison cells (KPEX_AMAX=2 by default, hours)
+make pex-bench-defects          # the six extractor defects on their smallest cases, with a verdict each
+make pex-bench-report           # write report/pex_bench_report.html from expected/
+make magic-pex CELL=cross_m1 EXT_MODE=3 MINDELAY=1      # any single cell, any setting
+make klayout-pex CELL=sidewall_m1_s0p8                   # kpex 2.5D on a single cell
+make layouts                    # regenerate layout/ from scripts/gen_*.py
+make layouts-check              # assert the generators still reproduce layout/ byte for byte
+```
+
+The layouts are committed as well as generated. `make layouts-check` guards that pair: the generators write GDS with timestamps disabled, so a regeneration that changes nothing produces byte-identical files, and any real change to a generator shows up as a layout diff that has to be committed deliberately.
+
+## Report and defects
+
+`report/pex_bench_report.html` is written by `make pex-bench-report` from the committed `expected/` files only: tables A to H from `results.json`, the defect verdicts from `defects.json`, and the FasterCap settings from `fastercap/PROVENANCE.md`. A local run never leaks into it. `scripts/make_pex_report.py` in the repository root writes the page of every bench, so the four reports are alike, and it also rewrites [doc/pex_bench/index.html](../../doc/pex_bench/index.html), the defect verdicts of all four benches side by side.
+
+`make pex-bench-defects` reruns the six extractor defects that the bench found on `ihp-sg13g2` in 2026-09, each on its smallest case, with `scripts/defects.py`. It prints the evidence and a verdict per defect, computed from the numbers, and writes `runs/defects.json` when every defect has a verdict, which `make pex-bench-expected` files next to `results.json` if it comes from the tools on the PATH. What each defect is, and when it was fixed, is written up once in [doc/pex_bench/defects.html](../../doc/pex_bench/defects.html). `scripts/try_dbl.sh`, `try_tee.sh`, `try_hier.sh` and `try_sw.sh` are the wider sweeps behind defects 1, 2, 4 and 5. They read the PDK from the shell, so run them after `source sak-pdk-script.sh <pdk>`, they stop on another PDK.
 
 ## The metal stack
 
@@ -44,7 +65,7 @@ Until then the mode 3 netlists of these ten chains also failed `scripts/check_pe
 
 | Column | How it is produced | What it is |
 |---|---|---|
-| deck | by hand from `$PDKPATH/libs.tech/magic/sky130A.tech`, extract section, variant `()` | the arithmetic the PDK specifies |
+| deck | by hand from `$PDKPATH/libs.tech/magic/sky130A-extract.tech`, variant `()` | the arithmetic the PDK specifies |
 | Magic | `sak-pex.sh`, i.e. `make magic-pex` | Magic's implementation |
 | kpex 2.5D | `kpex --2.5D` | a second implementation, reading its coefficients from the kpex tech protobuf |
 | FasterCap | `kpex --fastercap` | a boundary-element field solve on the kpex process stack |
@@ -81,13 +102,15 @@ The geometry was carried over from `ihp-sg13g2` unchanged and is not DRC clean f
 - `netlist/pex/<cell>_magic_pex_<mode>.spice`, `netlist/pex/kpex/2.5D/<cell>/`, `netlist/pex/kpex/fastercap/<cell>_a<amax>/` are the run outputs (ignored by git).
 - `scripts/analyse.py` prints tables A to E (deck against Magic), `scripts/compare_engines.py` tables F to I (all engines against the field solve). Both write their values to JSON.
 - `scripts/check_results.py` compares that JSON with `expected/results.json`: deck, Magic and kpex 2.5D values to 0.05 %, FasterCap to 5 % (the triangulation is rebuilt every run, so points scatter). FasterCap values are optional in the check, so the bench passes without a field solve.
-- Its exit code says what drifted, so a CI test can triage without reading the log: `0` clean, `1` a deck value moved (the hand-maintained tables were edited), `2` only tool values moved, `3` the run is incomplete or the fresh file is missing or broken, `4` usage error or the expected file is missing.
+- `make pex-bench` then reruns the defect checks (`pex-bench-defects-check`) and fails when a verdict differs from `expected/defects.json`. CI also runs `pex-bench-report-check`, which fails when `report/` or `doc/pex_bench/index.html` differ from what `expected/` gives.
+- The exit code of `check_results.py` says what drifted, so a CI test can triage without reading the log: `0` clean, `1` a deck value moved (the hand-maintained tables were edited), `2` only tool values moved, `3` the run is incomplete or the fresh file is missing or broken, `4` usage error or the expected file is missing.
+- `expected/RESULTS.txt` is the full table set as it stood when the expected values were written.
 
-`make pex-bench-expected` overwrites `expected/results.json` with a fresh run. Do that after a deliberate change (a new tool version that fixes a defect), never to make a failing check pass.
+`make pex-bench-expected` overwrites `expected/results.json` with a fresh run, and `expected/defects.json` after `make pex-bench-defects`. Do that after a deliberate change (a new tool version that fixes a defect), never to make a failing check pass.
 
-This directory ships no `expected/fastercap/` matrices, so the FasterCap column stays empty until a field solve is run locally with `FASTERCAP=1`.
+## FasterCap references
 
-To produce a set, use `scripts/make_fastercap_expected.sh` in the repository root, which takes the PDK as an argument and writes a `PROVENANCE.md` beside the matrices. What those matrices contain, why there are a Raw and an Avg one, and how to choose `--delaunay_amax` and `--tolerance` is written up once, in [../../ihp-sg13g2/pex_bench/README.md](../../ihp-sg13g2/pex_bench/README.md#where-the-fastercap-numbers-come-from).
+`expected/fastercap/` holds the matrices that `scripts/make_fastercap_expected.sh` in the repository root solved for this bench, with a `PROVENANCE.md` that records the tool versions, the date, the triangulation and tolerance, and the cells that did not converge. `compare_engines.py` takes per cell the finest filed solve, so the FasterCap column needs no field solve on every run, and `read_kpex.py <dir>` reads one of them. What is in those files, how the numbers come about and how to choose `--delaunay_amax` and `--tolerance` is written up once in [doc/pex_bench/fastercap.md](../../doc/pex_bench/fastercap.md).
 
 ## Notes for anyone extending this
 
@@ -96,3 +119,6 @@ To produce a set, use `scripts/make_fastercap_expected.sh` in the repository roo
 - Keep via cuts inside the landing metal and on legal spacing, and remember the `cifinput` growth above when sizing the metal around a cut.
 - Structures meant not to couple must be more than `sidehalo` (8 um here) apart. The bench uses 60 um.
 - Text on the pin datatype (`68/16` for met1) becomes a port. The pin box is OR'ed into the metal, so keep it inside the drawn shape.
+- kpex names the dummy nets `$2`, `$3` because there is no schematic to match against. `compare_engines.py` identifies them by magnitude, which only works because the bench shapes are deliberately very different in size.
+- Never `pkill -f` a pattern that appears in your own command line. Use `pkill -x FasterCap`.
+- `defects.py`, `read_kpex.py`, `check_results.py` and the four `try_*.sh` are the same file in every bench. Change one, copy it to all four, and `scripts/check_bench_copies.sh` in the repository root confirms it.

@@ -619,6 +619,12 @@
  },
  {
   "table": "F",
+  "key": "li1_plate",
+  "source": "fastercap",
+  "value": 100.217553556
+ },
+ {
+  "table": "F",
   "key": "li1_wire",
   "source": "deck",
   "value": 4.472249000000001
@@ -634,6 +640,12 @@
   "key": "li1_wire",
   "source": "kpex25",
   "value": 4.4723
+ },
+ {
+  "table": "F",
+  "key": "li1_wire",
+  "source": "fastercap",
+  "value": 4.87223884664
  },
  {
   "table": "F",
@@ -655,6 +667,12 @@
  },
  {
   "table": "F",
+  "key": "m1_plate",
+  "source": "fastercap",
+  "value": 72.17962674660001
+ },
+ {
+  "table": "F",
   "key": "m1_wire",
   "source": "deck",
   "value": 4.311778
@@ -670,6 +688,12 @@
   "key": "m1_wire",
   "source": "kpex25",
   "value": 4.31186
+ },
+ {
+  "table": "F",
+  "key": "m1_wire",
+  "source": "fastercap",
+  "value": 4.5014014298
  },
  {
   "table": "F",
@@ -691,6 +715,12 @@
  },
  {
   "table": "F",
+  "key": "m2_plate",
+  "source": "fastercap",
+  "value": 53.55367245
+ },
+ {
+  "table": "F",
   "key": "m2_wire",
   "source": "deck",
   "value": 3.7862760000000004
@@ -706,6 +736,12 @@
   "key": "m2_wire",
   "source": "kpex25",
   "value": 3.78638
+ },
+ {
+  "table": "F",
+  "key": "m2_wire",
+  "source": "fastercap",
+  "value": 3.96771694541
  },
  {
   "table": "F",
@@ -727,6 +763,12 @@
  },
  {
   "table": "F",
+  "key": "m3_plate",
+  "source": "fastercap",
+  "value": 41.1525363317
+ },
+ {
+  "table": "F",
   "key": "m3_wire",
   "source": "deck",
   "value": 4.01577
@@ -742,6 +784,12 @@
   "key": "m3_wire",
   "source": "kpex25",
   "value": 4.015930000000001
+ },
+ {
+  "table": "F",
+  "key": "m3_wire",
+  "source": "fastercap",
+  "value": 3.97572343423
  },
  {
   "table": "F",
@@ -763,6 +811,12 @@
  },
  {
   "table": "F",
+  "key": "m4_plate",
+  "source": "fastercap",
+  "value": 30.390327840899996
+ },
+ {
+  "table": "F",
   "key": "m4_wire",
   "source": "deck",
   "value": 3.5223340000000003
@@ -778,6 +832,12 @@
   "key": "m4_wire",
   "source": "kpex25",
   "value": 3.5225300000000006
+ },
+ {
+  "table": "F",
+  "key": "m4_wire",
+  "source": "fastercap",
+  "value": 3.46247820625
  },
  {
   "table": "F",
@@ -799,6 +859,12 @@
  },
  {
   "table": "F",
+  "key": "m5_plate",
+  "source": "fastercap",
+  "value": 24.3110696382
+ },
+ {
+  "table": "F",
   "key": "m5_wire",
   "source": "deck",
   "value": 3.8491560000000002
@@ -814,6 +880,12 @@
   "key": "m5_wire",
   "source": "kpex25",
   "value": 3.84943
+ },
+ {
+  "table": "F",
+  "key": "m5_wire",
+  "source": "fastercap",
+  "value": 3.47189722997
  },
  {
   "table": "G",
@@ -835,6 +907,12 @@
  },
  {
   "table": "G",
+  "key": "m1_over_li1",
+  "source": "fastercap",
+  "value": 14.499894611300002
+ },
+ {
+  "table": "G",
   "key": "m2_over_m1",
   "source": "deck",
   "value": 17.0484
@@ -850,6 +928,12 @@
   "key": "m2_over_m1",
   "source": "kpex25",
   "value": 17.0484
+ },
+ {
+  "table": "G",
+  "key": "m2_over_m1",
+  "source": "fastercap",
+  "value": 17.9643791801
  },
  {
   "table": "G",
@@ -871,6 +955,12 @@
  },
  {
   "table": "G",
+  "key": "m3_over_m2",
+  "source": "fastercap",
+  "value": 11.797261406499999
+ },
+ {
+  "table": "G",
   "key": "m4_over_m3",
   "source": "deck",
   "value": 11.794620000000002
@@ -886,6 +976,12 @@
   "key": "m4_over_m3",
   "source": "kpex25",
   "value": 11.7946
+ },
+ {
+  "table": "G",
+  "key": "m4_over_m3",
+  "source": "fastercap",
+  "value": 12.213451412
  },
  {
   "table": "G",
@@ -907,6 +1003,12 @@
  },
  {
   "table": "G",
+  "key": "m5_over_m4",
+  "source": "fastercap",
+  "value": 10.1802532165
+ },
+ {
+  "table": "G",
   "key": "m3_over_m1",
   "source": "deck",
   "value": 5.523600000000001
@@ -925,6 +1027,12 @@
  },
  {
   "table": "G",
+  "key": "m3_over_m1",
+  "source": "fastercap",
+  "value": 5.84992090964
+ },
+ {
+  "table": "G",
   "key": "m5_over_m1",
   "source": "deck",
   "value": 2.6264600000000002
@@ -940,6 +1048,12 @@
   "key": "m5_over_m1",
   "source": "kpex25",
   "value": 2.6266400000000005
+ },
+ {
+  "table": "G",
+  "key": "m5_over_m1",
+  "source": "fastercap",
+  "value": 2.60775434052
  },
  {
   "table": "H",
@@ -961,6 +1075,12 @@
  },
  {
   "table": "H",
+  "key": "s0p2",
+  "source": "fastercap",
+  "value": 5.84216718379
+ },
+ {
+  "table": "H",
   "key": "s0p4",
   "source": "deck",
   "value": 3.4101796407185625
@@ -976,6 +1096,12 @@
   "key": "s0p4",
   "source": "kpex25",
   "value": 3.41018
+ },
+ {
+  "table": "H",
+  "key": "s0p4",
+  "source": "fastercap",
+  "value": 3.67518337953
  },
  {
   "table": "H",
@@ -997,6 +1123,12 @@
  },
  {
   "table": "H",
+  "key": "s0p8",
+  "source": "fastercap",
+  "value": 2.22434854276
+ },
+ {
+  "table": "H",
   "key": "s1p6",
   "source": "deck",
   "value": 1.2194860813704498
@@ -1015,6 +1147,12 @@
  },
  {
   "table": "H",
+  "key": "s1p6",
+  "source": "fastercap",
+  "value": 1.2188335936399999
+ },
+ {
+  "table": "H",
   "key": "s3p2",
   "source": "deck",
   "value": 0.6568627450980392
@@ -1030,5 +1168,11 @@
   "key": "s3p2",
   "source": "kpex25",
   "value": 0.6568630000000001
+ },
+ {
+  "table": "H",
+  "key": "s3p2",
+  "source": "fastercap",
+  "value": 0.555449041967
  }
 ]
