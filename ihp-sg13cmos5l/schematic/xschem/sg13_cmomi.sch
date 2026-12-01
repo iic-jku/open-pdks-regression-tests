@@ -5,7 +5,7 @@ V {}
 S {}
 F {}
 E {}
-T {Cap. MOMi 1} 1250 -1690 0 0 1 1 {hcenter=true}
+T {Cap. MOMi} 1250 -1690 0 0 1 1 {hcenter=true}
 N 1260 -980 1260 -940 {}
 N 1260 -880 1260 -840 {}
 C {title-3.sym} 0 0 0 0 {name=l1 author="Simon Dorrer" rev=1.0 lock=true}
