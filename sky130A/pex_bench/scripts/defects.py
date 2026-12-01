@@ -11,7 +11,10 @@ the numbers fit neither, and "no reference" when the FasterCap matrices for defe
 The transcript goes to stdout, the verdicts and numbers to runs/defects.json, which
 pex-bench-expected files next to results.json and the report generator reads.
 
-Exit code 1 if an extraction wrote no netlist, so a broken run cannot pass as a verdict.
+runs/defects.json is written only when every defect has a verdict. An extraction without a
+netlist or a defect that raises ends with exit code 1 and no file, so a broken run cannot be
+filed. "defects.py --verify <file>" checks that a file is complete and comes from the tools on
+the PATH, which pex-bench-expected runs before it files one.
 """
 import ast
 import glob
@@ -31,6 +34,8 @@ from read_kpex import SUBSTRATE, summary  # noqa: E402
 
 PDK = os.environ.get("PDK", "")
 PDKPATH = os.environ.get("PDKPATH", "")
+SAK_PEX = os.environ.get("SAK_PEX") or "sak-pex.sh"
+IDS = ["1", "2a", "2b", "3", "4", "5", "6"]
 MULT = {"f": 1e-15, "p": 1e-12, "a": 1e-18, "n": 1e-9, "": 1.0}
 FAILED = []
 
@@ -88,7 +93,7 @@ def sakpex(tag, cell, *args):
     d = os.path.join(RUNS, tag)
     shutil.rmtree(d, ignore_errors=True)
     os.makedirs(d)
-    cmd = ["sak-pex.sh", *args, "-w", d, os.path.join(BENCH, "layout", cell + ".gds")]
+    cmd = [SAK_PEX, *args, "-w", d, os.path.join(BENCH, "layout", cell + ".gds")]
     with open(os.path.join(d, "log"), "w", encoding="utf-8") as log:
         subprocess.run(cmd, stdout=log, stderr=subprocess.STDOUT, cwd=BENCH)
     n = netlist(os.path.join(d, cell + ".pex.spice"))
@@ -123,10 +128,10 @@ def magic_hier(tag, cell, mode):
 
 
 def fc_finest(cell):
-    """The finest filed FasterCap solve of a cell, as compare_engines.py picks it."""
+    """The finest filed FasterCap solve of a cell, expected/ only, as the report reads it: a local
+    FASTERCAP=1 run must not become the evidence that pex-bench-expected files."""
     for amax in const("compare_engines.py", "FINE"):
-        dirs = [os.path.join(BENCH, "netlist", "pex", "kpex", "fastercap", "%s_a%s" % (cell, amax))]
-        dirs += sorted(glob.glob(os.path.join(BENCH, "expected", "fastercap", "%s_a%s_*" % (cell, amax))))
+        dirs = sorted(glob.glob(os.path.join(BENCH, "expected", "fastercap", "%s_a%s_*" % (cell, amax))))
         dirs += sorted(glob.glob(os.path.join(BENCH, "expected", "fastercap", "%s_a%s" % (cell, amax))))
         for d in dirs:
             s = summary(d)
@@ -222,20 +227,32 @@ def defect3():
     cell = "sidewall_m1_s0p2"
     m1 = sakpex("d3_m1", cell, "-m", "1")
     m2 = sakpex("d3_m2", cell, "-m", "2")
-    if not (m1 and m2):
+    # the same 0.5 x 50 um Metal1 wire alone, 60 um from the plate of capsub_m1
+    lone = sakpex("d3_lone", "capsub_m1", "-m", "2")
+    if not (m1 and m2 and lone):
         return
     cc, sub2, sub1 = coupling(m2[1]), to_sub(m2[1]), to_sub(m1[1])
+    alone = to_sub(lone[1]).get("wire", 0.0)
     for k, v in sorted(m1[1].items()):
         print("  mode 1: %s %s %.5f fF" % (k[0], k[1], fF(v)))
     for k, v in sorted(m2[1].items()):
         print("  mode 2: %s %s %.5f fF" % (k[0], k[1], fF(v)))
+    print("  the same wire alone (capsub_m1, mode 2): %.5f fF" % fF(alone))
     nets = sorted(sub2)
     grounded = sum(sub2[n] for n in nets) / len(nets) + cc
     got = sum(sub1.get(n, 0.0) for n in nets) / len(nets) + coupling(m1[1])
-    v = "present" if got < grounded - 0.5 * cc else "fixed" if abs(got - grounded) < 0.02 * grounded else "unclear"
+    # the defect is mode 1 extracting each wire as if its neighbour were absent
+    if not coupling(m1[1]) and alone and abs(got - alone) < 0.01 * alone and got < grounded - 0.05 * cc:
+        v = "present"
+    elif abs(got - grounded) < 0.02 * grounded:
+        v = "fixed"
+    else:
+        v = "unclear"
     verdict("3", "C-decoupled (EXT_MODE=1) drops coupling instead of grounding it", cell, v,
-            {"mode1_per_net_fF": fF(got), "grounded_per_net_fF": fF(grounded), "coupling_fF": fF(cc)},
-            "Mode 1 gives %.4f fF per wire, grounding the coupling would give %.4f fF." % (fF(got), fF(grounded)))
+            {"mode1_per_net_fF": fF(got), "lone_wire_fF": fF(alone), "grounded_per_net_fF": fF(grounded),
+             "coupling_fF": fF(cc)},
+            "Mode 1 gives %.4f fF per wire, the wire alone %.4f fF, grounding the coupling would give %.4f fF."
+            % (fF(got), fF(alone), fF(grounded)))
 
 
 def defect4():
@@ -258,6 +275,8 @@ def defect4():
 def defect5():
     print("=== 5  Magic's lateral coupling against the deck coefficient ===")
     deck = os.path.join(PDKPATH, "libs.tech", "magic", PDK + "-extract.tech")
+    if not os.path.exists(deck):  # older PDK trees keep the extract section in the main tech file
+        deck = os.path.join(PDKPATH, "libs.tech", "magic", PDK + ".tech")
     # the first metal1 sidewall line is the nominal variant in all four decks, the one analyse.py uses
     m = re.search(r"^\s*defaultsidewall\s+allm1\s+metal1\s+(\S+)\s+(\S+)\s*$",
                   open(deck, encoding="utf-8").read(), re.M)
@@ -312,23 +331,43 @@ def defect6():
                                                   fF(fsub[ftop] + resid[ftop])))
 
 
+def verify(path):
+    """Exit 1 unless the file holds a verdict for every defect and names the Magic and kpex on the PATH."""
+    d = json.load(open(path, encoding="utf-8"))
+    ids = [x["id"] for x in d.get("defects", [])]
+    tools = (version(["magic", "--version"]), version(["kpex", "--version"]))
+    if sorted(ids) != sorted(IDS) or tools != (d.get("magic"), d.get("kpex")):
+        sys.exit("[DEFECTS] %s is incomplete or stale: defects %s, Magic %s, kpex %s, the PATH has Magic %s, kpex %s. "
+                 "Rerun make pex-bench-defects." % (path, " ".join(ids), d.get("magic"), d.get("kpex"), *tools))
+
+
 def main():
+    if sys.argv[1:2] == ["--verify"]:
+        return verify(sys.argv[2])
     if not PDK or not PDKPATH:
         sys.exit("[DEFECTS] PDK and PDKPATH are not set, run this through make pex-bench-defects")
+    if os.path.exists(OUT):
+        os.remove(OUT)
     os.makedirs(RUNS, exist_ok=True)
     magic_v, kpex_v = version(["magic", "--version"]), version(["kpex", "--version"])
     print("[DEFECTS] %s, Magic %s, kpex %s" % (PDK, magic_v, kpex_v))
     print()
     for f in (defect1, defect2, defect3, defect4, defect5, defect6):
-        f()
+        try:
+            f()
+        except Exception as e:  # one broken case must not lose the verdicts of the others
+            FAILED.append("%s (%s: %s)" % (f.__name__, type(e).__name__, e))
+            print("    -> %s raised %s: %s" % (f.__name__, type(e).__name__, e))
+            print()
+    print("[DEFECTS] %s" % ", ".join("%s %s" % (d["id"], d["verdict"]) for d in DEFECTS))
+    missing = [i for i in IDS if i not in [d["id"] for d in DEFECTS]]
+    if FAILED or missing:
+        print("[DEFECTS] FAILED, nothing written. No verdict for: %s. %s" % (" ".join(missing), "; ".join(FAILED)))
+        sys.exit(1)
     with open(OUT, "w", encoding="utf-8") as fh:
         json.dump({"pdk": PDK, "magic": magic_v, "kpex": kpex_v, "defects": DEFECTS}, fh, indent=1)
         fh.write("\n")
-    print("[DEFECTS] %s" % ", ".join("%s %s" % (d["id"], d["verdict"]) for d in DEFECTS))
     print("[DEFECTS] wrote %s" % os.path.relpath(OUT, BENCH))
-    if FAILED:
-        print("[DEFECTS] FAILED, no netlist from: %s" % "; ".join(FAILED))
-        sys.exit(1)
     return OUT
 
 

@@ -38,7 +38,7 @@ KPEX_TOL ?= 0.05
 # Left empty by default so the committed expected values stay reproducible bit for bit.
 KPEX_THREADS ?=
 
-# Set FASTERCAP=1 to include the field solve in pex-bench (minutes, not seconds)
+# Set FASTERCAP=1 to include the field solve in pex-bench (hours with kpex 0.12.0, see ../../doc/pex_bench/fastercap.md)
 FASTERCAP ?= 0
 
 # Cells the engine comparison runs on: the device-less structures with a hand answer.
@@ -191,9 +191,11 @@ pex-bench-check: ## Fail if the fresh results drift from $(EXPECTED)/results.jso
 	@python3 $(SCRIPTS)/check_results.py $(FRESH) $(EXPECTED)/results.json
 .PHONY: pex-bench-check
 
-pex-bench-expected: ## Overwrite $(EXPECTED)/results.json, and defects.json after pex-bench-defects, with the fresh results, after a deliberate change only (usage: make pex-bench-expected)
+pex-bench-expected: ## Overwrite expected/results.json, and expected/defects.json after pex-bench-defects, with the fresh results, after a deliberate change only (usage: make pex-bench-expected)
+	@# a defects.json from a broken run or from other tool versions is refused before anything is written
+	@if [ -f $(RUN_DIR)/defects.json ]; then python3 $(SCRIPTS)/defects.py --verify $(RUN_DIR)/defects.json; fi
 	@python3 $(SCRIPTS)/check_results.py $(FRESH) $(EXPECTED)/results.json --write
-	@if [ -f $(RUN_DIR)/defects.json ]; then cp $(RUN_DIR)/defects.json $(EXPECTED)/defects.json; echo "[CHECK] wrote $(EXPECTED)/defects.json"; fi
+	@if [ -f $(RUN_DIR)/defects.json ]; then cp $(RUN_DIR)/defects.json $(EXPECTED)/defects.json && echo "[CHECK] wrote $(EXPECTED)/defects.json"; fi
 .PHONY: pex-bench-expected
 
 pex-bench: check-pdk ## Magic, then the engines in PEX_ENGINES, compare, check against expected (usage: make pex-bench [FASTERCAP=1] [KPEX_AMAX=<um2>])
@@ -215,8 +217,8 @@ pex-bench: check-pdk ## Magic, then the engines in PEX_ENGINES, compare, check a
 	$(MAKE) --no-print-directory pex-bench-check
 .PHONY: pex-bench
 
-pex-bench-defects: check-pdk ## Reproduce the six extractor defects on their smallest cases, judge each and write $(RUN_DIR)/defects.json (usage: make pex-bench-defects)
-	@python3 $(SCRIPTS)/defects.py
+pex-bench-defects: check-pdk ## Reproduce the six extractor defects on their smallest cases, judge each and write runs/defects.json (usage: make pex-bench-defects)
+	@SAK_PEX=$(SAK_PEX) python3 $(SCRIPTS)/defects.py
 .PHONY: pex-bench-defects
 
 pex-bench-report: ## Write report/pex_bench_report.html from the committed expected values (usage: make pex-bench-report)

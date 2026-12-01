@@ -46,10 +46,11 @@
    "verdict": "present",
    "values": {
     "mode1_per_net_fF": 4.86982,
+    "lone_wire_fF": 4.86982,
     "grounded_per_net_fF": 8.95889,
     "coupling_fF": 5.89134
    },
-   "note": "Mode 1 gives 4.8698 fF per wire, grounding the coupling would give 8.9589 fF."
+   "note": "Mode 1 gives 4.8698 fF per wire, the wire alone 4.8698 fF, grounding the coupling would give 8.9589 fF."
   },
   {
    "id": "4",
