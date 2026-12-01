@@ -335,5 +335,5 @@ The layouts are built from the `gf180mcu` KLayout PCells of the PDK, the BJTs fr
 
 - `cap_mim_1f0fF`, `cap_mim_1f5fF`, `ppolyf_u_2k`, `ppolyf_u_3k`: other variants of the PDK than D.
 - `efuse`, the `pwell` resistor: no Xschem symbol.
-- `nfet_10v0_asym`, `pfet_10v0_asym` (LDMOS), left out: neither generator of the PDK draws a usable layout. The `gf180mcu_klayoutapi` PCell fails KLayout DRC already at its default size (`CO.4`, `DF.6_MV`, `PL.4_MV`), the Magic generator writes the drain without contacts, and Magic's GDS import has no rule for the LDMOS drain types, so Magic + Netgen LVS could not pass on any layout. `schematic/xschem/gf180_nfet_10v0_asym.sch` is kept without a layout.
+- `nfet_10v0_asym`, `pfet_10v0_asym` (LDMOS), left out: neither generator of the PDK draws a usable layout. The `gf180mcu_klayoutapi` PCell fails KLayout DRC already at its default size (`CO.4`, `DF.6_MV`, `PL.4_MV`), the Magic generator writes the drain without contacts, and Magic's GDS import has no rule for the LDMOS drain types, so Magic + Netgen LVS could not pass on any layout.
 - `nfet_03v3_dss`, `pfet_03v3_dss`, `nfet_06v0_dss`, `pfet_06v0_dss`: only the Magic generator draws them, and its GDS has no source and drain contacts and salicide block over the whole device.
