@@ -102,7 +102,7 @@ The `EXT_MODE` parameter selects the extraction mode: `1` = C-decoupled (default
 
 After every extraction, `scripts/check_pex_ports.py` checks that each port of the netlist is connected to at least one element, and that a port which full-RC extraction splits into resistance fragments reaches one of them. After a full-RC extraction (`EXT_MODE=3`), `scripts/check_pex_modes.py` compares the netlist with the C-coupled netlist of the same cell (`EXT_MODE=2`, which `make regression` extracts first): every device terminal has to reach the same ports, and no two ports that are separate nets in the C-coupled netlist may be joined through resistors. A port of several shorted pins, which kpex names `D|S` in its C-decoupled and C-coupled netlists and keeps as the pins D and S in the full-RC one, counts as both pins. It catches a short between pins, or a device terminal cut off from its pin, that the port check passes because other elements keep the pin connected. Without a C-coupled netlist, or with one older than the layout, it says so and does not compare.
 
-**KLayout PEX** uses `sak-pex.sh -k`, the 2.5D engine of `kpex`, **Magic PEX** uses `sak-pex.sh`. `KPEX_REDUCE` (the full-RC reduction, default `ticer`), `PEX_SUB_NET` (the net the substrate port `sky130_gnd` is tied to, empty by default to keep the port), the capacitance threshold `CTHRESH` of `magic-pex` and its `extresist` parameters `THRESHOLD`, `MINRES` and `MINDELAY` work as described in [../ihp-sg13g2/README.md](../ihp-sg13g2/README.md), and as there `klayout-pex` passes no schematic to kpex.
+**KLayout PEX** uses `sak-pex.sh -k`, the 2.5D engine of `kpex`, **Magic PEX** uses `sak-pex.sh`. `KPEX_REDUCE` (the full-RC reduction, default `ticer`), `PEX_SUB_NET` (the net the substrate port `sky130_gnd` is tied to, empty by default to keep the port), the capacitance threshold `CTHRESH` of `magic-pex` and its `extresist` parameters `THRESHOLD`, `MINRES` and `MINDELAY` work as described in [../ihp-sg13g2/README.md](../ihp-sg13g2/README.md), and as there `klayout-pex` passes no schematic to kpex. `KPEX_UNMAPPED_CELLS` in the `Makefile` lists `sky130_photodiode`: the PDK has no model for the photodiode, so `klayout-pex` passes `sak-pex.sh -u` on that cell and kpex keeps the diode with its LVS class name as model (`D$1 A C sky130_fd_pr__photodiode`). Its netlists check the extraction but do not simulate. On every other cell a device without a kpex model still stops the step.
 
 ```sh
 make magic-pex CELL=sky130_nfet_01v8_tap EXT_MODE=3
@@ -236,7 +236,7 @@ MOS cells come as `_tap` (the PCell's butted bulk tie strapped to the source, pi
 - `sky130_diode_pd2nw_05v5`, `_11v0` (KNOWN FAIL: KLayout LVS)
 - `sky130_diode_pd2nw_05v5_lvt`, `sky130_diode_pd2nw_05v5_hvt` (KNOWN FAIL: Magic DRC, KLayout LVS, Magic + Netgen LVS)
 - `sky130_diode_pd2nw_05v5_psd8` (broken on purpose, EXPECTED FAIL: Magic DRC, KNOWN FALSE PASS: KLayout DRC, KNOWN FAIL: KLayout LVS): PSDM of the PCell over the cathode ring (`n/psd.8`)
-- `sky130_photodiode` (KNOWN FAIL: KLayout DRC, Magic DRC, Magic + Netgen LVS, Magic full-RC PEX, kpex PEX)
+- `sky130_photodiode` (KNOWN FAIL: KLayout DRC, Magic DRC, Magic + Netgen LVS, Magic full-RC PEX)
 
 **Bipolar transistors**
 

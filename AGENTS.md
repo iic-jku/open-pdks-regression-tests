@@ -18,7 +18,7 @@ The tests check the tools and the PDK decks, not a design. The cells under `<pdk
 | --- | --- |
 | `common.mk` | Every target (DRC, LVS, PEX, regression, clean), included by the `Makefile` of each PDK folder and of each `pex_bench/` |
 | `scripts/` | `check_pex_ports.py` (run after every extraction) and `check_pex_modes.py` (after every full-RC extraction), `make_fastercap_expected.sh` (FasterCap references of the benches), `make_pex_report.py` (the bench reports and their overview) |
-| `<pdk>/Makefile` | `REQUIRED_PDK`, the default `CELL`, the lists `KNOWN_FAILS`, `EXPECTED_FAILS`, `KNOWN_FALSE_PASSES`, and the `pex-bench`, `pex-bench-defects` and `clean-all` targets that forward to `pex_bench/` |
+| `<pdk>/Makefile` | `REQUIRED_PDK`, the default `CELL`, the lists `KNOWN_FAILS`, `EXPECTED_FAILS`, `KNOWN_FALSE_PASSES`, `KPEX_UNMAPPED_CELLS`, and the `pex-bench`, `pex-bench-defects` and `clean-all` targets that forward to `pex_bench/` |
 | `<pdk>/README.md` | Every target, the regression rules, and the status of every cell ("Supported Cells") |
 | `<pdk>/KNOWN_ISSUES.md`, `<pdk>/EXPECTED_FAILS.md`, `<pdk>/FINDINGS.md` | Why each list entry is there, what is broken in each cell broken on purpose, PDK pitfalls |
 | `<pdk>/layout/`, `<pdk>/schematic/xschem/` | One GDS and one schematic per cell, with the same name, and the folder's `xschemrc` |
@@ -31,9 +31,10 @@ The tests check the tools and the PDK decks, not a design. The cells under `<pdk
 
 - `common.mk` holds every target. A PDK `Makefile` only sets variables, includes it, and forwards `pex-bench`, `pex-bench-defects` and `clean-all` to `pex_bench/`. Change a flow in `common.mk`, never copy a target into a PDK folder.
 - `.DEFAULT_GOAL := help`, and `make help` lists every target from its `## ` comment. Give every new target a `## ` comment.
-- Variables are set with `?=` and overridden on the command line, for example `CELL=<cell>`, `EXT_MODE=<1|2|3>`, `CTHRESH=<fF>`, `DRC_LEVEL=<precheck|macro|regular>`, `DRC_JOBS=<n>`, `GDSCHECK_SUITE=<suite>`, `KPEX_REDUCE=<none|floating|ticer>`, `PEX_SUB_NET=<net>`, `STEPS=<pattern>`, `LAYOUT_CELLS="<cell> ..."`. `SAK_DRC`, `SAK_LVS` and `SAK_PEX` point every target of `common.mk` at another copy of a sak script, for example the one of an open IIC-OSIC-TOOLS pull request.
+- Variables are set with `?=` and overridden on the command line, for example `CELL=<cell>`, `EXT_MODE=<1|2|3>`, `CTHRESH=<fF>`, `DRC_LEVEL=<precheck|macro|regular>`, `DRC_JOBS=<n>`, `GDSCHECK_SUITE=<suite>`, `KPEX_REDUCE=<none|floating|ticer>`, `PEX_SUB_NET=<net>`, `KPEX_UNMAPPED_CELLS="<cell> ..."`, `STEPS=<pattern>`, `LAYOUT_CELLS="<cell> ..."`. `SAK_DRC`, `SAK_LVS` and `SAK_PEX` point every target of `common.mk` at another copy of a sak script, for example the one of an open IIC-OSIC-TOOLS pull request.
 - The DRC engines are KLayout (`klayout-drc`, the sign-off deck), Magic (`magic-drc`) and gdscheck (`gdscheck-drc`). gdscheck has rule decks for `ihp-sg13g2`, `ihp-sg13cmos5l` and `gf180mcuD` only, so `sky130A/Makefile` sets `GDSCHECK_STEP` empty and its regression leaves the step out.
 - `klayout-pex` runs the kpex 2.5D engine through `sak-pex.sh -k` and passes no schematic (`-S`): kpex's device check would fail the full-RC step of every cell broken on purpose, and PEX steps may not be in `EXPECTED_FAILS`.
+- `KPEX_UNMAPPED_CELLS` in a PDK `Makefile` lists the cells on which `klayout-pex` passes `sak-pex.sh -u`, so kpex keeps a device it has no model for under its LVS class name. A cell goes there only when the PDK itself has no model for the device (the sky130A photodiode). A device that kpex fails to map although the PDK has a model is a kpex bug and goes to `KNOWN_FAILS`.
 - `make regression` discovers the cells from `layout/*.gds`. A new cell needs a GDS and a schematic of the same name, nothing else.
 
 ## Regression lists
