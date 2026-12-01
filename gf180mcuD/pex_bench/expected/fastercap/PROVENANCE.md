@@ -1,8 +1,6 @@
 # FasterCap reference matrices for gf180mcuD
 
-Produced by `scripts/make_fastercap_expected.sh`, not by a bench target, because
-the field solve is minutes to hours per cell. The bench reads these instead of
-solving, so the FasterCap column of tables F to I is only as current as the solves below.
+Produced by `scripts/make_fastercap_expected.sh`, not by a bench target, because the field solve is minutes to hours per cell. The bench reads these instead of solving, so the FasterCap column of tables F to I is only as current as the solves below.
 
 The last run of the script:
 
@@ -75,22 +73,18 @@ Every solve under `expected/fastercap/`, from this run or an earlier one. `compa
 
 ## When to redo this
 
-The other three columns are recomputed on every `make pex-bench`, this one is not.
-Rerun this script when any of the following changes, and commit the result together
-with a fresh `make pex-bench-expected`:
+The other three columns are recomputed on every `make pex-bench`, this one is not. Rerun this script when any of the following changes, and commit the result together with a fresh `make pex-bench-expected`:
 
 - the kpex version, or its process stack for this PDK
 - the PDK's extraction deck, if the change touches a layer the bench solves
 - the bench geometry, i.e. any `scripts/gen_*.py`
 - FasterCap itself
 
-If a `make pex-bench` reports drift in `kpex25` but not in `deck`, this file is the
-first thing to check: the 2.5D and the FasterCap column then disagree about which
-tool version they describe.
+If a `make pex-bench` reports drift in `kpex25` but not in `deck`, this file is the first thing to check: the 2.5D and the FasterCap column then disagree about which tool version they describe.
 
-## Not converged at this setting
+## Not settled
 
-Raw-matrix asymmetry above 0.2 %, do not quote these rows:
+Raw-matrix asymmetry above 0.2 %, so the numerical error of these solves is at least that large. The bench reports mark them:
 
 - capsub_m2_a2_b0.5_t0.01
 - capsub_m3_a2_b0.5_t0.01

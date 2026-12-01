@@ -34,6 +34,9 @@ TITLES = {
     "H": "Lateral sidewall coupling, Metal1, W = 0.5 um, L = 50 um [fF]",
 }
 CHIP = {"fixed": "ok", "present": "bad", "unclear": "warn", "no reference": "warn"}
+# raw-matrix asymmetry in per cent: settled below ASYM_WARN, not quotable above ASYM_REFUSE of make_fastercap_expected.sh
+ASYM_WARN = 0.2
+ASYM_REFUSE = 5.0
 FONTS = ("https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700"
          "&family=IBM+Plex+Mono:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap")
 
@@ -137,14 +140,19 @@ def table_html(letter, title, rows, bench, fine, summary):
         unconv = False
         if fcol:
             fc = fc_finest(bench, cell_of(letter, k), fine, summary)
-            unconv = bool(fc and fc[0] > 5.0)
-            tds.append('<td title="%s">%s</td>' % (esc(fc[1]) if fc else "", "%.2f %%" % fc[0] if fc else "&ndash;"))
+            unconv = bool(fc and fc[0] > ASYM_REFUSE)
+            tds.append('<td title="%s"%s>%s</td>' % (esc(fc[1]) if fc else "",
+                                                    ' class="d-warn"' if fc and fc[0] > ASYM_WARN else "",
+                                                    "%.2f %%" % fc[0] if fc else "&ndash;"))
         tds += [delta(vals.get((k, s)), vals.get((k, ref))) or "<td></td>" for s in comp]
         out.append('<tr%s>%s</tr>' % (' class="unconv"' if unconv else "", "".join(tds)))
     out.append("</tbody></table></div>")
     if fcol:
-        out.append('<p class="tnote">FasterCap is the finest filed solve per cell. FC asym. is the raw '
-                   'matrix asymmetry, the convergence tell: greyed rows are above 5 %% and not quotable.</p>')
+        out.append('<p class="tnote">FasterCap is the finest filed solve per cell. FC asym. is the raw matrix '
+                   'asymmetry, an estimate of the numerical error of that solve: marked above %g %%, where the '
+                   'solve has not settled to that criterion, greyed above %g %%, where it is not quotable. How far '
+                   'each mesh is from converged is in <a href="../../../doc/pex_bench/fastercap.md">fastercap.md</a>.'
+                   '</p>' % (ASYM_WARN, ASYM_REFUSE))
     return "\n".join(out)
 
 
@@ -166,13 +174,18 @@ def main(bench):
 
     n_fc = len(glob.glob(os.path.join(bench, "expected", "fastercap", "*", "")))
     # the settings of the solves the tables quote, which may come from several runs of the script
-    quoted = [fc_finest(bench, cell_of(r["table"], r["key"]), fine, summary) for r in results
-              if r["source"] == "fastercap"]
-    quoted = [re.search(r"_a([0-9.]+)(?:_b[0-9.]+_t([0-9.]+))?$", q[1]) for q in quoted if q]
-    amaxes = sorted({m.group(1) for m in quoted if m}, key=float)
-    tols = sorted({m.group(2) for m in quoted if m and m.group(2)}, key=float)
+    quoted = [q[1] for q in (fc_finest(bench, cell_of(r["table"], r["key"]), fine, summary) for r in results
+                             if r["source"] == "fastercap") if q]
+    found = [re.search(r"_a([0-9.]+)(?:_b[0-9.]+_t([0-9.]+))?$", q) for q in quoted]
+    amaxes = sorted({m.group(1) for m in found if m}, key=float)
+    tols = sorted({m.group(2) for m in found if m and m.group(2)}, key=float)
+    # the kpex of each quoted solve from its done marker ("0 kpex 0.12.0"), not of the last run alone
+    kpexes = set()
+    for q in quoted:
+        done = os.path.join(bench, "expected", "fastercap", q, "done")
+        kpexes.add(open(done, encoding="utf-8").read().split(" ", 1)[1].strip() if os.path.exists(done) else "?")
     if prov:
-        fc_meta = "%s, %s, amax %s, tolerance %s" % (prov.get("produced", "?")[:10], prov.get("kpex", "?"),
+        fc_meta = "%s, %s, amax %s, tolerance %s" % (prov.get("produced", "?")[:10], " and ".join(sorted(kpexes)) or "?",
                                                      " and ".join(amaxes) or "?", " and ".join(tols) or "?")
     else:
         fc_meta = "%d filed solves, no PROVENANCE.md" % n_fc if n_fc else "no filed matrices"
