@@ -5,6 +5,9 @@
 #
 # Which extresist knob turns a correct 3-arm star into a 2-resistor chain?
 cd "$(dirname "$0")/.." || exit 1
+# the sweep reads $PDK and $PDKPATH from the shell, so they have to be those of this bench
+want=$(basename "$(dirname "$PWD")")
+[ "$PDK" = "$want" ] || { echo "[ERROR] PDK is '$PDK', this bench needs $want: source sak-pdk-script.sh $want first" >&2; exit 1; }
 mkdir -p runs/try7
 for cell in res_tee_m1 tee_asym_m1 cross_m1 res_long3_m1; do
 	echo "===== $cell ====="

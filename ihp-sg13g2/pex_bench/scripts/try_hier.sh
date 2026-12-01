@@ -7,6 +7,9 @@
 # inverter's input net carries most of the cell's substrate capacitance, which has to show up
 # on that net. defects.py runs the same extraction and judges it as defect 4.
 cd "$(dirname "$0")/.." || exit 1
+# the sweep reads $PDK and $PDKPATH from the shell, so they have to be those of this bench
+want=$(basename "$(dirname "$PWD")")
+[ "$PDK" = "$want" ] || { echo "[ERROR] PDK is '$PDK', this bench needs $want: source sak-pdk-script.sh $want first" >&2; exit 1; }
 for mode in off on; do
 	d=runs/try13/h$mode; rm -rf "$d"; mkdir -p "$d"
 	cat > "$d/run.tcl" <<EOF
