@@ -5,30 +5,29 @@ V {}
 S {}
 F {}
 E {}
-N 420 -380 420 -360 {lab=S}
-N 420 -240 420 -200 {lab=VSS}
-N 420 -380 500 -380 {lab=S}
-N 500 -380 500 -220 {lab=S}
-N 300 -300 420 -300 {lab=VDD}
-N 720 -340 720 -300 {lab=D}
-N 720 -240 720 -220 {lab=S}
-N 640 -270 680 -270 {lab=G}
-N 720 -270 730 -270 {lab=S}
-N 730 -270 730 -220 {lab=S}
-N 720 -220 730 -220 {lab=S}
-N 500 -220 720 -220 {lab=S}
-N 720 -220 720 -200 {lab=S}
-C {devices/title.sym} 160 -30 0 0 {name=l5 author="Julian Schwarz 2026"}
-C {sg13g2_pr/isolbox.sym} 420 -300 0 0 {name=D1
+T {LV NMOS in an Isolated P-Well (isolbox)} 1250 -1690 0 0 1 1 {hcenter=true}
+N 1360 -1060 1360 -1040 {}
+N 1300 -1010 1320 -1010 {}
+N 1360 -1010 1480 -1010 {}
+N 1480 -1010 1480 -950 {}
+N 1360 -950 1480 -950 {}
+N 1360 -980 1360 -950 {}
+N 1360 -950 1360 -930 {}
+N 1360 -930 1360 -910 {}
+N 1180 -930 1360 -930 {}
+N 1100 -870 1180 -870 {}
+N 1180 -810 1180 -790 {}
+C {title-3.sym} 0 0 0 0 {name=l1 author="Julian Schwarz" rev=1.0 lock=true}
+C {sg13g2_pr/isolbox.sym} 1180 -870 0 0 {name=D1
 model=isolbox
 l=8.0u
 w=8.0u
 spiceprefix=X
 }
-C {iopin.sym} 420 -200 1 0 {name=p2 lab=VSS}
-C {iopin.sym} 720 -200 1 0 {name=p1 lab=S}
-C {iopin.sym} 300 -300 2 0 {name=p3 lab=VDD}
-C {sg13g2_pr/sg13_lv_nmos.sym} 700 -270 0 0 {name=M2
+C {devices/iopin.sym} 1180 -790 1 0 {name=p2 lab=VSS}
+C {devices/iopin.sym} 1360 -910 1 0 {name=p1 lab=S}
+C {devices/iopin.sym} 1100 -870 2 0 {name=p3 lab=VDD}
+C {sg13g2_pr/sg13_lv_nmos.sym} 1340 -1010 0 0 {name=M2
 l=0.13u
 w=0.15u
 ng=1
@@ -37,5 +36,5 @@ mm_ok=1
 model=sg13_lv_nmos
 spiceprefix=X
 }
-C {iopin.sym} 640 -270 2 0 {name=p4 lab=G}
-C {iopin.sym} 720 -340 3 0 {name=p5 lab=D}
+C {devices/iopin.sym} 1300 -1010 2 0 {name=p4 lab=G}
+C {devices/iopin.sym} 1360 -1060 3 0 {name=p5 lab=D}

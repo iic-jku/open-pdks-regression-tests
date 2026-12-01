@@ -5,16 +5,17 @@ V {}
 S {}
 F {}
 E {}
-N 400 -280 400 -300 {lab=R0}
-N 400 -220 400 -200 {lab=R1}
-N 380 -250 360 -250 {lab=B}
-C {devices/title.sym} 160 -30 0 0 {name=l5 author="Julian Schwarz 2026"}
-C {sky130_fd_pr/res_high_po_5p73.sym} 400 -250 0 0 {name=R1
+T {Res. res_high_po_5p73} 1250 -1690 0 0 1 1 {hcenter=true}
+N 1290 -880 1290 -860 {}
+N 1290 -960 1290 -940 {}
+N 1250 -910 1270 -910 {}
+C {title-3.sym} 0 0 0 0 {name=l1 author="Julian Schwarz" rev=1.0 lock=true}
+C {sky130_fd_pr/res_high_po_5p73.sym} 1290 -910 0 0 {name=R1
 L=0.62
 model=res_high_po_5p73
 spiceprefix=X
 mult=1
 }
-C {iopin.sym} 400 -300 3 0 {name=p1 lab=R0}
-C {iopin.sym} 400 -200 1 0 {name=p2 lab=R1}
-C {iopin.sym} 360 -250 2 0 {name=p3 lab=B}
+C {devices/iopin.sym} 1290 -960 3 0 {name=p1 lab=R0}
+C {devices/iopin.sym} 1290 -860 1 0 {name=p2 lab=R1}
+C {devices/iopin.sym} 1250 -910 2 0 {name=p3 lab=B}

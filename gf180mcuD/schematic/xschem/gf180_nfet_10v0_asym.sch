@@ -20,21 +20,17 @@ V {}
 S {}
 F {}
 E {}
-P 4 1 40 -350 {}
-N 50 -410 90 -410 {
-lab=G}
-N 130 -490 130 -440 {
-lab=S}
-N 130 -410 230 -410 {
-lab=B}
-N 130 -380 130 -310 {
-lab=D}
-C {devices/title.sym} 160 -30 0 0 {name=l5 author="Julian Schwarz"}
-C {iopin.sym} 50 -410 2 0 {name=p2 lab=G}
-C {iopin.sym} 130 -310 1 0 {name=p3 lab=D}
-C {iopin.sym} 130 -490 3 0 {name=p4 lab=S}
-C {iopin.sym} 230 -410 0 0 {name=p1 lab=B}
-C {gf180mcu_fd_pr/nfet_10v0_asym.sym} 110 -410 0 0 {name=M2
+T {10 V Asymmetric NFET (LDMOS, no Layout)} 1250 -1690 0 0 1 1 {hcenter=true}
+N 1240 -960 1240 -940 {}
+N 1240 -880 1240 -860 {}
+N 1180 -910 1200 -910 {}
+N 1240 -910 1340 -910 {}
+C {title-3.sym} 0 0 0 0 {name=l1 author="Julian Schwarz" rev=1.0 lock=true}
+C {devices/iopin.sym} 1180 -910 2 0 {name=p2 lab=G}
+C {devices/iopin.sym} 1240 -860 1 0 {name=p3 lab=D}
+C {devices/iopin.sym} 1240 -960 3 0 {name=p4 lab=S}
+C {devices/iopin.sym} 1340 -910 0 0 {name=p1 lab=B}
+C {gf180mcu_fd_pr/nfet_10v0_asym.sym} 1220 -910 0 0 {name=M2
 L=0.60u
 W=25u
 nf=1

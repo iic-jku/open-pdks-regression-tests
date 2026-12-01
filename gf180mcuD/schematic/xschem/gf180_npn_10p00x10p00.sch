@@ -5,18 +5,19 @@ V {}
 S {}
 F {}
 E {}
-N 420 -280 420 -300 {lab=C}
-N 380 -250 360 -250 {lab=B}
-N 420 -220 420 -200 {lab=E}
-N 420 -250 440 -250 {lab=S}
-C {devices/title.sym} 160 -30 0 0 {name=l5 author="Julian Schwarz 2026"}
-C {gf180mcu_fd_pr/npn_10p00x10p00.sym} 400 -250 0 0 {name=Q1
+T {NPN npn_10p00x10p00} 1250 -1690 0 0 1 1 {hcenter=true}
+N 1240 -960 1240 -940 {}
+N 1180 -910 1200 -910 {}
+N 1240 -880 1240 -860 {}
+N 1240 -910 1340 -910 {}
+C {title-3.sym} 0 0 0 0 {name=l1 author="Julian Schwarz" rev=1.0 lock=true}
+C {gf180mcu_fd_pr/npn_10p00x10p00.sym} 1220 -910 0 0 {name=Q1
 model=npn_10p00x10p00
 spiceprefix=X
 m=1
 lvs_format="@name @pinlist @model"
 }
-C {iopin.sym} 420 -300 3 0 {name=p1 lab=C}
-C {iopin.sym} 360 -250 2 0 {name=p2 lab=B}
-C {iopin.sym} 420 -200 1 0 {name=p3 lab=E}
-C {iopin.sym} 440 -250 0 0 {name=p4 lab=S}
+C {devices/iopin.sym} 1240 -960 3 0 {name=p1 lab=C}
+C {devices/iopin.sym} 1180 -910 2 0 {name=p2 lab=B}
+C {devices/iopin.sym} 1240 -860 1 0 {name=p3 lab=E}
+C {devices/iopin.sym} 1340 -910 0 0 {name=p4 lab=S}

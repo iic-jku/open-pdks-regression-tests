@@ -5,10 +5,11 @@ V {}
 S {}
 F {}
 E {}
-N 400 -280 400 -300 {lab=C1}
-N 400 -220 400 -200 {lab=C0}
-C {devices/title.sym} 160 -30 0 0 {name=l5 author="Julian Schwarz 2026"}
-C {gf180mcu_fd_pr/cap_pmos_06v0_b.sym} 400 -250 0 0 {name=C1
+T {Cap. cap_pmos_06v0_b} 1250 -1690 0 0 1 1 {hcenter=true}
+N 1260 -880 1260 -860 {}
+N 1260 -960 1260 -940 {}
+C {title-3.sym} 0 0 0 0 {name=l1 author="Julian Schwarz" rev=1.0 lock=true}
+C {gf180mcu_fd_pr/cap_pmos_06v0_b.sym} 1260 -910 0 0 {name=C1
 W=1u
 L=1u
 model=cap_pmos_06v0_b
@@ -16,5 +17,5 @@ spiceprefix=X
 m=1
 lvs_format="@name @pinlist @model W=@W L=@L"
 }
-C {iopin.sym} 400 -300 3 0 {name=p1 lab=C1}
-C {iopin.sym} 400 -200 1 0 {name=p2 lab=C0}
+C {devices/iopin.sym} 1260 -960 3 0 {name=p1 lab=C1}
+C {devices/iopin.sym} 1260 -860 1 0 {name=p2 lab=C0}
