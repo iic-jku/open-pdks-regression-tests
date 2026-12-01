@@ -200,7 +200,7 @@ pex-bench-expected: ## Overwrite expected/results.json, and expected/defects.jso
 	@if [ -f $(RUN_DIR)/defects.json ]; then cp $(RUN_DIR)/defects.json $(EXPECTED)/defects.json && echo "[CHECK] wrote $(EXPECTED)/defects.json"; fi
 .PHONY: pex-bench-expected
 
-pex-bench: check-pdk ## Magic, then the engines in PEX_ENGINES, compare, check against expected (usage: make pex-bench [FASTERCAP=1] [KPEX_AMAX=<um2>])
+pex-bench: check-pdk ## Magic, then the engines in PEX_ENGINES, compare, check the values and the defect verdicts against expected (usage: make pex-bench [FASTERCAP=1] [KPEX_AMAX=<um2>])
 	$(MAKE) --no-print-directory pex-bench-magic
 	@# PEX_ENGINES is this bench's own statement of what its tooling can run here, so the
 	@# collecting target honours it too and a hand-run does not walk into an engine the PDK
@@ -216,16 +216,34 @@ pex-bench: check-pdk ## Magic, then the engines in PEX_ENGINES, compare, check a
 		esac; \
 	fi
 	$(MAKE) --no-print-directory pex-bench-compare
-	$(MAKE) --no-print-directory pex-bench-check
+	@# both checks run, so a log shows drifted values and changed verdicts together
+	@rc=0; $(MAKE) --no-print-directory pex-bench-check || rc=1; \
+	$(MAKE) --no-print-directory pex-bench-defects-check || rc=1; exit $$rc
 .PHONY: pex-bench
 
 pex-bench-defects: check-pdk ## Reproduce the six extractor defects on their smallest cases, judge each and write runs/defects.json (usage: make pex-bench-defects)
 	@SAK_PEX=$(SAK_PEX) python3 $(SCRIPTS)/defects.py
 .PHONY: pex-bench-defects
 
+pex-bench-defects-check: check-pdk ## Rerun the defect checks and fail if a verdict differs from expected/defects.json (usage: make pex-bench-defects-check)
+	$(MAKE) --no-print-directory pex-bench-defects
+	@python3 $(SCRIPTS)/defects.py --compare $(RUN_DIR)/defects.json $(EXPECTED)/defects.json
+.PHONY: pex-bench-defects-check
+
 pex-bench-report: ## Write report/pex_bench_report.html from the committed expected values (usage: make pex-bench-report)
 	@python3 $(SCRIPTS_DIR)/make_pex_report.py $(MAKEFILE_DIR)
 .PHONY: pex-bench-report
+
+pex-bench-report-check: ## Fail if report/ or doc/pex_bench/index.html differ from what pex-bench-report writes from expected/ (usage: make pex-bench-report-check)
+	@t=$$(mktemp -d); rep=$(MAKEFILE_DIR)/report/pex_bench_report.html; idx=$(MAKEFILE_DIR)/../../doc/pex_bench/index.html; \
+	cp $$rep $$t/report.html; cp $$idx $$t/index.html; \
+	python3 $(SCRIPTS_DIR)/make_pex_report.py $(MAKEFILE_DIR) > /dev/null; \
+	if diff -q --strip-trailing-cr $$t/report.html $$rep > /dev/null && diff -q --strip-trailing-cr $$t/index.html $$idx > /dev/null; then \
+		echo "[REPORT] report/pex_bench_report.html and doc/pex_bench/index.html match expected/"; rm -rf $$t; \
+	else \
+		echo "[REPORT] STALE: report/pex_bench_report.html or doc/pex_bench/index.html differ from what expected/ gives, commit them as make pex-bench-report writes them"; rm -rf $$t; exit 1; \
+	fi
+.PHONY: pex-bench-report-check
 
 pex-bench-clean: ## Remove every bench output (usage: make pex-bench-clean)
 	rm -rf $(NET_PEX_DIR) $(RUN_DIR)

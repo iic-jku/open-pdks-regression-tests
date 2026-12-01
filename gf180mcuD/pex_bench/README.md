@@ -86,7 +86,8 @@ The geometry was carried over from `ihp-sg13g2` unchanged and is not DRC clean f
 - `netlist/pex/<cell>_magic_pex_<mode>.spice`, `netlist/pex/kpex/2.5D/<cell>/`, `netlist/pex/kpex/fastercap/<cell>_a<amax>/` are the run outputs (ignored by git).
 - `scripts/analyse.py` prints tables A to E (deck against Magic), `scripts/compare_engines.py` tables F to I (all engines against the field solve). Both write their values to JSON.
 - `scripts/check_results.py` compares that JSON with `expected/results.json`: deck, Magic and kpex 2.5D values to 0.05 %, FasterCap to 5 % (the triangulation is rebuilt every run, so points scatter). FasterCap values are optional in the check, so the bench passes without a field solve.
-- Its exit code says what drifted, so a CI test can triage without reading the log: `0` clean, `1` a deck value moved (the hand-maintained tables were edited), `2` only tool values moved, `3` the run is incomplete or the fresh file is missing or broken, `4` usage error or the expected file is missing.
+- `make pex-bench` then reruns the defect checks (`pex-bench-defects-check`) and fails when a verdict differs from `expected/defects.json`. CI also runs `pex-bench-report-check`, which fails when `report/` or `doc/pex_bench/index.html` differ from what `expected/` gives.
+- The exit code of `check_results.py` says what drifted, so a CI test can triage without reading the log: `0` clean, `1` a deck value moved (the hand-maintained tables were edited), `2` only tool values moved, `3` the run is incomplete or the fresh file is missing or broken, `4` usage error or the expected file is missing.
 - `expected/RESULTS.txt` is the full table set as it stood when the expected values were written.
 
 `make pex-bench-expected` overwrites `expected/results.json` with a fresh run, and `expected/defects.json` after `make pex-bench-defects`. Do that after a deliberate change (a new tool version that fixes a defect), never to make a failing check pass.
@@ -104,3 +105,4 @@ The geometry was carried over from `ihp-sg13g2` unchanged and is not DRC clean f
 - Text on the pin datatype (`34/10` for Metal1) becomes a port. The pin box is OR'ed into the metal, so keep it inside the drawn shape.
 - kpex names the dummy nets `$2`, `$3` because there is no schematic to match against. `compare_engines.py` identifies them by magnitude, which only works because the bench shapes are deliberately very different in size.
 - Never `pkill -f` a pattern that appears in your own command line. Use `pkill -x FasterCap`.
+- `defects.py`, `read_kpex.py`, `check_results.py` and the four `try_*.sh` are the same file in every bench. Change one, copy it to all four, and `scripts/check_bench_copies.sh` in the repository root confirms it.

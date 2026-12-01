@@ -14,7 +14,9 @@ pex-bench-expected files next to results.json and the report generator reads.
 runs/defects.json is written only when every defect has a verdict. An extraction without a
 netlist or a defect that raises ends with exit code 1 and no file, so a broken run cannot be
 filed. "defects.py --verify <file>" checks that a file is complete and comes from the tools on
-the PATH, which pex-bench-expected runs before it files one.
+the PATH, which pex-bench-expected runs before it files one. "defects.py --compare <fresh>
+<expected>" fails when a verdict differs from the filed one, which make pex-bench runs, so a
+defect fixed upstream shows up there like an UNEXPECTED PASS of the regression.
 """
 import ast
 import glob
@@ -341,9 +343,26 @@ def verify(path):
                  "Rerun make pex-bench-defects." % (path, " ".join(ids), d.get("magic"), d.get("kpex"), *tools))
 
 
+def compare(fresh, expected):
+    """Exit 1 unless every defect has the verdict filed in the expected file."""
+    want = {d["id"]: d["verdict"] for d in json.load(open(expected, encoding="utf-8"))["defects"]}
+    if not os.path.exists(fresh):
+        sys.exit("[DEFECTS] FAILED, %s is not there" % fresh)
+    got = {d["id"]: d["verdict"] for d in json.load(open(fresh, encoding="utf-8"))["defects"]}
+    changed = ["%s expected %s, got %s" % (i, want.get(i, "none"), got.get(i, "none"))
+               for i in IDS if want.get(i) != got.get(i)]
+    if changed:
+        print("[DEFECTS] CHANGED %d of %d verdicts: %s. Re-bless a deliberate change with make pex-bench-defects "
+              "and make pex-bench-expected." % (len(changed), len(IDS), ", ".join(changed)))
+        sys.exit(1)
+    print("[DEFECTS] %d verdicts as expected" % len(IDS))
+
+
 def main():
     if sys.argv[1:2] == ["--verify"]:
         return verify(sys.argv[2])
+    if sys.argv[1:2] == ["--compare"]:
+        return compare(sys.argv[2], sys.argv[3])
     if not PDK or not PDKPATH:
         sys.exit("[DEFECTS] PDK and PDKPATH are not set, run this through make pex-bench-defects")
     if os.path.exists(OUT):
