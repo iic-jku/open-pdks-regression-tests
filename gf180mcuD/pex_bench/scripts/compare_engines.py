@@ -5,7 +5,7 @@
 
 """Tables F to I: three implementations of the gf180mcuD parasitic model against a field solve.
 
-  deck        the arithmetic of gf180mcuD.tech, extract section, done by hand
+  deck        the arithmetic of gf180mcuD-extract.tech, done by hand
   Magic       netlist/pex/<cell>_magic_pex_2.spice        (make pex-bench-magic)
   kpex 2.5D   netlist/pex/kpex/2.5D/<cell>/out.spice       (make pex-bench-2.5d)
   FasterCap   netlist/pex/kpex/fastercap/<cell>_a<amax>/   (make pex-bench-fastercap)

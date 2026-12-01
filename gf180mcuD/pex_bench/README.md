@@ -10,13 +10,13 @@ This is the [`ihp-sg13g2` bench](../../ihp-sg13g2/pex_bench/) ported to `gf180mc
 - Any cell whose fringe extraction touches the top metal crashed: `RuntimeError: KeyError: 'MetalTop' in EdgeNeighborhoodVisitor.on_edge`. That was `overlap_m4_m5` and `overlap_m1_m5`, which sat in `KPEX_KNOWN_FAILS`.
 - `capsub_m5` did not crash but was silently wrong. The `substrates` table carried a stray `MetalTop` row whose coefficients are **`sky130A`'s** met5 values (6.32 aF/um^2 and 38.85 aF/um), so kpex returned 23.5703 fF where the deck gives 20.5722 fF, 14.6 % high. `expected/results.json` pinned that value, so the check would notice the day it changed.
 
-kpex 0.5.2 fixed the tech file. Both overlap cells extract, `KPEX_KNOWN_FAILS` is empty, and `capsub_m5` now matches the deck. `expected/results.json` was re-blessed with kpex 0.6.3.
+kpex 0.5.2 fixed the tech file. Both overlap cells extract, `KPEX_KNOWN_FAILS` is empty, and `capsub_m5` now matches the deck. `expected/results.json` was re-blessed with kpex 0.6.3, and with kpex 0.12.0 and the first FasterCap references of this bench on 2026-12-01.
 
 Everything runs inside the IIC-OSIC-TOOLS container from this directory. `make help` lists the targets.
 
 ```sh
 make pex-bench                  # Magic modes 1/2/3 on every layout, kpex 2.5D on the comparison cells, tables, check
-make pex-bench FASTERCAP=1      # also field-solve the comparison cells (KPEX_AMAX=2 by default, minutes)
+make pex-bench FASTERCAP=1      # also field-solve the comparison cells (KPEX_AMAX=2 by default, hours)
 make pex-bench-defects          # the six extractor defects on their smallest cases, with a verdict each
 make pex-bench-report           # write report/pex_bench_report.html from expected/
 make magic-pex CELL=cross_m1 EXT_MODE=3 MINDELAY=1      # any single cell, any setting
@@ -31,7 +31,7 @@ The layouts are committed as well as generated. `make layouts-check` guards that
 
 `report/pex_bench_report.html` is written by `make pex-bench-report` from the committed `expected/` files only: tables A to H from `results.json`, the defect verdicts from `defects.json`, and the FasterCap settings from `fastercap/PROVENANCE.md`. A local run never leaks into it. `scripts/make_pex_report.py` in the repository root writes the page of every bench, so the four reports are alike, and it also rewrites [doc/pex_bench/index.html](../../doc/pex_bench/index.html), the defect verdicts of all four benches side by side.
 
-`make pex-bench-defects` reruns the six extractor defects that the bench found on `ihp-sg13g2` in 2026-09, each on its smallest case, with `scripts/defects.py`. It prints the evidence and a verdict per defect, computed from the numbers, and writes `runs/defects.json`, which `make pex-bench-expected` files next to `results.json`. What each defect is, and when it was fixed, is written up once in [doc/pex_bench/defects.html](../../doc/pex_bench/defects.html). `scripts/try_dbl.sh`, `try_tee.sh`, `try_hier.sh` and `try_sw.sh` are the wider sweeps behind defects 1, 2, 4 and 5.
+`make pex-bench-defects` reruns the six extractor defects that the bench found on `ihp-sg13g2` in 2026-09, each on its smallest case, with `scripts/defects.py`. It prints the evidence and a verdict per defect, computed from the numbers, and writes `runs/defects.json` when every defect has a verdict, which `make pex-bench-expected` files next to `results.json` if it comes from the tools on the PATH. What each defect is, and when it was fixed, is written up once in [doc/pex_bench/defects.html](../../doc/pex_bench/defects.html). `scripts/try_dbl.sh`, `try_tee.sh`, `try_hier.sh` and `try_sw.sh` are the wider sweeps behind defects 1, 2, 4 and 5. They read the PDK from the shell, so run them after `source sak-pdk-script.sh <pdk>`, they stop on another PDK.
 
 ## The metal stack
 
@@ -51,7 +51,7 @@ Vias: `Via1` 35/0 m1-m2, `Via2` 38/0 m2-m3, `Via3` 40/0 m3-m4, `Via4` 41/0 m4-m5
 
 | Column | How it is produced | What it is |
 |---|---|---|
-| deck | by hand from `$PDKPATH/libs.tech/magic/gf180mcuD.tech`, extract section, variant `()` | the arithmetic the PDK specifies |
+| deck | by hand from `$PDKPATH/libs.tech/magic/gf180mcuD-extract.tech` (open_pdks 1.0.620, older trees keep it as the extract section of `gf180mcuD.tech`), variant `()` | the arithmetic the PDK specifies |
 | Magic | `sak-pex.sh`, i.e. `make magic-pex` | Magic's implementation |
 | kpex 2.5D | `kpex --2.5D` | a second implementation, reading its coefficients from the kpex tech protobuf |
 | FasterCap | `kpex --fastercap` | a boundary-element field solve on the kpex process stack |

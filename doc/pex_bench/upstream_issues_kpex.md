@@ -1,17 +1,17 @@
 # Upstream reports for kpex
 
-Copyable drafts for https://github.com/iic-jku/klayout-pex/issues, for every PDK in this repository rather than only ihp-sg13g2 - the other benches have no report/ of their own and point here.
+Copyable drafts for https://github.com/iic-jku/klayout-pex/issues, for every PDK in this repository rather than only ihp-sg13g2.
 
 Items 1 to 3: kpex 0.3.15, Magic 8.3.681, PDK deck ihp-sg13g2 1.0.1, in IIC-OSIC-TOOLS.
 Items 4 and 5: kpex 0.4.1, IIC-OSIC-TOOLS 2026.08, on ihp-sg13cmos5l and gf180mcuD.
 
-**Items 2 and 3 have been filed** as [#198](https://github.com/iic-jku/klayout-pex/issues/198) by simi1505 on 2026-09-04, using [upstream_issue_kpex_combined.md](upstream_issue_kpex_combined.md). Do not file them again; the drafts stay here as the record of what was reported. **Item 1 has been posted too**, as a comment by simi1505 on 2026-09-04 under [#197](https://github.com/iic-jku/klayout-pex/issues/197), which was the natural home for it: that issue already reports the Magic-versus-2.5D capacitance deviations on ihp-sg13g2 and flags sidewall patterns as among the worst, so what we had was its root cause rather than a new report.
+**Items 2 and 3 have been filed** as [#198](https://github.com/iic-jku/klayout-pex/issues/198) by simi1505 on 2026-09-04, using [upstream_issue_kpex_combined.md](upstream_issue_kpex_combined.md). Do not file them again. The drafts stay here as the record of what was reported. **Item 1 has been posted too**, as a comment by simi1505 on 2026-09-04 under [#197](https://github.com/iic-jku/klayout-pex/issues/197), which was the natural home for it: that issue already reports the Magic-versus-2.5D capacitance deviations on ihp-sg13g2 and flags sidewall patterns as among the worst, so what we had was its root cause rather than a new report.
 
 So of the five items here, **only 5 is still unreported**, and 4 is covered by a document kept outside this repository. Verified against the tracker on 2026-09-14.
 
 **kpex 2.5D is not at fault for the sidewall disagreement.** It emits the full tech-file coefficient, which is what the coefficient means. Magic halves it. See item 1.
 
-That holds for ihp-sg13g2 and sky130A, whose tech files match their decks. It does not hold for ihp-sg13cmos5l, where the coefficient itself is wrong - item 4.
+That holds for ihp-sg13g2 and sky130A, whose tech files match their decks. It does not hold for ihp-sg13cmos5l, where the coefficient itself is wrong (item 4).
 
 ---
 

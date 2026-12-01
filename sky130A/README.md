@@ -124,7 +124,7 @@ make magic-verify CELL=sky130_nfet_01v8_tap
 
 ```sh
 make pex-bench                      # Magic modes 1/2/3 and kpex 2.5D, compare, check against expected (a few minutes)
-make pex-bench FASTERCAP=1          # additionally field-solve the comparison cells (minutes)
+make pex-bench FASTERCAP=1          # additionally field-solve the comparison cells (hours, a job for a compute host)
 make pex-bench-defects              # rerun the six extractor defects on their smallest cases, with a verdict each
 make -C pex_bench pex-bench-report  # write pex_bench/report/pex_bench_report.html from the expected values
 make -C pex_bench help              # the finer-grained targets

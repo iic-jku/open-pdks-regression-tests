@@ -49,8 +49,8 @@ The tests check the tools and the PDK decks, not a design. The cells under `<pdk
 - The layouts in `pex_bench/layout/` are written by `pex_bench/scripts/gen_*.py`. Change the generator, run `make -C <pdk>/pex_bench layouts`, and confirm with `make -C <pdk>/pex_bench layouts-check`. Never edit a bench GDS by hand.
 - `gen_hier.py` copies the inverter from the standard-cell library of the PDK, so `layouts-check` also reports a difference when the PDK changes that cell.
 - `pex_bench/expected/results.json` is the reference of `make pex-bench`. `make -C <pdk>/pex_bench pex-bench-expected` overwrites it. Re-bless only after a deliberate change or an understood tool change, and name the tool version in the commit message, for example "PEX bench: re-bless kpex 2.5D for kpex 0.9.0".
-- `FASTERCAP=1` adds the FasterCap field solve, which takes minutes. `scripts/make_fastercap_expected.sh` produces the converged references in `expected/fastercap/` and belongs on a large machine.
-- `make -C <pdk>/pex_bench pex-bench-defects` writes `runs/defects.json`, which `pex-bench-expected` files as `expected/defects.json`. Rerun it with every re-bless.
+- `FASTERCAP=1` adds the FasterCap field solve, which takes hours with kpex 0.12.0. `scripts/make_fastercap_expected.sh` produces the references in `expected/fastercap/` and belongs on a large machine. `--provenance` rewrites a bench's `PROVENANCE.md` from the filed solves without solving.
+- `make -C <pdk>/pex_bench pex-bench-defects` writes `runs/defects.json` only when every defect has a verdict, and `pex-bench-expected` files it as `expected/defects.json` only when it names the Magic and kpex on the PATH. Rerun it with every re-bless.
 - `report/pex_bench_report.html` and `doc/pex_bench/index.html` are written by `make -C <pdk>/pex_bench pex-bench-report` from `expected/` alone. Regenerate them after every re-bless and never edit them by hand. `doc/pex_bench/defects.html` is hand-written and explains the defects, not their current verdicts.
 
 ## CI
