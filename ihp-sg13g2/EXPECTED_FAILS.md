@@ -86,7 +86,7 @@ The LA label sits on the underpass lead and LB on the outer lead. KLayout extrac
 
 `EXPECTED_FAILS` entry: `sg13_line_lvsres_swap:klayout-lvs`
 
-The LA label sits on the 3 um half and LB on the 4 um half. Both resistors are TopMetal2, so only their widths tell the ends apart. KLayout merges `lvsres` in series only at equal W, keeps both devices and pairs the 4 um resistor with LB instead of LA, so the netlists do not match. A deck that merges them whatever their widths, as the one of IHP-Open-PDK#1121 up to 3df647eb does, makes one resistor without a direction of them, and the step passes. Magic + Netgen LVS misses the swap, see `KNOWN_FALSE_PASSES` in [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
+The LA label sits on the 3 um half and LB on the 4 um half. Both resistors are TopMetal2, so only their widths tell the ends apart. The deck of iic-jku/IHP-Open-PDK#81 merges no `lvsres` in series, keeps both devices and pairs the 4 um resistor with LB instead of LA, so the netlists do not match. A deck that merges them in series whatever their widths, as the one of IHP-Open-PDK#1121 up to 3df647eb does, makes one resistor without a direction of them, and the step passes. Magic + Netgen LVS misses the swap, see `KNOWN_FALSE_PASSES` in [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
 
 ## `sg13_balun_lvsres_swap`: S1 and CT labels swapped
 

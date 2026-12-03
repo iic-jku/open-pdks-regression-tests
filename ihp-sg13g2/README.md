@@ -353,7 +353,7 @@ Each cell has a matching layout (`layout/<cell>.gds`) and schematic (`schematic/
 
 **Inductors, baluns and a line with metal resistors (`lvsres`)**
 
-These cells need IHP-Open-PDK#1121, which brings the `lvsres` PCell and the symbol `sg13g2_pr/lvsres.sym`. On an image without it, Xschem stops with `Symbol not found: sg13g2_pr/lvsres.sym` and no LVS step of these cells reaches the check. `sg13_line_lvsres_swap` also needs a KLayout LVS deck that merges `lvsres` in series only at equal W. [../scripts/gen_lvsres_cells.py](../scripts/gen_lvsres_cells.py) generates the layouts, [FINDINGS.md](FINDINGS.md) has what drawing them takes.
+These cells need IHP-Open-PDK#1121, which brings the `lvsres` PCell and the symbol `sg13g2_pr/lvsres.sym`. On an image without it, Xschem stops with `Symbol not found: sg13g2_pr/lvsres.sym` and no LVS step of these cells reaches the check. `sg13_line_lvsres_swap` also needs a KLayout LVS deck that does not merge `lvsres` of different widths in series, as the one of iic-jku/IHP-Open-PDK#81. [../scripts/gen_lvsres_cells.py](../scripts/gen_lvsres_cells.py) generates the layouts, [FINDINGS.md](FINDINGS.md) has what drawing them takes.
 
 - `sg13_ind_lvsres` (PASS) - two-turn TopMetal2 spiral with a TopMetal1 underpass, an `lvsres` on each lead
 - `sg13_ind_lvsres_short` (broken on purpose, EXPECTED FAIL: KLayout LVS, Magic + Netgen LVS, see [EXPECTED_FAILS.md](EXPECTED_FAILS.md)) - no metal resistors, LA and LB shorted through the coil
