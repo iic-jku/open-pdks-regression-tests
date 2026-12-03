@@ -1,17 +1,20 @@
 # SPDX-FileCopyrightText: 2026 Julian Schwarz, Simon Dorrer, and Harald Pretl
 # Johannes Kepler University, Department for Integrated Circuits
 # SPDX-License-Identifier: Apache-2.0
-# Description: Generate the lvsres LVS test layouts: a two-turn spiral inductor and a stacked
-# transformer balun for ihp-sg13g2 and ihp-sg13cmos5l, a straight line with two resistors of one
-# layer for ihp-sg13g2, and copies of them broken on purpose for ihp-sg13g2.
+# Description: Generate the metal resistor LVS test layouts: a two-turn spiral inductor and a
+# stacked transformer balun for ihp-sg13g2, ihp-sg13cmos5l, sky130A and gf180mcuD, a straight
+# line with two resistors of one layer for ihp-sg13g2, and copies of them broken on purpose for
+# ihp-sg13g2, sky130A and gf180mcuD.
 #
 # Run with KLayout in the IIC-OSIC-TOOLS container:
 #     klayout -b -r scripts/gen_lvsres_cells.py [-rd out=<repo root>]
 #
-# Metal resistors (lvsres) break the coil into nets, so LVS can see which pin sits on which
-# lead. On ihp-sg13g2 they are instances of the lvsres PCell of the SG13_dev library, as a
-# designer would place them, which needs IHP-Open-PDK#1121. ihp-sg13cmos5l has no lvsres
-# PCell, so its markers are drawn as <metal>/29 rectangles over the trace.
+# Metal resistors break the coil into nets, so LVS can see which pin sits on which lead. On
+# ihp-sg13g2 they are instances of the lvsres PCell of the SG13_dev library, as a designer would
+# place them, which needs IHP-Open-PDK#1121. ihp-sg13cmos5l has no lvsres PCell, so its markers
+# are drawn as <metal>/29 rectangles over the trace. sky130A and gf180mcuD have no PCell for their
+# metal resistors either (sky130_fd_pr__res_generic_m*, rm* and tm*), so their markers are drawn
+# too, the way the single resistor cells of those PDKs in this repository draw them.
 
 import math
 import os
@@ -24,27 +27,63 @@ OUT = globals().get("out") or os.path.join(os.path.dirname(os.path.realpath(__fi
 UM = 1000  # dbu per um, dbu = 1 nm
 GRID = 5   # manufacturing grid in dbu
 
-# GDS layer numbers, used with datatype 0 (drawing), 2 (pin), 25 (text) and 29 (res).
-# Metal4 and TopMetal1 have the same numbers in both PDKs.
-LAYERS = {
-    "Metal4": 50,
-    "TopMetal1": 126,
-    "TopMetal2": 134,
-}
-VIAS = {
-    # name: (gds layer, cut size, cut space in um, n for an n x n array that keeps the
-    # enclosure rules inside the end of a 4 um trace)
-    "TopVia1": (125, 0.42, 0.42, 4),
-    "TopVia2": (133, 0.90, 1.06, 2),
-}
-# Marker length per layer, fixed by the lvs_format of sg13g2_pr/lvsres.sym
-RES_LENGTH = {"TopMetal2": 2.0, "TopMetal1": 1.64, "Metal4": 1.0}
 
-STACKS = {
-    # coil metal, underpass or secondary metal, via between them
-    "ihp-sg13g2": ("TopMetal2", "TopMetal1", "TopVia2"),
-    "ihp-sg13cmos5l": ("TopMetal1", "Metal4", "TopVia1"),
+# Per PDK: the metals the cells use, with their drawing, pin and label layers, the marker layers
+# of a metal resistor on them and its length, and the via between the two metals.
+#   draw, pin, label  (gds layer, datatype), pin is None where the PDK labels without pin shapes
+#   res               marker layers drawn over the resistor body, all the same rectangle
+#   res_length        resistor length along the trace, in um
+# A via is (layer, cut size, cut space in um, n for an n x n array that keeps the enclosure rules
+# inside the end of a 4 um trace).
+def _ihp_metal(layer, res_length):
+    return {"draw": (layer, 0), "pin": (layer, 2), "label": (layer, 25), "res": [(layer, 29)],
+            "res_length": res_length}
+
+
+PDKS = {
+    # IHP: Metal4 and TopMetal1 have the same numbers in both PDKs. The lvsres lengths are the
+    # ones IHP-Open-PDK#1121 fixes per layer.
+    "ihp-sg13g2": {
+        "metals": {"TopMetal2": _ihp_metal(134, 2.0), "TopMetal1": _ihp_metal(126, 1.64)},
+        "vias": {"TopVia2": ((133, 0), 0.90, 1.06, 2)},
+        "stack": ("TopMetal2", "TopMetal1", "TopVia2"),
+        "names": ("sg13", "lvsres"),
+    },
+    "ihp-sg13cmos5l": {
+        "metals": {"TopMetal1": _ihp_metal(126, 1.64), "Metal4": _ihp_metal(50, 1.0)},
+        "vias": {"TopVia1": ((125, 0), 0.42, 0.42, 4)},
+        "stack": ("TopMetal1", "Metal4", "TopVia1"),
+        "names": ("sg13", "lvsres"),
+    },
+    # sky130A: met5 and met4 with their resistor markers <metal>/13, which the KLayout deck
+    # extracts as sky130_fd_pr__res_generic_m5 and _m4 and Magic as rm5 and rm4.
+    "sky130A": {
+        "metals": {
+            "met5": {"draw": (72, 20), "pin": (72, 16), "label": (72, 5), "res": [(72, 13)], "res_length": 2.0},
+            "met4": {"draw": (71, 20), "pin": (71, 16), "label": (71, 5), "res": [(71, 13)], "res_length": 2.0},
+        },
+        "vias": {"via4": ((71, 44), 0.80, 0.80, 2)},
+        "stack": ("met5", "met4", "via4"),
+        "names": ("sky130", "mres"),
+    },
+    # gf180mcuD (5 metals, 11 kA top metal): Metal5 and Metal4 with their resistor markers
+    # 110/15 and 110/14 plus res_mk 110/5, as gf180_rm3 draws them. The KLayout deck extracts
+    # tm11k on the top metal and rm4, Magic the same names.
+    "gf180mcuD": {
+        "metals": {
+            "Metal5": {"draw": (81, 0), "pin": None, "label": (81, 10), "res": [(110, 15), (110, 5)], "res_length": 2.0},
+            "Metal4": {"draw": (46, 0), "pin": None, "label": (46, 10), "res": [(110, 14), (110, 5)], "res_length": 2.0},
+        },
+        "vias": {"Via4": ((41, 0), 0.26, 0.36, 4)},
+        "stack": ("Metal5", "Metal4", "Via4"),
+        "names": ("gf180", "mres"),
+    },
 }
+
+
+def cell_name(pdk, kind):
+    prefix, suffix = PDKS[pdk]["names"]
+    return f"{prefix}_{kind}_{suffix}"
 
 
 def snap(v):
@@ -118,6 +157,7 @@ class Cell:
         self.ly = ly
         self.cell = ly.create_cell(name)
         self.pdk = pdk
+        self.metals = PDKS[pdk]["metals"]
 
     def shape(self, layer, dt, shape):
         self.cell.shapes(self.ly.layer(layer, dt)).insert(shape)
@@ -125,32 +165,41 @@ class Cell:
     def box(self, layer, dt, x1, y1, x2, y2):
         self.shape(layer, dt, pya.Box(dbu(x1), dbu(y1), dbu(x2), dbu(y2)))
 
+    def metal(self, metal, shape):
+        self.shape(*self.metals[metal]["draw"], shape)
+
+    def metal_box(self, metal, x1, y1, x2, y2):
+        self.box(*self.metals[metal]["draw"], x1, y1, x2, y2)
+
     def pin(self, metal, name, x, y, w, h):
-        # pin shape on <metal>/2 and the label on <metal>/25, as in the other regression cells
-        layer = LAYERS[metal]
-        self.box(layer, 2, x - w / 2, y - h / 2, x + w / 2, y + h / 2)
-        self.shape(layer, 25, pya.Text(name, pya.Trans(pya.Point(dbu(x), dbu(y)))))
+        # pin shape and label, on the layers the other regression cells of the PDK use
+        m = self.metals[metal]
+        if m["pin"] is not None:
+            self.box(*m["pin"], x - w / 2, y - h / 2, x + w / 2, y + h / 2)
+        self.shape(*m["label"], pya.Text(name, pya.Trans(pya.Point(dbu(x), dbu(y)))))
 
     def via_array(self, via, x, y):
-        layer, size, space, n = VIAS[via]
+        (layer, dt), size, space, n = PDKS[self.pdk]["vias"][via]
         pitch = size + space
         for i in range(n):
             for j in range(n):
                 cx = x + (i - (n - 1) / 2) * pitch
                 cy = y + (j - (n - 1) / 2) * pitch
-                self.box(layer, 0, cx - size / 2, cy - size / 2, cx + size / 2, cy + size / 2)
+                self.box(layer, dt, cx - size / 2, cy - size / 2, cx + size / 2, cy + size / 2)
 
     def lvsres(self, metal, x, y, w, vertical):
         # metal resistor of width w (across the trace) centred on (x, y), its length along y
         # for a vertical trace and along x for a horizontal one. Call it after the trace is drawn.
-        length = RES_LENGTH[metal]
+        m = self.metals[metal]
+        length = m["res_length"]
         hl, hw = length / 2, w / 2
         if vertical:
             body = pya.Box(dbu(x - hw), dbu(y - hl), dbu(x + hw), dbu(y + hl))
         else:
             body = pya.Box(dbu(x - hl), dbu(y - hw), dbu(x + hl), dbu(y + hw))
         if self.pdk != "ihp-sg13g2":
-            self.shape(LAYERS[metal], 29, body)
+            for layer, dt in m["res"]:
+                self.shape(layer, dt, body)
             return
         pc = self.ly.create_cell("lvsres", "SG13_dev", {"layer": metal, "width": f"{w}u", "length": f"{length}u"})
         assert pc is not None, "SG13_dev has no lvsres PCell, is IHP-Open-PDK#1121 installed?"
@@ -162,7 +211,7 @@ class Cell:
         self.cell.insert(pya.CellInstArray(pc.cell_index(), t))
         # Cut the trace under the resistor body, the PCell's own metal bridges the gap. Magic DRC
         # rejects trace metal that overlaps the resistor of a subcell ("Can't overlap those layers").
-        shapes = self.cell.shapes(self.ly.layer(LAYERS[metal], 0))
+        shapes = self.cell.shapes(self.ly.layer(*m["draw"]))
         rest = pya.Region(shapes) - pya.Region(body)
         shapes.clear()
         shapes.insert(rest)
@@ -187,7 +236,7 @@ def write(ly, pdk, name):
 
 # ---------------------------------------------------------------------------------------------
 # Inductor: two-turn octagonal spiral on the coil metal, inner end taken out on the underpass
-# metal. LA is the outer lead (coil metal), LB the underpass lead. One lvsres on each lead.
+# metal. LA is the outer lead (coil metal), LB the underpass lead. One resistor on each lead.
 # ---------------------------------------------------------------------------------------------
 W = 4.0       # trace width
 S = 4.0       # turn spacing
@@ -196,7 +245,7 @@ Y_PIN = -65.0
 
 
 def inductor(pdk, name, swap_pins=False, no_res=False):
-    coil, under, via = STACKS[pdk]
+    coil, under, via = PDKS[pdk]["stack"]
     ly = new_layout(pdk)
     c = Cell(ly, name, pdk)
 
@@ -207,12 +256,12 @@ def inductor(pdk, name, swap_pins=False, no_res=False):
 
     o1, o2 = octagon(r1, k1), octagon(r2, k2)
     pts = [(xa, dbu(Y_PIN)), (xa, -r1)] + o1 + [(xj, -r1), (xj + (r1 - r2), -r2)] + o2 + [(xv + w // 2, -r2)]
-    c.shape(LAYERS[coil], 0, path_polygon(pts, w))
+    c.metal(coil, path_polygon(pts, w))
 
     # inner end: via array onto the underpass, which runs down below the outer turn
     vx, vy = xv / UM, -r2 / UM
     c.via_array(via, vx, vy)
-    c.box(LAYERS[under], 0, vx - W / 2, Y_PIN, vx + W / 2, vy + W / 2)
+    c.metal_box(under, vx - W / 2, Y_PIN, vx + W / 2, vy + W / 2)
 
     if not no_res:
         c.lvsres(coil, xa / UM, Y_PIN + 6.0, W, vertical=True)
@@ -227,8 +276,8 @@ def inductor(pdk, name, swap_pins=False, no_res=False):
 # ---------------------------------------------------------------------------------------------
 # Balun: stacked transformer. Primary P1/P2 is one octagonal turn on the coil metal, open at
 # the bottom. Secondary S1/S2 is one turn on the metal below, open at the top, with its centre
-# tap CT taken out at the bottom. lvsres on the P1 lead and on both sides of the secondary ring,
-# so the secondary reads S1 - CT - S2.
+# tap CT taken out at the bottom. A resistor on the P1 lead and on both sides of the secondary
+# ring, so the secondary reads S1 - CT - S2.
 # ---------------------------------------------------------------------------------------------
 RB = 40.0     # centerline half width of both turns
 G = 6.0       # lead offset from the centre line
@@ -237,7 +286,7 @@ Y_BOT = -60.0
 
 
 def balun(pdk, name, swap_pins=False):
-    top, low, _ = STACKS[pdk]
+    top, low, _ = PDKS[pdk]["stack"]
     ly = new_layout(pdk)
     c = Cell(ly, name, pdk)
 
@@ -248,12 +297,12 @@ def balun(pdk, name, swap_pins=False):
 
     # primary, clockwise from P1: up the left lead, around, down the right lead
     prim = [(-g, dbu(Y_BOT)), (-g, -r)] + oc[::-1] + [(g, -r), (g, dbu(Y_BOT))]
-    c.shape(LAYERS[top], 0, path_polygon(prim, w))
+    c.metal(top, path_polygon(prim, w))
     # secondary, counterclockwise from S1: down the left lead, around, up the right lead
     sec = [(-g, dbu(Y_TOP)), (-g, r)] + oc[4:] + oc[:4] + [(g, r), (g, dbu(Y_TOP))]
-    c.shape(LAYERS[low], 0, path_polygon(sec, w))
+    c.metal(low, path_polygon(sec, w))
     # centre tap: stub down from the middle of the bottom side
-    c.box(LAYERS[low], 0, -W / 2, Y_BOT, W / 2, -RB)
+    c.metal_box(low, -W / 2, Y_BOT, W / 2, -RB)
 
     c.lvsres(top, -G, Y_BOT + 7.0, W, vertical=True)
     c.lvsres(low, -RB, 0.0, W, vertical=True)
@@ -279,12 +328,12 @@ W_LB = 3.0
 
 
 def line(pdk, name, swap_pins=False):
-    coil = STACKS[pdk][0]
+    coil = PDKS[pdk]["stack"][0]
     ly = new_layout(pdk)
     c = Cell(ly, name, pdk)
 
-    c.box(LAYERS[coil], 0, -W_LA / 2, 0.0, W_LA / 2, LINE / 2)
-    c.box(LAYERS[coil], 0, -W_LB / 2, LINE / 2, W_LB / 2, LINE)
+    c.metal_box(coil, -W_LA / 2, 0.0, W_LA / 2, LINE / 2)
+    c.metal_box(coil, -W_LB / 2, LINE / 2, W_LB / 2, LINE)
     c.lvsres(coil, 0.0, LINE / 4, W_LA, vertical=True)
     c.lvsres(coil, 0.0, 3 * LINE / 4, W_LB, vertical=True)
 
@@ -303,15 +352,16 @@ def load_pcells():
 
 load_pcells()
 
-for pdk in STACKS:
-    inductor(pdk, "sg13_ind_lvsres")
-    balun(pdk, "sg13_balun_lvsres")
-# The cells broken on purpose exist for ihp-sg13g2 only. ihp-sg13cmos5l has no
-# sg13cmos5l_pr/lvsres.sym yet, so their LVS steps could not reach the check (KNOWN_ISSUES.md).
-inductor("ihp-sg13g2", "sg13_ind_lvsres_swap", swap_pins=True)
-inductor("ihp-sg13g2", "sg13_ind_lvsres_short", no_res=True)
-balun("ihp-sg13g2", "sg13_balun_lvsres_swap", swap_pins=True)
-# The line needs a KLayout LVS deck that merges lvsres in series only at equal W, see the
+for pdk in PDKS:
+    inductor(pdk, cell_name(pdk, "ind"))
+    balun(pdk, cell_name(pdk, "balun"))
+# The cells broken on purpose. ihp-sg13cmos5l has none: it has no sg13cmos5l_pr/lvsres.sym yet,
+# so their LVS steps could not reach the check (KNOWN_ISSUES.md).
+for pdk in ("ihp-sg13g2", "sky130A", "gf180mcuD"):
+    inductor(pdk, cell_name(pdk, "ind") + "_swap", swap_pins=True)
+    inductor(pdk, cell_name(pdk, "ind") + "_short", no_res=True)
+    balun(pdk, cell_name(pdk, "balun") + "_swap", swap_pins=True)
+# The line needs a KLayout LVS deck that does not merge lvsres of different W in series, see the
 # "Symmetric leads" paragraph of ihp-sg13g2/FINDINGS.md.
 line("ihp-sg13g2", "sg13_line_lvsres")
 line("ihp-sg13g2", "sg13_line_lvsres_swap", swap_pins=True)

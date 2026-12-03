@@ -174,6 +174,18 @@ MIMTM.10 reads "(a) There cannot be any Vian-2 touching MIM bottom plate Metaln-
 
 gdscheck checked the same region as KLayout up to 0.2.1 and reports `MIMTM.10` on the cell since 0.2.2 ([gdscheck#65](https://github.com/aesc-silicon/gdscheck/issues/65)).
 
+## KLayout LVS splits a top-metal net that reaches Metal4 only through Via4
+
+`KNOWN_FAILS` entry: `gf180_ind_mres:klayout-lvs`
+
+With `metal_level=5LM` the deck extracts the top-metal resistor `tm11k` with its terminals on `top_metal_con` (`res_extraction.lvs`), which `general_derivations.lvs` derives from `metal5_con` as a layer of its own. Via4 joins Metal4 to `metal5_con` only (`connect(via4_n_cap, metal5_con)` in `general_connections.lvs`), and `top_metal_con` meets `metal5_con` nowhere but at a label of the top metal, which both connect to. The inner end of the coil of `gf180_ind_mres` goes down to the Metal4 underpass through Via4 and carries no label, so the extracted `tm11k` on LA and the `rm4` on LB end on two nets instead of one. The balun passes, since the coil side of its `tm11k` carries the label P2. One more line in the 5LM part of `general_connections.lvs`, `connect(metal5_con, top_metal_con)`, joins the two layers, and `gf180_ind_mres` then passes. Magic + Netgen LVS passes the cell. Observed on the IIC-OSIC-TOOLS nightly of 2026-11-30 (KLayout 0.30.14, Magic 8.3.709, Netgen 1.5.334, PDK open_pdks `2fdf40d`).
+
+## KLayout LVS does not compare the names of the top-level pins
+
+`KNOWN_FALSE_PASSES` entry: `gf180_balun_mres_swap:klayout-lvs`
+
+`sak-lvs.sh` runs the deck with `check_ports=false`: with the check on, the deck needs a labelled layout net for every schematic port and always names the substrate SUB (comment in `sak-lvs.sh`). Without it, `compare` pairs the top-level pins by the circuit around them, not by name, and passes `gf180_balun_mres_swap`, whose S1 and CT labels are swapped. Magic + Netgen LVS pairs the pins by name and catches it. `gf180_ind_mres_swap` passes the same way once the Via4 issue above is fixed, see [EXPECTED_FAILS.md](EXPECTED_FAILS.md). Observed on the IIC-OSIC-TOOLS nightly of 2026-11-30 (KLayout 0.30.14, Magic 8.3.709, Netgen 1.5.334, PDK open_pdks `2fdf40d`).
+
 ## KLayout LVS does not compare the diode area
 
 `KNOWN_FALSE_PASSES` entries: `gf180_diode_nd2ps_03v3:klayout-lvs`, `gf180_diode_nd2ps_06v0:klayout-lvs`, `gf180_diode_pd2nw_03v3:klayout-lvs`, `gf180_diode_pd2nw_06v0:klayout-lvs`

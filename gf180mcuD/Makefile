@@ -32,6 +32,7 @@ DRC_JOBS_HELP := sets the KLayout DRC and gdscheck threads (default: 4 for KLayo
 #   KNOWN_FALSE_PASSES  the cell is broken on purpose, but a tool bug lets the step pass
 #                       (KNOWN_ISSUES.md)
 KNOWN_FAILS ?= gf180_nfet_03v3_tap_nostrap:klayout-lvs gf180_cap_nmos_03v3_nofmt:klayout-lvs \
+	gf180_ind_mres:klayout-lvs \
 	gf180_diode_dw2ps:klayout-lvs gf180_diode_pw2dw:klayout-lvs \
 	gf180_combined_cmim_ontop:klayout-lvs \
 	gf180_cap_pmos_03v3_b:magic-lvs gf180_cap_pmos_06v0_b:magic-lvs gf180_nfet_03v3_tap_poly2pin:magic-lvs \
@@ -58,11 +59,14 @@ KNOWN_FAILS ?= gf180_nfet_03v3_tap_nostrap:klayout-lvs gf180_cap_nmos_03v3_nofmt
 EXPECTED_FAILS ?= gf180_nfet_06v0_nvt_ring_nat:klayout-drc gf180_nfet_06v0_nvt_ring_nat:gdscheck-drc \
 	gf180_cap_mim_2f0fF_via3:gdscheck-drc \
 	gf180_diode_nd2ps_03v3:magic-lvs gf180_diode_nd2ps_06v0:magic-lvs \
-	gf180_diode_pd2nw_03v3:magic-lvs gf180_diode_pd2nw_06v0:magic-lvs
+	gf180_diode_pd2nw_03v3:magic-lvs gf180_diode_pd2nw_06v0:magic-lvs \
+	gf180_ind_mres_short:klayout-lvs gf180_ind_mres_short:magic-lvs \
+	gf180_ind_mres_swap:klayout-lvs gf180_ind_mres_swap:magic-lvs gf180_balun_mres_swap:magic-lvs
 KNOWN_FALSE_PASSES ?= gf180_nfet_06v0_nvt_ring_nat:magic-drc \
 	gf180_cap_mim_2f0fF_via3:klayout-drc gf180_cap_mim_2f0fF_via3:magic-drc \
 	gf180_diode_nd2ps_03v3:klayout-lvs gf180_diode_nd2ps_06v0:klayout-lvs \
-	gf180_diode_pd2nw_03v3:klayout-lvs gf180_diode_pd2nw_06v0:klayout-lvs
+	gf180_diode_pd2nw_03v3:klayout-lvs gf180_diode_pd2nw_06v0:klayout-lvs \
+	gf180_balun_mres_swap:klayout-lvs
 
 include $(MAKEFILE_DIR)/../common.mk
 
