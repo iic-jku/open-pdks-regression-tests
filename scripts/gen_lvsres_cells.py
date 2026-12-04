@@ -7,7 +7,9 @@
 # ihp-sg13g2, sky130A and gf180mcuD.
 #
 # Run with KLayout in the IIC-OSIC-TOOLS container:
-#     klayout -b -r scripts/gen_lvsres_cells.py [-rd out=<repo root>]
+#     klayout -b -r scripts/gen_lvsres_cells.py [-rd out=<repo root>] [-rd pdks="<pdk> ..."]
+# pdks selects the PDKs whose cells are written, all four by default. Only the ihp-sg13g2 cells
+# need IHP-Open-PDK#1121, so pdks="sky130A gf180mcuD" runs on a PDK without it.
 #
 # Metal resistors break the coil into nets, so LVS can see which pin sits on which lead. On
 # ihp-sg13g2 they are instances of the lvsres PCell of the SG13_dev library, as a designer would
@@ -55,8 +57,8 @@ PDKS = {
         "stack": ("TopMetal1", "Metal4", "TopVia1"),
         "names": ("sg13", "lvsres"),
     },
-    # sky130A: met5 and met4 with their resistor markers <metal>/13, which the KLayout deck
-    # extracts as sky130_fd_pr__res_generic_m5 and _m4 and Magic as rm5 and rm4.
+    # sky130A: met5 and met4 with their resistor markers <metal>/13, which both LVS flows extract
+    # as sky130_fd_pr__res_generic_m5 and _m4 (Magic from its layers rm5 and rm4).
     "sky130A": {
         "metals": {
             "met5": {"draw": (72, 20), "pin": (72, 16), "label": (72, 5), "res": [(72, 13)], "res_length": 2.0},
@@ -350,18 +352,24 @@ def load_pcells():
     import sg13g2_pycell_lib  # noqa: F401
 
 
-load_pcells()
+SELECTED = (globals().get("pdks") or " ".join(PDKS)).split()
+assert set(SELECTED) <= set(PDKS), f"unknown PDK in pdks={SELECTED}, known are {list(PDKS)}"
 
-for pdk in PDKS:
+if "ihp-sg13g2" in SELECTED:
+    load_pcells()
+
+for pdk in SELECTED:
     inductor(pdk, cell_name(pdk, "ind"))
     balun(pdk, cell_name(pdk, "balun"))
 # The cells broken on purpose. ihp-sg13cmos5l has none: it has no sg13cmos5l_pr/lvsres.sym yet,
 # so their LVS steps could not reach the check (KNOWN_ISSUES.md).
 for pdk in ("ihp-sg13g2", "sky130A", "gf180mcuD"):
-    inductor(pdk, cell_name(pdk, "ind") + "_swap", swap_pins=True)
-    inductor(pdk, cell_name(pdk, "ind") + "_short", no_res=True)
-    balun(pdk, cell_name(pdk, "balun") + "_swap", swap_pins=True)
+    if pdk in SELECTED:
+        inductor(pdk, cell_name(pdk, "ind") + "_swap", swap_pins=True)
+        inductor(pdk, cell_name(pdk, "ind") + "_short", no_res=True)
+        balun(pdk, cell_name(pdk, "balun") + "_swap", swap_pins=True)
 # The line needs a KLayout LVS deck that does not merge lvsres of different W in series, see the
 # "Symmetric leads" paragraph of ihp-sg13g2/FINDINGS.md.
-line("ihp-sg13g2", "sg13_line_lvsres")
-line("ihp-sg13g2", "sg13_line_lvsres_swap", swap_pins=True)
+if "ihp-sg13g2" in SELECTED:
+    line("ihp-sg13g2", "sg13_line_lvsres")
+    line("ihp-sg13g2", "sg13_line_lvsres_swap", swap_pins=True)
