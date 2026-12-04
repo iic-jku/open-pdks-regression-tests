@@ -78,6 +78,8 @@ KLayout needs only `Metal<n>_Res` (`rm1_res = metal1.and(metal1_res)`), and sinc
 
 The PCell also widens `w_res` to the minimum width of the metal (0.28 um on Metal2 and Metal3) without reporting it in its parameters. Take W and L from the drawn marker.
 
+The `gf180mcu_fd_pr` Xschem library has symbols for `rm1` to `rm3` only. `gf180_ind_mres` and `gf180_balun_mres` place `rm3.sym` with `model=tm11k` or `model=rm4` and the `lvs_format` above, which netlists `R1 net1 LA tm11k W=4u L=2u` for KLayout and `XR1 net1 LA tm11k r_width=4u r_length=2u` for Magic + Netgen. Their markers (110/14 and 110/15, each with `RES_MK`) are drawn rectangles.
+
 ## Silicided diffusion resistors
 
 `nplus_s` and `pplus_s` have no Xschem symbol of their own. The cells use `nplus_u.sym` and `pplus_u.sym` with `model=nplus_s` / `model=pplus_s`.
