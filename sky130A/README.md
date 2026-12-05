@@ -230,6 +230,16 @@ MOS cells come as `_tap` (the PCell's butted bulk tie strapped to the source, pi
 - `sky130_res_generic_l1`, `sky130_res_generic_m1` ... `sky130_res_generic_m5` (PASS)
 - `sky130_res_iso_pw` (KNOWN FAIL: KLayout LVS)
 
+**Inductor and balun with metal resistors**
+
+The layouts come from [../scripts/gen_lvsres_cells.py](../scripts/gen_lvsres_cells.py), the generator of the `sg13_*_lvsres` cells of ihp-sg13g2. A metal resistor on each lead (`sky130_fd_pr__res_generic_m5` on met5, `_m4` on met4) breaks the coil net, so that LVS can tell its pins apart.
+
+- `sky130_ind_mres` (PASS): two-turn met5 spiral with a met4 underpass, a metal resistor on each lead
+- `sky130_ind_mres_short` (broken on purpose, EXPECTED FAIL: KLayout LVS, Magic + Netgen LVS, see [EXPECTED_FAILS.md](EXPECTED_FAILS.md)): no metal resistors, LA and LB shorted through the coil
+- `sky130_ind_mres_swap` (broken on purpose, EXPECTED FAIL: Magic + Netgen LVS, KNOWN FALSE PASS: KLayout LVS, see [EXPECTED_FAILS.md](EXPECTED_FAILS.md)): LA and LB labels swapped
+- `sky130_balun_mres` (PASS): stacked transformer, met5 primary, met4 secondary with centre tap
+- `sky130_balun_mres_swap` (broken on purpose, EXPECTED FAIL: Magic + Netgen LVS, KNOWN FALSE PASS: KLayout LVS, see [EXPECTED_FAILS.md](EXPECTED_FAILS.md)): S1 and CT labels swapped
+
 **Diodes**
 
 - `sky130_diode_pw2nd_05v5`, `_05v5_lvt`, `_05v5_nvt`, `_11v0` (KNOWN FAIL: KLayout LVS)

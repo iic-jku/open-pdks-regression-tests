@@ -150,6 +150,12 @@ The extraction of `sky130_fd_pr__npn_11v0_W1p00L1p00` (line 2115 of `sky130.lvs`
 
 kpex fixed the same error in its own copy of the deck in 0.11.1 ([kpex#588](https://github.com/iic-jku/kpex/issues/588)), and `klayout-pex` extracts the transistor in all three modes since. The PDK's deck is not reported upstream.
 
+## KLayout LVS does not compare the names of the top-level pins
+
+`KNOWN_FALSE_PASSES` entries: `sky130_ind_mres_swap:klayout-lvs`, `sky130_balun_mres_swap:klayout-lvs`
+
+The deck ends with a plain `compare` (`libs.tech/klayout/lvs/sky130.lvs`, line 2679). It has no check that a top-level pin of the layout carries the name of the schematic pin it is paired with, the `flag_missing_ports` of the ihp-sg13g2 and gf180mcuD decks, so `compare` pairs the top-level pins by the circuit around them. In `sky130_ind_mres_swap` the pin labelled LB sits where the schematic has LA, the circuit around it is the same, and KLayout reports `Congratulations! Netlists match`. The same holds for the S1 and CT labels of `sky130_balun_mres_swap`. Magic + Netgen LVS pairs the pins by name and catches both swaps. Observed on the IIC-OSIC-TOOLS nightly of 2026-11-30 (KLayout 0.30.14, Magic 8.3.709, Netgen 1.5.334, PDK open_pdks `2fdf40d`).
+
 ## KLayout LVS has no 16 V MOS
 
 `KNOWN_FAILS` entries: `sky130_nfet_g5v0d16v0:klayout-lvs`, `sky130_pfet_g5v0d16v0:klayout-lvs`
