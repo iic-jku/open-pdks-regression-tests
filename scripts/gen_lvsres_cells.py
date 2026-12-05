@@ -32,13 +32,14 @@ GRID = 5   # manufacturing grid in dbu
 # Per PDK: the metals the cells use, with their drawing, pin and label layers, the marker layers
 # of a metal resistor on them and its length, and the via between the two metals.
 #   draw, pin, label  (gds layer, datatype), pin is None where the PDK labels without pin shapes
-#   res               marker layers drawn over the resistor body, all the same rectangle
+#   res               marker layers drawn over the resistor body, all the same rectangle, for the
+#                     PDKs without a resistor PCell
 #   res_length        resistor length along the trace, in um
+# pcells is (technology, PCell package) of a PDK whose resistors are lvsres PCells of SG13_dev.
 # A via is (layer, cut size, cut space in um, n for an n x n array that keeps the enclosure rules
 # inside the end of a 4 um trace).
 def _ihp_metal(layer, res_length):
-    return {"draw": (layer, 0), "pin": (layer, 2), "label": (layer, 25), "res": [(layer, 29)],
-            "res_length": res_length}
+    return {"draw": (layer, 0), "pin": (layer, 2), "label": (layer, 25), "res_length": res_length}
 
 
 PDKS = {
@@ -206,6 +207,7 @@ class Cell:
             return
         pc = self.ly.create_cell("lvsres", "SG13_dev", {"layer": metal, "width": f"{w}u", "length": f"{length}u"})
         assert pc is not None, f"SG13_dev of {self.pdk} has no lvsres PCell, is iic-jku/IHP-Open-PDK#81 installed?"
+        assert not pc.bbox().empty(), f"the lvsres PCell of {self.pdk} drew nothing for {metal}"
         # the PCell body spans x in [-l/2, l/2] and y in [0, w]
         if vertical:
             t = pya.Trans(dbu(x + w / 2), dbu(y)) * pya.Trans.R90
