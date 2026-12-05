@@ -74,7 +74,7 @@ Copies of `sg13_ind_lvsres`, `sg13_balun_lvsres` and `sg13_line_lvsres` with one
 
 `EXPECTED_FAILS` entries: `sg13_ind_lvsres_short:klayout-lvs`, `sg13_ind_lvsres_short:magic-lvs`
 
-`sg13_ind_lvsres` without its two `lvsres`, so LA and LB are one net through the coil, which is what every RF block without metal resistors looks like to LVS. The schematic has two resistors between the pins. KLayout reports `Netlists don't match`, Netgen ends with `Top level cell failed pin matching`.
+`sg13_ind_lvsres` without its two `lvsres`, so LA and LB are one net through the coil, which is what every RF block without metal resistors looks like to LVS. The schematic has two resistors between the pins. KLayout reports `Netlists don't match`. Netgen finds no device in the layout, treats it as a black box and ends with `Top level cell failed pin matching`, so it fails on the pins without comparing the circuit.
 
 ## `sg13_ind_lvsres_swap`: LA and LB labels swapped
 

@@ -152,7 +152,7 @@ On top of the extraction the target does four things:
 - It keeps MIM and MOM capacitors as devices with their models (`--blackbox y`), which kpex would otherwise replace by the extracted capacitance of their plates.
 - It reduces the full-RC netlist with TICER (`KPEX_REDUCE`, default `ticer`), which leaves far fewer elements and a faster simulation. `floating` only merges the floating islands and removes the capacitor-only nodes, `none` keeps every node.
 - It keeps the substrate port `sub!` of the 2.5D netlist (`PEX_SUB_NET`, empty by default): the cells here name their bulk pin `B`, not `VSS`, so there is no net to tie it to. `PEX_SUB_NET=<net>` ties it to that port of the cell, as the chip templates tie it to `VSS`.
-- It stops on a device kpex has no model for, except on the cells of `KPEX_UNMAPPED_CELLS`, where it keeps the device with its LVS class name as model (`sak-pex.sh -u`). The list holds the `lvsres` cells: the PDK has no SPICE model for the metal resistor, so kpex keeps it as `R$1 LA $4 0.0055 res_topmetal2 L=2U W=4U`. Their netlists check the extraction but do not simulate.
+- It stops on a device kpex has no model for, except on the cells of `KPEX_UNMAPPED_CELLS`, where it keeps the device with its LVS class name as model (`sak-pex.sh -u`). The list holds the `lvsres` cells that have a resistor, so not `sg13_ind_lvsres_short`: the PDK has no SPICE model for the metal resistor, so kpex keeps it as `R$1 LA $4 0.0055 res_topmetal2 L=2U W=4U`. Their netlists check the extraction but do not simulate.
 
 Unlike the chip templates, the target passes no schematic to kpex (`sak-pex.sh -S`): its device check would fail the full-RC extraction of every cell whose layout and schematic differ, which is what the LVS steps report. A PEX step checks the extraction, not the cell.
 
@@ -353,7 +353,7 @@ Each cell has a matching layout (`layout/<cell>.gds`) and schematic (`schematic/
 
 **Inductors, baluns and a line with metal resistors (`lvsres`)**
 
-These cells need IHP-Open-PDK#1121, which brings the `lvsres` PCell and the symbol `sg13g2_pr/lvsres.sym`. On an image without it, Xschem stops with `Symbol not found: sg13g2_pr/lvsres.sym` and no LVS step of these cells reaches the check. `sg13_line_lvsres_swap` also needs a KLayout LVS deck that does not merge `lvsres` of different widths in series, as the one of iic-jku/IHP-Open-PDK#81. [../scripts/gen_lvsres_cells.py](../scripts/gen_lvsres_cells.py) generates the layouts, [FINDINGS.md](FINDINGS.md) has what drawing them takes.
+These cells need IHP-Open-PDK#1121 with the fixes of iic-jku/IHP-Open-PDK#81. #1121 brings the `lvsres` PCell and the symbol `sg13g2_pr/lvsres.sym`: on an image without it, Xschem stops with `Symbol not found: sg13g2_pr/lvsres.sym` and no LVS step of these cells reaches the check. With #1121 alone, Magic + Netgen LVS fails every good `lvsres` cell, since its symbol writes `1e-6` Ohm where Magic extracts Rsh x L / W, and KLayout LVS passes `sg13_line_lvsres_swap`, since its deck merges `lvsres` of different widths in series. [../scripts/gen_lvsres_cells.py](../scripts/gen_lvsres_cells.py) generates the layouts, [FINDINGS.md](FINDINGS.md) has what drawing them takes.
 
 - `sg13_ind_lvsres` (PASS) - two-turn TopMetal2 spiral with a TopMetal1 underpass, an `lvsres` on each lead
 - `sg13_ind_lvsres_short` (broken on purpose, EXPECTED FAIL: KLayout LVS, Magic + Netgen LVS, see [EXPECTED_FAILS.md](EXPECTED_FAILS.md)) - no metal resistors, LA and LB shorted through the coil
