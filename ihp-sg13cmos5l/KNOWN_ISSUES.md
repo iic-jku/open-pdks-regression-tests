@@ -2,7 +2,7 @@
 
 Every entry of `KNOWN_FAILS` and `KNOWN_FALSE_PASSES` in the [Makefile](Makefile) has a section here. Remove both once the tool is fixed: the regression then reports the step as `UNEXPECTED PASS` (a known fail that passes) or `UNEXPECTED FAIL` (a known false pass that catches the error now) and fails.
 
-KLayout DRC, Magic DRC and gdscheck DRC pass on every cell that is not broken on purpose, KLayout LVS on every such cell but the two `lvsres` cells, which Xschem cannot netlist yet. The two MOM capacitor entries of `KNOWN_FAILS` are one Magic + Netgen LVS issue, the four `lvsres` entries one missing Xschem symbol. The `KNOWN_FALSE_PASSES` entry is a Magic issue.
+KLayout DRC, Magic DRC, gdscheck DRC and KLayout LVS pass on every cell that is not broken on purpose. The two `KNOWN_FAILS` entries are one Magic + Netgen LVS issue. Of the two `KNOWN_FALSE_PASSES` entries, one is a Magic DRC issue and one a Magic + Netgen LVS issue.
 
 ## Magic + Netgen LVS fails on the MOM capacitors
 
@@ -12,16 +12,14 @@ Magic does not extract the MOM capacitors, neither the interdigitated `cap_cmomi
 
 Upstream: [magic#552](https://github.com/RTimothyEdwards/magic/issues/552)
 
-## No Xschem symbol for the metal resistor `lvsres`
-
-`KNOWN_FAILS` entries: `sg13_ind_lvsres:klayout-lvs`, `sg13_ind_lvsres:magic-lvs`, `sg13_balun_lvsres:klayout-lvs`, `sg13_balun_lvsres:magic-lvs`
-
-IHP-Open-PDK#1121 adds the metal resistor `lvsres` to ihp-sg13g2 only: the symbol `sg13g2_pr/lvsres.sym` and the PCell. This PDK has no `sg13cmos5l_pr/lvsres.sym`, so Xschem stops with `Symbol not found: sg13cmos5l_pr/lvsres.sym` and neither LVS step reaches the check. Everything else is in place: the KLayout LVS deck files that read and extract `lvsres` are links into the ihp-sg13g2 deck, and Magic extracts the TopMetal1 and Metal4 resistors as it does on ihp-sg13g2. With the link `sg13cmos5l_pr/lvsres.sym -> ../../../../ihp-sg13g2/libs.tech/xschem/sg13g2_pr/lvsres.sym` added to the PDK, the way it ships `rsil.sym` and the other shared symbols, both cells pass both LVS steps, and this PDK's versions of the three ihp-sg13g2 cells broken on purpose (`sg13_ind_lvsres_short`, `sg13_ind_lvsres_swap`, `sg13_balun_lvsres_swap`) give the same verdicts as there. They follow once the symbol exists: until then their LVS steps could not reach the check, and the regression would report them as `BROKEN`.
-
-Upstream: IHP announced the ihp-sg13cmos5l port as a separate pull request in IHP-Open-PDK#1121.
-
 ## Magic DRC does not check contacts in substrate taps
 
 `KNOWN_FALSE_PASSES` entry: `sg13_lv_nmos_tap_cnt_c_ptap:magic-drc`
 
 Magic reads a contact in a substrate tap (diffusion tagged `sub!` with the Substrate marker, as every IHP `ptap1` PCell draws it) as its own type `ptapc` (`ptapdiffcont`), not as `psc`. The DRC rules (`libs.tech/magic/ihp-sg13cmos5l-drc.tech`) have no rule for `ptapc` at all, neither directly nor through the aliases that contain it (`allpdiffcontlv`, `allpdiffconthv`): Cnt.a, Cnt.b and Cnt.c are never checked at a substrate tap. `sg13_lv_nmos_tap_cnt_c_ptap` has two contacts 0.04 um inside the tap Activ (Cnt.c asks for 0.07 um). KLayout reports both, Magic reports nothing. The same error at a drain contact (`sg13_lv_nmos_tap_cnt_c`) is caught by Magic.
+
+## Magic + Netgen LVS cannot tell the leads of a coil apart
+
+`KNOWN_FALSE_PASSES` entry: `sg13_ind_lvsres_swap:magic-lvs`
+
+Magic extracts every metal resistor as an ideal resistor without a model (`device resistor None rm5 *metal5` and its siblings in `libs.tech/magic/ihp-sg13cmos5l-extract.tech`), so to Netgen a TopMetal1 resistor and a Metal4 resistor are the same device. The two `lvsres` of the inductor sit in series on the coil net, Netgen merges them into one resistor between LA and LB (`Merged 1 series devices`), and that resistor has no direction. With LA and LB swapped in `sg13_ind_lvsres_swap`, Netgen still ends with `Circuits match uniquely`. KLayout keeps one device class per metal and catches the swap. The same issue on ihp-sg13g2 is in its [KNOWN_ISSUES.md](../ihp-sg13g2/KNOWN_ISSUES.md).

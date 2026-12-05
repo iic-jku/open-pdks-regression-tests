@@ -353,10 +353,13 @@ Each cell has a matching layout (`layout/<cell>.gds`) and schematic (`schematic/
 
 **Inductors and baluns with metal resistors (`lvsres`)**
 
-The metal resistor `lvsres` comes with IHP-Open-PDK#1121, for ihp-sg13g2 only so far: this PDK has no Xschem symbol for it, see [KNOWN_ISSUES.md](KNOWN_ISSUES.md). [../scripts/gen_lvsres_cells.py](../scripts/gen_lvsres_cells.py) generates the layouts, [FINDINGS.md](FINDINGS.md) has what drawing them takes.
+These cells need the `lvsres` PCell and the symbol `sg13cmos5l_pr/lvsres.sym` of iic-jku/IHP-Open-PDK#81. On an image without them, Xschem stops with `Symbol not found: sg13cmos5l_pr/lvsres.sym` and no LVS step of these cells reaches the check. [../scripts/gen_lvsres_cells.py](../scripts/gen_lvsres_cells.py) generates the layouts, [FINDINGS.md](FINDINGS.md) has what drawing them takes.
 
-- `sg13_ind_lvsres` (KNOWN FAIL: KLayout LVS, Magic + Netgen LVS, see [KNOWN_ISSUES.md](KNOWN_ISSUES.md)) - two-turn TopMetal1 spiral with a Metal4 underpass, an `lvsres` on each lead
-- `sg13_balun_lvsres` (KNOWN FAIL: KLayout LVS, Magic + Netgen LVS, see [KNOWN_ISSUES.md](KNOWN_ISSUES.md)) - stacked transformer, TopMetal1 primary, Metal4 secondary with centre tap
+- `sg13_ind_lvsres` (PASS) - two-turn TopMetal1 spiral with a Metal4 underpass, an `lvsres` on each lead
+- `sg13_ind_lvsres_short` (broken on purpose, EXPECTED FAIL: KLayout LVS, Magic + Netgen LVS, see [EXPECTED_FAILS.md](EXPECTED_FAILS.md)) - no metal resistors, LA and LB shorted through the coil
+- `sg13_ind_lvsres_swap` (broken on purpose, EXPECTED FAIL: KLayout LVS, KNOWN FALSE PASS: Magic + Netgen LVS, see [EXPECTED_FAILS.md](EXPECTED_FAILS.md)) - LA and LB labels swapped
+- `sg13_balun_lvsres` (PASS) - stacked transformer, TopMetal1 primary, Metal4 secondary with centre tap
+- `sg13_balun_lvsres_swap` (broken on purpose, EXPECTED FAIL: KLayout LVS, Magic + Netgen LVS, see [EXPECTED_FAILS.md](EXPECTED_FAILS.md)) - S1 and CT labels swapped
 
 **Diodes & antennas**
 

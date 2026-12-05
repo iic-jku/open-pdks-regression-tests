@@ -3,20 +3,19 @@
 # SPDX-License-Identifier: Apache-2.0
 # Description: Generate the metal resistor LVS test layouts: a two-turn spiral inductor and a
 # stacked transformer balun for ihp-sg13g2, ihp-sg13cmos5l, sky130A and gf180mcuD, a straight
-# line with two resistors of one layer for ihp-sg13g2, and copies of them broken on purpose for
-# ihp-sg13g2, sky130A and gf180mcuD.
+# line with two resistors of one layer for ihp-sg13g2, and copies of them broken on purpose.
 #
 # Run with KLayout in the IIC-OSIC-TOOLS container:
 #     klayout -b -r scripts/gen_lvsres_cells.py [-rd out=<repo root>] [-rd pdks="<pdk> ..."]
-# pdks selects the PDKs whose cells are written, all four by default. Only the ihp-sg13g2 cells
-# need IHP-Open-PDK#1121, so pdks="sky130A gf180mcuD" runs on a PDK without it.
+# pdks selects the PDKs whose cells are written, all four by default. Only the IHP cells need
+# the lvsres PCell, so pdks="sky130A gf180mcuD" runs on a PDK without it.
 #
-# Metal resistors break the coil into nets, so LVS can see which pin sits on which lead. On
-# ihp-sg13g2 they are instances of the lvsres PCell of the SG13_dev library, as a designer would
-# place them, which needs IHP-Open-PDK#1121. ihp-sg13cmos5l has no lvsres PCell, so its markers
-# are drawn as <metal>/29 rectangles over the trace. sky130A and gf180mcuD have no PCell for their
-# metal resistors either (sky130_fd_pr__res_generic_m*, rm* and tm*), so their markers are drawn
-# too, the way the single resistor cells of those PDKs in this repository draw them.
+# Metal resistors break the coil into nets, so LVS can see which pin sits on which lead. On the
+# IHP PDKs they are instances of the lvsres PCell of the SG13_dev library, as a designer would
+# place them: IHP-Open-PDK#1121 adds it to ihp-sg13g2, iic-jku/IHP-Open-PDK#81 to ihp-sg13cmos5l.
+# sky130A and gf180mcuD have no PCell for their metal resistors (sky130_fd_pr__res_generic_m*, rm*
+# and tm*), so their markers are drawn, the way the single resistor cells of those PDKs in this
+# repository draw them.
 
 import math
 import os
@@ -50,12 +49,14 @@ PDKS = {
         "vias": {"TopVia2": ((133, 0), 0.90, 1.06, 2)},
         "stack": ("TopMetal2", "TopMetal1", "TopVia2"),
         "names": ("sg13", "lvsres"),
+        "pcells": ("sg13g2", "sg13g2_pycell_lib"),
     },
     "ihp-sg13cmos5l": {
         "metals": {"TopMetal1": _ihp_metal(126, 1.64), "Metal4": _ihp_metal(50, 1.0)},
         "vias": {"TopVia1": ((125, 0), 0.42, 0.42, 4)},
         "stack": ("TopMetal1", "Metal4", "TopVia1"),
         "names": ("sg13", "lvsres"),
+        "pcells": ("sg13cmos5l", "sg13cmos5l_pycell_lib"),
     },
     # sky130A: met5 and met4 with their resistor markers <metal>/13, which both LVS flows extract
     # as sky130_fd_pr__res_generic_m5 and _m4 (Magic from its layers rm5 and rm4).
@@ -199,12 +200,12 @@ class Cell:
             body = pya.Box(dbu(x - hw), dbu(y - hl), dbu(x + hw), dbu(y + hl))
         else:
             body = pya.Box(dbu(x - hl), dbu(y - hw), dbu(x + hl), dbu(y + hw))
-        if self.pdk != "ihp-sg13g2":
+        if "pcells" not in PDKS[self.pdk]:
             for layer, dt in m["res"]:
                 self.shape(layer, dt, body)
             return
         pc = self.ly.create_cell("lvsres", "SG13_dev", {"layer": metal, "width": f"{w}u", "length": f"{length}u"})
-        assert pc is not None, "SG13_dev has no lvsres PCell, is IHP-Open-PDK#1121 installed?"
+        assert pc is not None, f"SG13_dev of {self.pdk} has no lvsres PCell, is iic-jku/IHP-Open-PDK#81 installed?"
         # the PCell body spans x in [-l/2, l/2] and y in [0, w]
         if vertical:
             t = pya.Trans(dbu(x + w / 2), dbu(y)) * pya.Trans.R90
@@ -222,8 +223,8 @@ class Cell:
 def new_layout(pdk):
     ly = pya.Layout()
     ly.dbu = 1.0 / UM
-    if pdk == "ihp-sg13g2":
-        ly.technology_name = "sg13g2"  # SG13_dev is registered for this technology
+    if "pcells" in PDKS[pdk]:
+        ly.technology_name = PDKS[pdk]["pcells"][0]  # the technology SG13_dev is registered for
     return ly
 
 
@@ -345,29 +346,27 @@ def line(pdk, name, swap_pins=False):
     write(ly, pdk, name)
 
 
-def load_pcells():
-    base = os.path.join(os.environ.get("PDK_ROOT", "/foss/pdks"), "ihp-sg13g2", "libs.tech", "klayout", "python")
+def load_pcells(pdk):
+    base = os.path.join(os.environ.get("PDK_ROOT", "/foss/pdks"), pdk, "libs.tech", "klayout", "python")
     # klayout -b runs no autorun macros, so the SG13_dev library has to be registered here
     sys.path[:0] = [base, os.path.join(base, "pycell4klayout-api", "source", "python")]
-    import sg13g2_pycell_lib  # noqa: F401
+    __import__(PDKS[pdk]["pcells"][1])
 
 
 SELECTED = (globals().get("pdks") or " ".join(PDKS)).split()
 assert set(SELECTED) <= set(PDKS), f"unknown PDK in pdks={SELECTED}, known are {list(PDKS)}"
 
-if "ihp-sg13g2" in SELECTED:
-    load_pcells()
+for pdk in SELECTED:
+    if "pcells" in PDKS[pdk]:
+        load_pcells(pdk)
 
 for pdk in SELECTED:
     inductor(pdk, cell_name(pdk, "ind"))
     balun(pdk, cell_name(pdk, "balun"))
-# The cells broken on purpose. ihp-sg13cmos5l has none: it has no sg13cmos5l_pr/lvsres.sym yet,
-# so their LVS steps could not reach the check (KNOWN_ISSUES.md).
-for pdk in ("ihp-sg13g2", "sky130A", "gf180mcuD"):
-    if pdk in SELECTED:
-        inductor(pdk, cell_name(pdk, "ind") + "_swap", swap_pins=True)
-        inductor(pdk, cell_name(pdk, "ind") + "_short", no_res=True)
-        balun(pdk, cell_name(pdk, "balun") + "_swap", swap_pins=True)
+    # the copies broken on purpose
+    inductor(pdk, cell_name(pdk, "ind") + "_swap", swap_pins=True)
+    inductor(pdk, cell_name(pdk, "ind") + "_short", no_res=True)
+    balun(pdk, cell_name(pdk, "balun") + "_swap", swap_pins=True)
 # The line needs a KLayout LVS deck that does not merge lvsres of different W in series, see the
 # "Symmetric leads" paragraph of ihp-sg13g2/FINDINGS.md.
 if "ihp-sg13g2" in SELECTED:
