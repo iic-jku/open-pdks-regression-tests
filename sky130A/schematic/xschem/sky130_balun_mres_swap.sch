@@ -5,7 +5,7 @@ V {}
 S {}
 F {}
 E {}
-T {Metal Res. res_generic_m5 and res_generic_m4 on a Balun (Broken on Purpose: S1 and CT Swapped)} 1250 -1690 0 0 1 1 {hcenter=true}
+T {Metal Res. res_generic_m5 and res_generic_m4 on a Balun (Broken on Purpose: S1 and CT Swapped)} 1250 -1690 0 0 0.9 0.9 {hcenter=true}
 N 1140 -880 1140 -840 {lab=P1}
 N 1140 -780 1140 -740 {lab=P2}
 N 1360 -1020 1360 -980 {lab=S1}

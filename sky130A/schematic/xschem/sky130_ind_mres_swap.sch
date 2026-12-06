@@ -5,7 +5,7 @@ V {}
 S {}
 F {}
 E {}
-T {Metal Res. res_generic_m5 and res_generic_m4 on a Spiral Inductor (Broken on Purpose: LA and LB Swapped)} 1250 -1690 0 0 1 1 {hcenter=true}
+T {Metal Res. res_generic_m5 and res_generic_m4 on a Spiral Inductor (Broken on Purpose: LA and LB Swapped)} 1250 -1690 0 0 0.8 0.8 {hcenter=true}
 N 1260 -1040 1260 -1000 {}
 N 1260 -940 1260 -880 {}
 N 1260 -820 1260 -780 {}
