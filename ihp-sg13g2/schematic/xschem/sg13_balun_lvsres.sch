@@ -12,7 +12,7 @@ N 1360 -1020 1360 -980 {lab=S1}
 N 1360 -920 1360 -880 {lab=CT}
 N 1360 -880 1420 -880 {lab=CT}
 N 1360 -780 1360 -740 {lab=S2}
-N 1360 -880 1360 -840 {lab=P2}
+N 1360 -880 1360 -840 {lab=CT}
 C {title-3.sym} 0 0 0 0 {name=l1 author="Simon Dorrer" rev=1.0 lock=true}
 C {sg13g2_pr/lvsres.sym} 1140 -840 0 0 {name=R1
 w=4e-6
