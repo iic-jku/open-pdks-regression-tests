@@ -16,6 +16,13 @@ REQUIRED_PDK := ihp-sg13cmos5l
 # Override with: make <target> CELL=<cellname>
 CELL ?= sg13_combined
 
+# Cells whose klayout-pex keeps a device kpex has no model for (sak-pex.sh -u): the PDK has no
+# SPICE model for the metal resistor lvsres, and kpex would stop on its LVS classes
+# (res_metal4, res_topmetal1) in every mode.
+KPEX_UNMAPPED_CELLS ?= sg13_ind_lvsres sg13_ind_lvsres_swap \
+	sg13_balun_lvsres sg13_balun_lvsres_swap \
+	sg13_line_lvsres sg13_line_lvsres_swap
+
 # Steps of regression that do not simply pass. ../common.mk has the entry syntax and what
 # each outcome is reported as.
 #   KNOWN_FAILS         tool bug: the step fails although it should pass (KNOWN_ISSUES.md)
@@ -30,8 +37,13 @@ EXPECTED_FAILS ?= sg13_lv_nmos_tap_m1_a:klayout-drc sg13_lv_nmos_tap_m1_a:magic-
 	sg13_lv_nmos_tap_gat_c:magic-drc sg13_lv_nmos_tap_gat_c:gdscheck-drc \
 	sg13_lv_nmos_tap_short_ds:klayout-lvs sg13_lv_nmos_tap_short_ds:magic-lvs \
 	sg13_lv_nmos_tap_open_g:klayout-lvs sg13_lv_nmos_tap_open_g:magic-lvs \
-	sg13_lv_nmos_tap_w_mismatch:klayout-lvs sg13_lv_nmos_tap_w_mismatch:magic-lvs
-KNOWN_FALSE_PASSES ?= sg13_lv_nmos_tap_cnt_c_ptap:magic-drc
+	sg13_lv_nmos_tap_w_mismatch:klayout-lvs sg13_lv_nmos_tap_w_mismatch:magic-lvs \
+	sg13_ind_lvsres_swap:klayout-lvs \
+	sg13_ind_lvsres_short:klayout-lvs sg13_ind_lvsres_short:magic-lvs \
+	sg13_balun_lvsres_swap:klayout-lvs sg13_balun_lvsres_swap:magic-lvs \
+	sg13_line_lvsres_swap:klayout-lvs
+KNOWN_FALSE_PASSES ?= sg13_lv_nmos_tap_cnt_c_ptap:magic-drc \
+	sg13_ind_lvsres_swap:magic-lvs sg13_line_lvsres_swap:magic-lvs
 
 include $(MAKEFILE_DIR)/../common.mk
 

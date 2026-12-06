@@ -310,6 +310,16 @@ The layouts are built from the `gf180mcu` KLayout PCells of the PDK, the BJTs fr
 - `gf180_ppolyf_u_1k`, `gf180_ppolyf_u_1k_6p0` (PASS)
 - `gf180_rm1`, `gf180_rm2`, `gf180_rm3` (PASS)
 
+**Inductor and balun with metal resistors**
+
+The layouts come from [../scripts/gen_lvsres_cells.py](../scripts/gen_lvsres_cells.py), the generator of the `sg13_*_lvsres` cells of ihp-sg13g2. A metal resistor on each lead (`tm11k` on Metal5, `rm4` on Metal4) breaks the coil net, so that LVS can tell its pins apart.
+
+- `gf180_ind_mres` (KNOWN FAIL: KLayout LVS, see [KNOWN_ISSUES.md](KNOWN_ISSUES.md)): two-turn Metal5 spiral with a Metal4 underpass, a metal resistor on each lead
+- `gf180_ind_mres_short` (broken on purpose, EXPECTED FAIL: KLayout LVS, Magic + Netgen LVS, see [EXPECTED_FAILS.md](EXPECTED_FAILS.md)): no metal resistors, LA and LB shorted through the coil
+- `gf180_ind_mres_swap` (broken on purpose, EXPECTED FAIL: KLayout LVS, Magic + Netgen LVS, see [EXPECTED_FAILS.md](EXPECTED_FAILS.md), KLayout fails on the Via4 issue of the good cell, not on the swap): LA and LB labels swapped
+- `gf180_balun_mres` (PASS): stacked transformer, Metal5 primary, Metal4 secondary with centre tap
+- `gf180_balun_mres_swap` (broken on purpose, EXPECTED FAIL: Magic + Netgen LVS, KNOWN FALSE PASS: KLayout LVS, see [EXPECTED_FAILS.md](EXPECTED_FAILS.md)): S1 and CT labels swapped
+
 **Diodes**
 
 - `gf180_diode_nd2ps_03v3`, `gf180_diode_nd2ps_06v0`, `gf180_diode_pd2nw_03v3`, `gf180_diode_pd2nw_06v0` (schematic with the PCell parameters, smaller than the drawn diode: EXPECTED FAIL: Magic + Netgen LVS, KNOWN FALSE PASS: KLayout LVS, see [EXPECTED_FAILS.md](EXPECTED_FAILS.md))
