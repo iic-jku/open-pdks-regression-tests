@@ -351,7 +351,7 @@ Each cell has a matching layout (`layout/<cell>.gds`) and schematic (`schematic/
 - `sg13_rppd` (PASS)
 - `sg13_rsil` (PASS)
 
-**Inductors and baluns with metal resistors (`lvsres`)**
+**Inductors, baluns and a line with metal resistors (`lvsres`)**
 
 These cells need the `lvsres` PCell and the symbol `sg13cmos5l_pr/lvsres.sym` of iic-jku/IHP-Open-PDK#81. On an image without them, Xschem stops with `Symbol not found: sg13cmos5l_pr/lvsres.sym` and no LVS step of these cells reaches the check. [../scripts/gen_lvsres_cells.py](../scripts/gen_lvsres_cells.py) generates the layouts, [FINDINGS.md](FINDINGS.md) has what drawing them takes.
 
@@ -360,6 +360,8 @@ These cells need the `lvsres` PCell and the symbol `sg13cmos5l_pr/lvsres.sym` of
 - `sg13_ind_lvsres_swap` (broken on purpose, EXPECTED FAIL: KLayout LVS, KNOWN FALSE PASS: Magic + Netgen LVS, see [EXPECTED_FAILS.md](EXPECTED_FAILS.md)) - LA and LB labels swapped
 - `sg13_balun_lvsres` (PASS) - stacked transformer, TopMetal1 primary, Metal4 secondary with centre tap
 - `sg13_balun_lvsres_swap` (broken on purpose, EXPECTED FAIL: KLayout LVS, Magic + Netgen LVS, see [EXPECTED_FAILS.md](EXPECTED_FAILS.md)) - S1 and CT labels swapped
+- `sg13_line_lvsres` (PASS) - straight TopMetal1 line, a 4 um `lvsres` on the LA half and a 3 um one on the LB half
+- `sg13_line_lvsres_swap` (broken on purpose, EXPECTED FAIL: KLayout LVS, KNOWN FALSE PASS: Magic + Netgen LVS, see [EXPECTED_FAILS.md](EXPECTED_FAILS.md)) - LA and LB labels swapped
 
 **Diodes & antennas**
 

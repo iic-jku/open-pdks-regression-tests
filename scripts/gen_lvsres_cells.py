@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 # Description: Generate the metal resistor LVS test layouts: a two-turn spiral inductor and a
 # stacked transformer balun for ihp-sg13g2, ihp-sg13cmos5l, sky130A and gf180mcuD, a straight
-# line with two resistors of one layer for ihp-sg13g2, and copies of them broken on purpose.
+# line with two resistors of one layer for the two IHP PDKs, and copies of them broken on purpose.
 #
 # Run with KLayout in the IIC-OSIC-TOOLS container:
 #     klayout -b -r scripts/gen_lvsres_cells.py [-rd out=<repo root>] [-rd pdks="<pdk> ..."]
@@ -369,8 +369,10 @@ for pdk in SELECTED:
     inductor(pdk, cell_name(pdk, "ind") + "_swap", swap_pins=True)
     inductor(pdk, cell_name(pdk, "ind") + "_short", no_res=True)
     balun(pdk, cell_name(pdk, "balun") + "_swap", swap_pins=True)
-# The line needs a KLayout LVS deck that does not merge lvsres of different W in series, see the
-# "Symmetric leads" paragraph of ihp-sg13g2/FINDINGS.md.
-if "ihp-sg13g2" in SELECTED:
-    line("ihp-sg13g2", "sg13_line_lvsres")
-    line("ihp-sg13g2", "sg13_line_lvsres_swap", swap_pins=True)
+# The line needs a KLayout LVS deck that does not merge lvsres of different W in series, like the
+# IHP decks of iic-jku/IHP-Open-PDK#81, see the "Symmetric leads" paragraph of
+# ihp-sg13g2/FINDINGS.md. sky130A and gf180mcuD have no lvsres, so they get no line.
+for pdk in SELECTED:
+    if pdk.startswith("ihp-"):
+        line(pdk, cell_name(pdk, "line"))
+        line(pdk, cell_name(pdk, "line") + "_swap", swap_pins=True)

@@ -60,7 +60,7 @@ The layout is `sg13_lv_nmos_tap` unchanged, the schematic has `w=0.30u` instead 
 
 ## The `sg13_*_lvsres_*` cells: one error each
 
-Copies of `sg13_ind_lvsres` and `sg13_balun_lvsres` with one error each. A coil is one net from pin to pin, and only the metal resistors (`lvsres`) in its leads let LVS tell the pins apart. `sg13_ind_lvsres` is a two-turn TopMetal1 spiral with a Metal4 underpass and one `lvsres` on each lead, TopMetal1 on LA and Metal4 on LB. `sg13_balun_lvsres` is a stacked transformer: a TopMetal1 primary P1/P2 with an `lvsres` on the P1 lead, and a Metal4 secondary with the centre tap CT and an `lvsres` on each side of the ring, so the secondary reads S1, CT, S2 in a chain. Each copy keeps the schematic of its base cell. [../scripts/gen_lvsres_cells.py](../scripts/gen_lvsres_cells.py) generates all five layouts, and every one passes the three DRC steps.
+Copies of `sg13_ind_lvsres`, `sg13_balun_lvsres` and `sg13_line_lvsres` with one error each. A coil is one net from pin to pin, and only the metal resistors (`lvsres`) in its leads let LVS tell the pins apart. `sg13_ind_lvsres` is a two-turn TopMetal1 spiral with a Metal4 underpass and one `lvsres` on each lead, TopMetal1 on LA and Metal4 on LB. `sg13_balun_lvsres` is a stacked transformer: a TopMetal1 primary P1/P2 with an `lvsres` on the P1 lead, and a Metal4 secondary with the centre tap CT and an `lvsres` on each side of the ring, so the secondary reads S1, CT, S2 in a chain. `sg13_line_lvsres` is a straight TopMetal1 line, 4 um wide with a 4 um `lvsres` on the LA half and 3 um wide with a 3 um `lvsres` on the LB half. Each copy keeps the schematic of its base cell. [../scripts/gen_lvsres_cells.py](../scripts/gen_lvsres_cells.py) generates all seven layouts, and every one passes the three DRC steps.
 
 ## `sg13_ind_lvsres_short`: coil without metal resistors
 
@@ -73,6 +73,12 @@ Copies of `sg13_ind_lvsres` and `sg13_balun_lvsres` with one error each. A coil 
 `EXPECTED_FAILS` entry: `sg13_ind_lvsres_swap:klayout-lvs`
 
 The LA label sits on the underpass lead and LB on the outer lead. KLayout extracts one device class per metal (`lvsres layer=TopMetal1` and `lvsres layer=Metal4`), so the TopMetal1 resistor ends on LB instead of LA and the netlists do not match. Magic + Netgen LVS misses it, see `KNOWN_FALSE_PASSES` in [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
+
+## `sg13_line_lvsres_swap`: LA and LB labels swapped on a line
+
+`EXPECTED_FAILS` entry: `sg13_line_lvsres_swap:klayout-lvs`
+
+The LA label sits on the 3 um half and LB on the 4 um half. Both resistors are TopMetal1, so only their widths tell the ends apart. The deck of iic-jku/IHP-Open-PDK#81 merges no `lvsres` in series, keeps both devices and pairs the 4 um resistor with LB instead of LA, so the netlists do not match. A deck that merges them in series whatever their widths makes one resistor without a direction of them and passes the swap, see the same cell in the ihp-sg13g2 [EXPECTED_FAILS.md](../ihp-sg13g2/EXPECTED_FAILS.md). Magic + Netgen LVS misses the swap, see `KNOWN_FALSE_PASSES` in [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
 
 ## `sg13_balun_lvsres_swap`: S1 and CT labels swapped
 
