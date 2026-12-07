@@ -371,3 +371,4 @@ These cells need the `lvsres` PCell and the symbol `sg13cmos5l_pr/lvsres.sym` of
 **Combined test cells**
 
 - `sg13_combined` (PASS)
+- `sg13_combined_sealring` (KNOWN FAIL: Magic DRC, KLayout full-RC PEX, see [KNOWN_ISSUES.md](KNOWN_ISSUES.md)): `sg13_combined` inside the smallest sealring of the PDK, 200 x 200 um
