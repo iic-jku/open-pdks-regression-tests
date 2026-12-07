@@ -36,9 +36,9 @@ Copies of `gf180_ind_mres` and `gf180_balun_mres` with one error each, generated
 
 ## `gf180_ind_mres_swap`: LA and LB labels swapped
 
-`EXPECTED_FAILS` entries: `gf180_ind_mres_swap:klayout-lvs`, `gf180_ind_mres_swap:magic-lvs`
+`EXPECTED_FAILS` entry: `gf180_ind_mres_swap:magic-lvs`
 
-The LA label sits on the Metal4 underpass lead and LB on the Metal5 outer lead. Magic extracts the two resistors as devices of their own, `tm11k` and `rm4`, and Netgen pairs the top-level pins by name, so it finds the `tm11k` on LB instead of LA and reports the mismatch. The KLayout step fails too, but not on the swap: it fails on the good `gf180_ind_mres` as well, for the reason in the Via4 section of [KNOWN_ISSUES.md](KNOWN_ISSUES.md). With that fixed, KLayout passes this cell like `gf180_balun_mres_swap`, since `sak-lvs.sh` runs it with `check_ports=false`. So the KLayout entry is an exception to the rule above, and the `caught` of the regression summary does not hold for it: KLayout LVS catches no LA/LB swap on gf180mcuD today. No other list fits before the deck is fixed, since in `KNOWN_FALSE_PASSES` the step would be an unexpected fail and in `KNOWN_FAILS` an unexpected pass after the fix. Once the deck is fixed, the regression reports the step as a false pass, and the entry moves to `KNOWN_FALSE_PASSES`.
+The LA label sits on the Metal4 underpass lead and LB on the Metal5 outer lead. Magic extracts the two resistors as devices of their own, `tm11k` and `rm4`, and Netgen pairs the top-level pins by name, so it finds the `tm11k` on LB instead of LA and reports the mismatch. KLayout LVS misses it, see `KNOWN_FALSE_PASSES` in [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
 
 ## `gf180_balun_mres_swap`: S1 and CT labels swapped
 
