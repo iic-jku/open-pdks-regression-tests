@@ -37,7 +37,7 @@ KNOWN_FAILS ?= sg13_cmomi:magic-lvs sg13_cmomf:magic-lvs \
 	sg13_combined_wo_rfcmim_sealring:magic-drc \
 	sg13_hv_pmos_tap:magic-drc sg13_lv_pmos_tap:magic-drc \
 	sg13_dnwell_inv:magic-drc sg13_dnwell_nmos:magic-drc \
-	sg13_combined_wo_rfcmim_sealring:klayout-lvs sg13_combined_wo_rfcmim_sealring:klayout-pex3
+	sg13_combined_wo_rfcmim_sealring:klayout-pex3
 EXPECTED_FAILS ?= sg13_dnwell_inv_nmosi_c:magic-drc sg13_dnwell_inv_nmosi_c:gdscheck-drc \
 	sg13_lv_nmos_tap_m1_a:klayout-drc sg13_lv_nmos_tap_m1_a:magic-drc sg13_lv_nmos_tap_m1_a:gdscheck-drc \
 	sg13_lv_nmos_tap_m1_b:klayout-drc sg13_lv_nmos_tap_m1_b:magic-drc sg13_lv_nmos_tap_m1_b:gdscheck-drc \
