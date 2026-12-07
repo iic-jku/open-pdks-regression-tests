@@ -381,4 +381,5 @@ These cells need IHP-Open-PDK#1121 with the fixes of iic-jku/IHP-Open-PDK#81. #1
 - `sg13_combined_wo_rfcmim` (KNOWN FAIL: Magic DRC, see [KNOWN_ISSUES.md](KNOWN_ISSUES.md))
 - `sg13_combined_cmim_ontop` (KNOWN FAIL: Magic DRC, Magic + Netgen LVS, see [KNOWN_ISSUES.md](KNOWN_ISSUES.md))
 - `sg13_combined_cmim_ontop_wo_rfcmim` (KNOWN FAIL: Magic DRC, see [KNOWN_ISSUES.md](KNOWN_ISSUES.md))
+- `sg13_combined_wo_rfcmim_sealring` (KNOWN FAIL: KLayout LVS, Magic DRC, KLayout full-RC PEX, see [KNOWN_ISSUES.md](KNOWN_ISSUES.md)): `sg13_combined_wo_rfcmim` inside the smallest sealring of the PDK, 200 x 200 um. KLayout C-decoupled and C-coupled PEX pass, but with `G`, `VDD` and `VSS` on one node
 - `sg13_short1` (PASS): LV and HV NMOS and PMOS with shorted terminals

@@ -2,7 +2,7 @@
 
 Every entry of `KNOWN_FAILS` and `KNOWN_FALSE_PASSES` in the [Makefile](Makefile) has a section here. Remove both once the tool is fixed: the regression then reports the step as `UNEXPECTED PASS` (a known fail that passes) or `UNEXPECTED FAIL` (a known false pass that catches the error now) and fails.
 
-KLayout DRC and LVS and gdscheck DRC pass on every cell that is not broken on purpose. Every `KNOWN_FAILS` entry is an issue of Magic or of a Magic flow. Of the `KNOWN_FALSE_PASSES` entries one is a Magic issue and two are one issue of the Magic + Netgen LVS flow.
+KLayout DRC and gdscheck DRC pass on every cell that is not broken on purpose, and so does KLayout LVS, except on `sg13_combined_wo_rfcmim_sealring`. Every `KNOWN_FAILS` entry is an issue of Magic or of a Magic flow, except the KLayout LVS and kpex full-RC entries of that cell. Of the `KNOWN_FALSE_PASSES` entries one is a Magic issue and two are one issue of the Magic + Netgen LVS flow.
 
 ## Magic + Netgen LVS fails on the MOM capacitors
 
@@ -20,7 +20,7 @@ Magic reports `Via4 cannot contact MiM cap bottom plate (MIM.i)` (`spacing mimca
 
 ## Magic DRC checks NBL.d without nets
 
-`KNOWN_FAILS` entries: `sg13_combined:magic-drc`, `sg13_combined_wo_rfcmim:magic-drc`, `sg13_combined_cmim_ontop:magic-drc`, `sg13_combined_cmim_ontop_wo_rfcmim:magic-drc` (together with MIM.i above), `sg13_hv_pmos_tap:magic-drc`, `sg13_lv_pmos_tap:magic-drc`
+`KNOWN_FAILS` entries: `sg13_combined:magic-drc`, `sg13_combined_wo_rfcmim:magic-drc`, `sg13_combined_wo_rfcmim_sealring:magic-drc`, `sg13_combined_cmim_ontop:magic-drc`, `sg13_combined_cmim_ontop_wo_rfcmim:magic-drc` (together with MIM.i above), `sg13_hv_pmos_tap:magic-drc`, `sg13_lv_pmos_tap:magic-drc`
 
 The IHP rule is "NBL.d: Min. PWell width between nBuLay and NWell (different net) = 2.20". The `ntap1` PCell always draws nBuLay under its NWell, and guard rings can carry nBuLay too. Magic checks the rule by geometry only (`spacing dnwell allnwell 2200 surround_ok`), so it reports an NWell of the same net that overlaps the nBuLay only partly. KLayout checks the rule per net and is clean on these cells. The same problem with "NBL.f: Min. nBuLay space to unrelated P+Activ = 0.50", where Magic reported the P+ source and drain of a PMOS in that NWell, is fixed since IHP-Open-PDK#1340 (`spacing dnwell allpactivetap 500 surround_ok`, P+ taps only), which made `sg13_short1` pass. Both tools do catch a real violation, tested in separate cells: an NWell of another net 2.0 um from the nBuLay, and a substrate tie 0.30 um from it.
 
@@ -47,6 +47,25 @@ Xschem writes `XC1 C0 C1 CX cap_rfcmim w=10.0e-6 l=10.0e-6 wfeed=5.0e-6 m=1`, Ma
 `KNOWN_FALSE_PASSES` entries: `sg13_ind_lvsres_swap:magic-lvs`, `sg13_line_lvsres_swap:magic-lvs`
 
 Magic extracts every metal resistor as an ideal resistor without a model (`device resistor None rm6 *metal6` and its siblings in `libs.tech/magic/ihp-sg13g2-extract.tech`), so to Netgen a TopMetal1 resistor and a TopMetal2 resistor are the same device. The two `lvsres` of the inductor sit in series on the coil net, Netgen merges them into one resistor between LA and LB (`Merged 1 series devices`), and that resistor has no direction. With LA and LB swapped in `sg13_ind_lvsres_swap`, Netgen still ends with `Circuits match uniquely`. The two TopMetal2 resistors of `sg13_line_lvsres_swap` differ in width, and Magic gives them values of their own, 5.5 and 7.33 mOhm, but Netgen merges them in series all the same and passes that swap too. KLayout keeps one device class per metal, merges no `lvsres` in series (iic-jku/IHP-Open-PDK#81), and catches both swaps. The Magic tech README (`libs.tech/magic/README.md`) says these resistors wait for an `lvsres` model, and IHP-Open-PDK#1121 adds `lvsres` on the KLayout and Xschem side only.
+
+## KLayout LVS: a sealring joins every contact to the Schottky substrate
+
+`KNOWN_FAILS` entry: `sg13_combined_wo_rfcmim_sealring:klayout-lvs`
+
+The deck takes the substrate region of `schottky_nbl1` from the extent of every p-tap ring around the diode (`schottcky_sub = ptap.extents...` in `rule_decks/diode_derivations.lvs`). The sealring is drawn in Activ and pSD, so it is such a ring, and its extent covers the whole cell. The extractor draws the substrate terminal of the diode with that shape on the p-tap layer, which the deck connects to `Cont`, so every other contact inside the sealring joins the substrate net: KLayout extracts `G`, `VDD` and `VSS` as one net. `sg13_combined_wo_rfcmim`, the same cell without the sealring, passes, and so does a lone `schottky_nbl1` inside a sealring, which has no other contact.
+
+Fix: [iic-jku/IHP-Open-PDK#83](https://github.com/iic-jku/IHP-Open-PDK/pull/83), with which the step passes. IHP-GmbH `dev` has the same rule.
+
+## kpex full-RC stops on the sealring
+
+`KNOWN_FAILS` entry: `sg13_combined_wo_rfcmim_sealring:klayout-pex3`
+
+Two problems stop the step, one behind the other:
+
+- kpex runs its own copy of the IHP LVS deck (`kpex/pdk/ihp-sg13g2/libs.tech/kpex/rule_decks/diode_derivations.lvs` in kpex 0.14.0, the same file as in the PDK), so it has the Schottky substrate problem above even with iic-jku/IHP-Open-PDK#83 in the PDK. It sees `G`, `VDD` and `VSS` as one net, and full-RC stops on its consistency check (`resistors of the nodes G,VDD,VSS.$1.GatPoly ... touch no net`). `klayout-pex1` and `klayout-pex2` pass, but their netlists have the three pins on one node (`.SUBCKT sg13_combined_wo_rfcmim_sealring_pex G|VDD|VSS`).
+- With the fix of iic-jku/IHP-Open-PDK#83 in that copy as well, the C-only steps keep the three nets apart, and full-RC still stops. The sealring reaches `VSS` only through the substrate, which the resistance network does not model (kpex warns `Only the substrate, a well or a tap joins pieces of the metal of these nets ... VSS`), and the consistency check then rejects the via resistors of the sealring stack (`resistors of the nodes VSS.$107.Metal3, VSS.$69.Metal2 touch no net`, and so on up to TopMetal2).
+
+Upstream: [kpex#716](https://github.com/iic-jku/kpex/issues/716) (the deck copy), [kpex#717](https://github.com/iic-jku/kpex/issues/717) (the sealring)
 
 ## Not checked at `DRC_LEVEL=macro`: KLayout misses nmosi.c in `sg13_dnwell_inv_nmosi_c`
 
