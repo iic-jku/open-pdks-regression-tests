@@ -38,7 +38,6 @@ KNOWN_FAILS ?= sky130_diode_pd2nw_05v5_lvt:magic-lvs sky130_diode_pd2nw_05v5_hvt
 	sky130_cap_vpp_11p5x11p7_m1m2m3m4_shieldl1m5:magic-lvs sky130_cap_vpp_11p5x11p7_m1m2_noshield:magic-lvs \
 	sky130_cap_vpp_08p6x07p8_m1m2_shieldl1:magic-lvs sky130_cap_vpp_04p4x04p6_m1m2_shieldl1:magic-lvs \
 	sky130_photodiode:klayout-drc sky130_photodiode:magic-drc sky130_photodiode:magic-lvs \
-	sky130_pnp_05v5_W3p40L3p40:magic-pex3 \
 	sky130_pfet_01v8_ring_pcell:magic-drc sky130_pfet_01v8_ring_pcell:magic-lvs \
 	sky130_pfet_01v8_lvt_ring_pcell:magic-drc sky130_pfet_01v8_lvt_ring_pcell:magic-lvs \
 	sky130_pfet_01v8_hvt_ring_pcell:magic-drc sky130_pfet_01v8_hvt_ring_pcell:magic-lvs \
