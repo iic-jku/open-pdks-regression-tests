@@ -49,14 +49,6 @@ The cell is the PDK's own fixed photodiode, placed by the `photodiode` PCell: a 
 
 **Magic + Netgen LVS.** The Magic tech file imports the device region as type `photo` (`layer photo DNWELL` and `and PHOTO`, lines 2420-2421) but has no device line for `sky130_fd_pr__photodiode`. What it extracts instead is the parasitic diode of the DNWELL to the substrate, `D0 A C sky130_fd_pr__model__parasitic__diode_ps2dn area=9`, and Netgen reports a device mismatch.
 
-## Magic full-RC extraction crashes on `sky130_pnp_05v5_W3p40L3p40`
-
-`KNOWN_FAILS` entry: `sky130_pnp_05v5_W3p40L3p40:magic-pex3`
-
-`make magic-pex EXT_MODE=3` on the PDK's fixed 3.4 x 3.4 um PNP ends in a segmentation fault of Magic during the resistance extraction (`Processing cell sky130_pnp_05v5_W3p40L3p40_pex for resistance extraction.`, `Extracting C`, `Segmentation fault (core dumped)`), and no netlist is written. The C-decoupled and C-coupled extractions pass, and so do the full-RC extraction of the 0.68 x 0.68 um PNP and the kpex 2.5D engine (`klayout-pex3`) on this cell.
-
-The crash is in Magic's resistance extraction. The core dump of Magic 8.3.685 (IIC-OSIC-TOOLS 2026.10), with the frame addresses resolved by `addr2line` on `tclmagic.so`, ends in `ResAddTerminalPlumbing`, called from `ResAddDevPlumbing`, `ResExtractNet`, `ResProcessNode`, `ResCheckExtNodes` and `ExtResisForDef`. The IIC-OSIC-TOOLS nightly of 2026-10-22 crashes on the same cell. The open Magic issues on `extresist` crashes name other functions: [magic#353](https://github.com/RTimothyEdwards/magic/issues/353) `ResNewSDDevice`, [magic#573](https://github.com/RTimothyEdwards/magic/issues/573) `ResScrunchNet`.
-
 ## Magic does not combine the top cell with a PCell below it
 
 `KNOWN_FAILS` entries: `sky130_pfet_01v8_ring_pcell:magic-drc`, `sky130_pfet_01v8_ring_pcell:magic-lvs`, `sky130_pfet_01v8_lvt_ring_pcell:magic-drc`, `sky130_pfet_01v8_lvt_ring_pcell:magic-lvs`, `sky130_pfet_01v8_hvt_ring_pcell:magic-drc`, `sky130_pfet_01v8_hvt_ring_pcell:magic-lvs`, `sky130_pfet_g5v0d10v5_ring_pcell:magic-drc`, `sky130_pfet_g5v0d10v5_ring_pcell:magic-lvs`, `sky130_cap_var_lvt:magic-lvs`, `sky130_cap_var_hvt:magic-lvs`, `sky130_cap_var_hvt_varac5:magic-lvs`

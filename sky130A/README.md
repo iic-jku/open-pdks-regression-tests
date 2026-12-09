@@ -252,8 +252,7 @@ The layouts come from [../scripts/gen_lvsres_cells.py](../scripts/gen_lvsres_cel
 
 - `sky130_npn_05v5_W1p00L1p00`, `sky130_npn_05v5_W1p00L2p00` (PASS)
 - `sky130_npn_11v0_W1p00L1p00` (KNOWN FAIL: Magic DRC, KLayout LVS, Magic + Netgen LVS)
-- `sky130_pnp_05v5_W0p68L0p68` (PASS)
-- `sky130_pnp_05v5_W3p40L3p40` (KNOWN FAIL: Magic full-RC PEX, `magic-pex3`)
+- `sky130_pnp_05v5_W0p68L0p68`, `sky130_pnp_05v5_W3p40L3p40` (PASS)
 
 **Combined test cells**
 
