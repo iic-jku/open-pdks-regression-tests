@@ -2,7 +2,7 @@
 
 Every entry of `KNOWN_FAILS` and `KNOWN_FALSE_PASSES` in the [Makefile](Makefile) has a section here. Remove both once the tool is fixed: the regression then reports the step as `UNEXPECTED PASS` (a known fail that passes) or `UNEXPECTED FAIL` (a known false pass that catches the error now) and fails.
 
-KLayout DRC, gdscheck DRC and KLayout LVS pass on every cell that is not broken on purpose, and so does Magic DRC, except on `sg13_combined_sealring`. Of the four `KNOWN_FAILS` entries, two are one Magic + Netgen LVS issue, one is a Magic DRC issue and one a kpex issue. Of the two `KNOWN_FALSE_PASSES` entries, one is a Magic DRC issue and one a Magic + Netgen LVS issue.
+KLayout DRC, gdscheck DRC and KLayout LVS pass on every cell that is not broken on purpose, and so does Magic DRC, except on `sg13_combined_sealring`. Of the three `KNOWN_FAILS` entries, two are one Magic + Netgen LVS issue and one is a Magic DRC issue. Of the two `KNOWN_FALSE_PASSES` entries, one is a Magic DRC issue and one a Magic + Netgen LVS issue.
 
 ## Magic + Netgen LVS fails on the MOM capacitors
 
@@ -31,11 +31,3 @@ Magic reads a contact in a substrate tap (diffusion tagged `sub!` with the Subst
 `KNOWN_FALSE_PASSES` entries: `sg13_ind_lvsres_swap:magic-lvs`, `sg13_line_lvsres_swap:magic-lvs`
 
 Magic extracts every metal resistor as an ideal resistor without a model (`device resistor None rm5 *metal5` and its siblings in `libs.tech/magic/ihp-sg13cmos5l-extract.tech`, where `metal5` and `rm5` are TopMetal1), so to Netgen a TopMetal1 resistor and a Metal4 resistor are the same device. The two `lvsres` of the inductor sit in series on the coil net, Netgen merges them into one resistor between LA and LB (`Merged 1 series devices`), and that resistor has no direction. With LA and LB swapped in `sg13_ind_lvsres_swap`, Netgen still ends with `Circuits match uniquely`. The two TopMetal1 resistors of `sg13_line_lvsres_swap` differ in width, and Magic gives them values of their own, 7.38 and 9.84 mOhm, but Netgen merges them in series all the same and passes that swap too. KLayout keeps one device class per metal, merges no `lvsres` in series (iic-jku/IHP-Open-PDK#81), and catches both swaps. The same issue on ihp-sg13g2 is in its [KNOWN_ISSUES.md](../ihp-sg13g2/KNOWN_ISSUES.md).
-
-## kpex full-RC stops on the sealring
-
-`KNOWN_FAILS` entry: `sg13_combined_sealring:klayout-pex3`
-
-The sealring reaches `VSS` only through the substrate, which the resistance network does not model (kpex warns `Only the substrate, a well or a tap joins pieces of the metal of these nets ... VSS`), and the consistency check then rejects the via resistors of the sealring stack (`resistors of the nodes VSS.$59.Metal2, VSS.$78.Metal3 touch no net`, and so on up to TopMetal1). `sg13_combined` without the sealring passes. The same issue on ihp-sg13g2 is in its [KNOWN_ISSUES.md](../ihp-sg13g2/KNOWN_ISSUES.md), where a Schottky deck problem of kpex stops the step first.
-
-Upstream: [kpex#717](https://github.com/iic-jku/kpex/issues/717)
