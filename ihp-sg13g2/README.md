@@ -374,6 +374,7 @@ These cells need IHP-Open-PDK#1121 with the fixes of iic-jku/IHP-Open-PDK#81. #1
 - `sg13_dnwell_nmos` (KNOWN FAIL: Magic DRC, see [KNOWN_ISSUES.md](KNOWN_ISSUES.md))
 - `sg13_dnwell_inv` (KNOWN FAIL: Magic DRC, see [KNOWN_ISSUES.md](KNOWN_ISSUES.md))
 - `sg13_dnwell_inv_nmosi_c` (broken on purpose, EXPECTED FAIL: Magic DRC, gdscheck DRC, KLayout DRC passes at `DRC_LEVEL=macro`, see [EXPECTED_FAILS.md](EXPECTED_FAILS.md)): `sg13_dnwell_inv` before its nmosi.c fix
+- `sg13_dnwell_nmos_hier` (KNOWN FAIL: Magic DRC, see [KNOWN_ISSUES.md](KNOWN_ISSUES.md)): two copies of `sg13_dnwell_nmos` as subcells, the left one mirrored, sharing `G`, `VDD` and `VSS`. The schematic places them through the symbol `sg13_dnwell_nmos.sym`, so KLayout LVS compares the subcell with its own subcircuit. KLayout LVS needs IHP-Open-PDK#1420 (fork `dev` `729e6c58` or later): with an older deck the `isolbox` diodes move to the top cell and the subcircuit loses `VDD` and `VSS` (IHP-Open-PDK#1415)
 
 **Combined test cells**
 
