@@ -369,6 +369,13 @@ These cells need IHP-Open-PDK#1121 with the fixes of iic-jku/IHP-Open-PDK#81. #1
 - `sg13_dpantenna` (PASS)
 - `sg13_schottky_nbl1` (PASS)
 
+**Bipolar transistors**
+
+- `sg13_npn13G2` (KNOWN FAIL: Magic + Netgen LVS, see [KNOWN_ISSUES.md](KNOWN_ISSUES.md)): default `npn13G2` PCell (`Nx=1`, `le=0.9u`, `we=0.07u`) with `Cont` and `Metal1` around its substrate guard ring for pin S
+- `sg13_npn13G2l` (KNOWN FAIL: Magic DRC, Magic + Netgen LVS, see [KNOWN_ISSUES.md](KNOWN_ISSUES.md)): default `npn13G2L` PCell (`Nx=1`, `le=1.0u`, `we=0.07u`) with `Cont` and `Metal1` around its substrate guard ring for pin S
+- `sg13_npn13G2v` (KNOWN FAIL: Magic DRC, Magic + Netgen LVS, see [KNOWN_ISSUES.md](KNOWN_ISSUES.md)): default `npn13G2V` PCell (`Nx=1`, `le=1.0u`, `we=0.12u`) with `Cont` and `Metal1` around its substrate guard ring for pin S
+- `sg13_pnpMPA` (PASS): default `pnpMPA` PCell (`w=0.7u`, `l=2.0u`, `m=1`)
+
 **Isolated devices (`isolbox`)**
 
 - `sg13_dnwell_nmos` (KNOWN FAIL: Magic DRC, see [KNOWN_ISSUES.md](KNOWN_ISSUES.md))
