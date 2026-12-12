@@ -1,0 +1,24 @@
+v {xschem version=3.4.8RC file_version=1.3}
+G {}
+K {}
+V {}
+S {}
+F {}
+E {}
+T {HV NPN HBT npn13G2v} 1250 -1690 0 0 1 1 {hcenter=true}
+N 1240 -960 1240 -940 {}
+N 1180 -910 1200 -910 {}
+N 1240 -880 1240 -860 {}
+N 1240 -910 1340 -910 {}
+C {title-3.sym} 0 0 0 0 {name=l1 author="Priyanshu Patel" rev=1.0 lock=true}
+C {devices/iopin.sym} 1240 -960 3 0 {name=p1 lab=C}
+C {devices/iopin.sym} 1180 -910 2 0 {name=p2 lab=B}
+C {devices/iopin.sym} 1240 -860 1 0 {name=p3 lab=E}
+C {devices/iopin.sym} 1340 -910 0 0 {name=p4 lab=S}
+C {sg13g2_pr/npn13G2v.sym} 1220 -910 0 0 {name=Q1
+model=npn13G2v
+spiceprefix=X
+Nx=1
+El=1.0
+mm_ok=1
+}
