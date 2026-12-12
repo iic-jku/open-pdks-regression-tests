@@ -21,7 +21,7 @@ The tests check the tools and the PDK decks, not a design. The cells under `<pdk
 | `<pdk>/Makefile` | `REQUIRED_PDK`, the default `CELL`, the lists `KNOWN_FAILS`, `EXPECTED_FAILS`, `KNOWN_FALSE_PASSES`, `KPEX_UNMAPPED_CELLS`, and the `pex-bench`, `pex-bench-defects` and `clean-all` targets that forward to `pex_bench/` |
 | `<pdk>/README.md` | Every target, the regression rules, and the status of every cell ("Supported Cells") |
 | `<pdk>/KNOWN_ISSUES.md`, `<pdk>/EXPECTED_FAILS.md`, `<pdk>/FINDINGS.md` | Why each list entry is there, what is broken in each cell broken on purpose, PDK pitfalls |
-| `<pdk>/layout/`, `<pdk>/schematic/xschem/` | One GDS and one schematic per cell, with the same name, and the folder's `xschemrc` |
+| `<pdk>/layout/`, `<pdk>/schematic/xschem/` | One GDS and one schematic per cell, with the same name, the sheet and symbol of each subcircuit a hierarchical cell keeps, and the folder's `xschemrc` |
 | `<pdk>/pex_bench/` | PEX bench: `Makefile`, generators and checks in `scripts/`, generated `layout/`, `expected/` results (`results.json`, `defects.json`, FasterCap matrices), and the generated `report/` |
 | `doc/pex_bench/` | What all benches share: the write-up of the six extractor defects (`defects.html`), the generated overview of their verdicts (`index.html`), `fastercap.md`, the stylesheet of every bench page, and the upstream issue drafts |
 | `doc/fig/` | Figures of the root `README.md` (layout renders, the hand-written SVG of the regression flow, funding logos) |
@@ -35,7 +35,7 @@ The tests check the tools and the PDK decks, not a design. The cells under `<pdk
 - The DRC engines are KLayout (`klayout-drc`, the sign-off deck), Magic (`magic-drc`) and gdscheck (`gdscheck-drc`). gdscheck has rule decks for `ihp-sg13g2`, `ihp-sg13cmos5l` and `gf180mcuD` only, so `sky130A/Makefile` sets `GDSCHECK_STEP` empty and its regression leaves the step out.
 - `klayout-pex` runs the kpex 2.5D engine through `sak-pex.sh -k` and passes no schematic (`-S`): kpex's device check would fail the full-RC step of every cell broken on purpose, and PEX steps may not be in `EXPECTED_FAILS`.
 - `KPEX_UNMAPPED_CELLS` in a PDK `Makefile` lists the cells on which `klayout-pex` passes `sak-pex.sh -u`, so kpex keeps a device it has no model for under its LVS class name. A cell goes there only when the PDK itself has no model for the device (the sky130A photodiode). A device that kpex fails to map although the PDK has a model is a kpex bug and goes to `KNOWN_FAILS`.
-- `make regression` discovers the cells from `layout/*.gds`. A new cell needs a GDS and a schematic of the same name, nothing else.
+- `make regression` discovers the cells from `layout/*.gds`. A new cell needs a GDS and a schematic of the same name, nothing else. A hierarchical cell also needs a sheet and a symbol for each layout subcell that LVS is to compare as a subcircuit, named like that subcell: KLayout LVS flattens every layout subcell without a schematic subcircuit of the same name, PCells included.
 
 ## Regression lists
 
@@ -54,9 +54,10 @@ A graphical rework of the schematics leaves every netlist byte for byte as it wa
 
 - Every sheet carries `title-3.sym` at the origin, `C {title-3.sym} 0 0 0 0 {name=l1 author="<name>" rev=1.0 lock=true}`, with the person who drew the cell as author and Julian Schwarz where nobody is named. One title sits above the drawing, `T {<title>} 1250 -1690 0 0 1 1 {hcenter=true}`, naming the device like the existing sheets (`Cap. MOMf`, `LV NMOS with Substrate Tap`) and, for a cell broken on purpose, the rule it breaks.
 - The drawing is centered in the frame: the middle of its wires, ports and device symbols, not counting the device parameter texts, sits at x 1260, y -910, where the capacitor of `sg13_cmomf` sits, on the grid of 10.
-- Each port sits on a short stub at the pin it belongs to, above, below or left of the device. A bulk or substrate port of a MOS or bipolar sits on the right at the height of its pin, past the parameter texts, and a bulk tied to the source loops around them. The IHP MOS symbols put `ng` and `m` at the height of the bulk pin, so there the bulk wire crosses them. An NMOS has its drain on top and a PMOS its source, by mirroring, never by rotating.
+- Each port sits on a short stub at the pin it belongs to, above, below or left of the device. At a subcircuit symbol it sits on the side the symbol has the pin. A bulk or substrate port of a MOS or bipolar sits on the right at the height of its pin, past the parameter texts, and a bulk tied to the source loops around them. The IHP MOS symbols put `ng` and `m` at the height of the bulk pin, so there the bulk wire crosses them. An NMOS has its drain on top and a PMOS its source, by mirroring, never by rotating.
 - Nets are wired, not connected by label. A supply label is used only where a wire would cross the drawing, as for the inner supplies of the stacked inverters of the combined cells.
 - Xschem names a net without label or port `net<n>` in the order of the wires in the file, so reordering wires renames those nets. The combined sheets of all four PDKs have such nets. Netlist every changed sheet with `make klayout-lvs-netlist` and `make magic-lvs-netlist` before and after the edit and diff the files without the `** sch_path` line: the diff must be empty.
+- A symbol next to a sheet of the same name sets the port order of that sheet's netlist. A new symbol for an existing cell lists its pins in the order of the cell's `.subckt` line before the symbol existed, or the cell's netlist changes.
 - The IHP `xschemrc` sets `autotrim_wires`, which on opening a sheet splits a wire at every T junction and joins collinear pieces, also across a device pin on the joint, and then asks to save a sheet nobody changed. Split and join the wires that way yourself, and check that a GUI load and `xschem saveas` reproduces the file (`xschem save` writes nothing on an unchanged sheet).
 
 ## PEX bench
