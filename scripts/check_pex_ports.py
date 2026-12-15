@@ -98,11 +98,15 @@ def check(path, verbose=False, open_ports=()):
         terminals = {}
         for tokens in elements:
             if tokens[0][0].lower() not in ("r", "c"):
-                for node in nodes_of(tokens):
-                    terminals.setdefault(dc.find(node), []).append((tokens[0], node))
+                nodes = nodes_of(tokens)
+                model = tokens[len(nodes) + 1] if len(tokens) > len(nodes) + 1 else "?"
+                for i, node in enumerate(nodes):
+                    terminals.setdefault(dc.find(node), []).append((tokens[0], node, (model, i)))
         port_nets = {dc.find(port) for port in ports}
-        # internal nets with a single device terminal: nothing can drive that terminal
-        loose = [t[0] for net, t in terminals.items() if len(t) == 1 and net not in port_nets]
+        # internal nets with one device terminal, or with the same one of several devices (the
+        # bulk of all fingers): nothing drives them
+        loose = [t[0] for net, t in terminals.items()
+                 if net not in port_nets and len({kind for _, _, kind in t}) == 1]
 
         for port in ports:
             if port not in used:
@@ -120,14 +124,15 @@ def check(path, verbose=False, open_ports=()):
                     f"'{port}.*', but none of them is connected to port '{port}'."
                 )
                 continue
-            # A port that only capacitors reach is fine by itself (the well or substrate of an
+            # A port that reaches no device is fine by itself (the well or substrate of an
             # isolated device). With a loose device terminal next to it, the extraction has lost
-            # a connection.
+            # a connection. A lost net that different terminals share, like the output of an
+            # inverter, looks like any internal net and is not found.
             if loose and port not in open_ports and dc.find(port) not in terminals:
                 problems.append(
-                    f"{path}: subcircuit '{name}' connects port '{port}' to capacitors only, "
-                    f"while nothing drives "
-                    + ", ".join(f"node '{node}' of {device}" for device, node in loose)
+                    f"{path}: port '{port}' of subcircuit '{name}' reaches no device, and "
+                    f"nothing drives "
+                    + ", ".join(f"node '{node}' of {device}" for device, node, _ in loose)
                     + ". The extraction has lost a connection."
                 )
 
@@ -144,8 +149,8 @@ def main():
     )
     parser.add_argument("netlist", nargs="+", help="SPICE netlist(s) to check")
     parser.add_argument("--open-port", action="append", default=[], metavar="PORT",
-                        help="port the layout leaves open on purpose, so capacitors alone may "
-                             "reach it (repeatable)")
+                        help="port the layout leaves open on purpose, so it may reach no device "
+                             "(repeatable)")
     parser.add_argument("-v", "--verbose", action="store_true",
                         help="print the size of every subcircuit")
     args = parser.parse_args()

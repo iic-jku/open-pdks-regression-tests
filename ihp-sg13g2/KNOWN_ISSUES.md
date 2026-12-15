@@ -69,6 +69,6 @@ Upstream: [iic-jku/IHP-Open-PDK#68](https://github.com/iic-jku/IHP-Open-PDK/issu
 
 `KNOWN_FAILS` entries: `sg13_npn13G2:magic-pex1`, `sg13_npn13G2:magic-pex2`, `sg13_npn13G2:magic-pex3`
 
-The emitter stays on an internal node as in the LVS extraction above: all three netlists have `X0 C B a_n7_n90# S npn13g2`, and only capacitors reach port E. In a simulation the emitter would float. `scripts/check_pex_ports.py` fails the step with `connects port 'E' to capacitors only, while nothing drives node 'a_n7_n90#' of X0`. `sg13_npn13G2l` and `sg13_npn13G2v` keep the emitter on E and pass, and the kpex 2.5D engine (`klayout-pex`) passes all three NPN cells.
+The emitter stays on an internal node as in the LVS extraction above: all three netlists have `X0 C B a_n7_n90# S npn13g2`, and only capacitors reach port E. In a simulation the emitter would float. `scripts/check_pex_ports.py` fails the step with `port 'E' of subcircuit 'sg13_npn13G2_pex' reaches no device, and nothing drives node 'a_n7_n90#' of X0`. `sg13_npn13G2l` and `sg13_npn13G2v` keep the emitter on E and pass, and the kpex 2.5D engine (`klayout-pex`) passes all three NPN cells.
 
 Upstream: [iic-jku/IHP-Open-PDK#68](https://github.com/iic-jku/IHP-Open-PDK/issues/68)

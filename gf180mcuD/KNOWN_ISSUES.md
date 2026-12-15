@@ -99,6 +99,12 @@ KLayout DRC passes the cell, Magic DRC does not. It reports `Both LV and MV devi
 
 KLayout DRC has no rule against a BJT under a MIM capacitor and passes the cell. Magic + Netgen LVS extracts all 16 devices and passes. `gf180_combined`, with the same schematic and the MIM beside the devices, passes KLayout LVS.
 
+## KLayout LVS and kpex cut Via2 and Via3 under a MIM capacitor
+
+This is a second reason why `gf180_combined_cmim_ontop:klayout-lvs` fails, and it breaks the `klayout-pex` netlists of the cell. The deck derives `via2_n_cap` and `via3_n_cap` without the area under the top plate (`.not(fusetop)`, `lvs/rule_decks/general_derivations.lvs`, lines 75 and 81). With MIM option B nothing connects the vias left out, although only the Via4 belongs to the capacitor, so a net that changes between Metal2, Metal3 and Metal4 under the MIM is split. kpex has the same lines in its own copy of the deck. In `gf180_combined_cmim_ontop` 16 device terminals are left alone on internal nets, for example both ends of the resistor `X$8 \$21 \$22 VSS ppolyf_u_1k`.
+
+The three `klayout-pex` steps pass all the same, so they are in no list: every port still reaches a device, and the two netlists `scripts/check_pex_modes.py` compares have the same gaps. Do not simulate these netlists. With Via2 and Via3 connected under the MIM, the wiring is whole in both decks and only the NPN is missing (tested on copies of the decks outside the regression). Magic extracts the cell right with `magic-pex1` and `magic-pex2`.
+
 ## Magic DRC measures PP.8a and NP.8a on an implant of its own
 
 `KNOWN_FAILS` entries: `gf180_cap_nmos_03v3:magic-drc`, `gf180_cap_nmos_03v3_nofmt:magic-drc`, `gf180_cap_nmos_06v0:magic-drc`, `gf180_cap_pmos_03v3:magic-drc`, `gf180_cap_pmos_06v0:magic-drc`, `gf180_diode_dw2ps:magic-drc`, `gf180_diode_pw2dw:magic-drc`, `gf180_nfet_03v3_mintap:magic-drc`, and `gf180_dnwell_inv:magic-drc` (together with the contact issue below)
@@ -159,9 +165,9 @@ In `gf180_combined` and `gf180_combined_cmim_ontop` seven device terminals share
 
 `KNOWN_FAILS` entries: `gf180_ind_mres:klayout-pex1`, `gf180_ind_mres:klayout-pex2`, `gf180_ind_mres:klayout-pex3`, `gf180_ind_mres_swap:klayout-pex1`, `gf180_ind_mres_swap:klayout-pex2`, `gf180_ind_mres_swap:klayout-pex3`
 
-kpex extracts with its own copy of the KLayout LVS deck. The copy of kpex 0.15.0 (`pdk/gf180mcuD/libs.tech/kpex/rule_decks/general_connections.lvs`) lacks the line `connect(topmin1_metal, top_via_n_cap)`, which [gf180mcu_fd_pv#63](https://github.com/fossi-foundation/globalfoundries-pdk-libs-gf180mcu_fd_pv/pull/63) added to the deck of the PDK. The Metal5 coil and its Metal4 underpass therefore come out as two nets, `X$1 LB \$4 rm4` and `X$2 LA \$3 tm11k` in the C-coupled netlist of `gf180_ind_mres`, and LA and LB are not connected in a simulation. `scripts/check_pex_ports.py` fails the steps because nothing drives these two nodes while only capacitors reach SUB, which is no fault by itself in these cells.
+kpex extracts with its own copy of the KLayout LVS deck. The copy of kpex 0.15.0 (`pdk/gf180mcuD/libs.tech/kpex/rule_decks/general_connections.lvs`) lacks the line `connect(topmin1_metal, top_via_n_cap)`, which [gf180mcu_fd_pv#63](https://github.com/fossi-foundation/globalfoundries-pdk-libs-gf180mcu_fd_pv/pull/63) added to the deck of the PDK. The Metal5 coil and its Metal4 underpass therefore come out as two nets, `X$1 LB \$4 rm4` and `X$2 LA \$3 tm11k` in the C-coupled netlist of `gf180_ind_mres`, and LA and LB are not connected in a simulation. `scripts/check_pex_ports.py` fails the steps because nothing drives these two nodes while SUB reaches no device, which is no fault by itself in these cells.
 
-With the line added to kpex's copy, both resistors end on the same node in the C-coupled and the full-RC netlist (tested outside the regression). Magic PEX keeps the coil on one net.
+With the line added to kpex's copy, both resistors end on the same net in the C-coupled and the full-RC netlist (tested outside the regression). Magic PEX keeps the coil on one net.
 
 ## Magic DRC does not check NAT.6
 
