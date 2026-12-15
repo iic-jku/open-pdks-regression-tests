@@ -43,6 +43,13 @@ KNOWN_FAILS ?= sky130_diode_pd2nw_05v5_lvt:magic-lvs sky130_diode_pd2nw_05v5_hvt
 	sky130_pfet_01v8_hvt_ring_pcell:magic-drc sky130_pfet_01v8_hvt_ring_pcell:magic-lvs \
 	sky130_pfet_g5v0d10v5_ring_pcell:magic-drc sky130_pfet_g5v0d10v5_ring_pcell:magic-lvs \
 	sky130_cap_var_lvt:magic-lvs sky130_cap_var_hvt:magic-lvs sky130_cap_var_hvt_varac5:magic-lvs \
+	sky130_pfet_01v8_ring_pcell:magic-pex1 sky130_pfet_01v8_ring_pcell:magic-pex2 sky130_pfet_01v8_ring_pcell:magic-pex3 \
+	sky130_pfet_01v8_lvt_ring_pcell:magic-pex1 sky130_pfet_01v8_lvt_ring_pcell:magic-pex2 sky130_pfet_01v8_lvt_ring_pcell:magic-pex3 \
+	sky130_pfet_01v8_hvt_ring_pcell:magic-pex1 sky130_pfet_01v8_hvt_ring_pcell:magic-pex2 sky130_pfet_01v8_hvt_ring_pcell:magic-pex3 \
+	sky130_pfet_g5v0d10v5_ring_pcell:magic-pex1 sky130_pfet_g5v0d10v5_ring_pcell:magic-pex2 sky130_pfet_g5v0d10v5_ring_pcell:magic-pex3 \
+	sky130_cap_var_lvt:magic-pex1 sky130_cap_var_lvt:magic-pex2 sky130_cap_var_lvt:magic-pex3 \
+	sky130_cap_var_hvt:magic-pex1 sky130_cap_var_hvt:magic-pex2 sky130_cap_var_hvt:magic-pex3 \
+	sky130_cap_var_hvt_varac5:magic-pex1 sky130_cap_var_hvt_varac5:magic-pex2 sky130_cap_var_hvt_varac5:magic-pex3 \
 	sky130_res_high_po_0p35:magic-drc sky130_res_high_po_0p69:magic-drc \
 	sky130_res_xhigh_po_0p35:magic-drc sky130_res_xhigh_po_0p69:magic-drc sky130_combined:magic-drc \
 	sky130_pfet_g5v0d16v0:magic-drc \

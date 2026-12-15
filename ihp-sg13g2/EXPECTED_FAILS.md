@@ -60,6 +60,8 @@ The PEX steps extract the bridged layout as it is. `magic-pex3` fails on it beca
 
 The gate contact with its pad, pin and label sits 0.30 um higher, and the gate poly ends 0.20 um below it, so the G pin no longer reaches the transistor gate. The gate poly keeps 0.092 um2 (Gat.e asks for 0.09) and the 0.20 um gap keeps Gat.b (0.18), so both DRC steps pass.
 
+The PEX steps extract the open gate as it is, with nothing but capacitors on G. `PEX_OPEN_PORTS` in the `Makefile` tells the port check that this is meant, so they pass.
+
 ## `sg13_lv_nmos_tap_w_mismatch`: W in the schematic differs from the layout
 
 `EXPECTED_FAILS` entries: `sg13_lv_nmos_tap_w_mismatch:klayout-lvs`, `sg13_lv_nmos_tap_w_mismatch:magic-lvs`

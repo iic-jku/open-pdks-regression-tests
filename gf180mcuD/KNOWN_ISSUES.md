@@ -24,7 +24,7 @@ The cell exists to show this. Once the deck connects butted diffusions, the step
 
 The cell is `gf180_nfet_03v3_tap` with the gate pin as a text on `Poly2_Label` (30/10) over the gate poly, instead of on `Metal1_Label`. The label layers of the design manual are meant for this (section 4.1, note 6), and KLayout LVS passes the cell. Magic's GDS import reads 30/10 into `POLYTXT` (line 2600) and keeps it with `labels POLYTXT text` (line 2025), while it reads the metal label layers as ports (`labels MET1TXT port`, line 2315). The gate net is named G but is no port, and Netgen reports `(no pin, node is G)` and `Top level cell failed pin matching.`
 
-The PEX steps pass, but on netlists without the gate: all five write `.subckt gf180_nfet_03v3_tap_poly2pin_pex D S`. `scripts/check_pex_ports.py` checks the ports a netlist declares, not the ones it should have, and `scripts/check_pex_modes.py` compares two netlists that both lack G.
+The PEX steps pass, but the three `magic-pex` netlists have no gate pin: they write `.subckt gf180_nfet_03v3_tap_poly2pin_pex D S`, where kpex writes `D G S`. `scripts/check_pex_ports.py` checks the ports a netlist declares, not the ones it should have, and `scripts/check_pex_modes.py` compares two netlists that both lack G.
 
 `gf180_nfet_03v3_tap`, the same cell with the gate pin on Metal1, passes every step.
 
@@ -99,6 +99,14 @@ KLayout DRC passes the cell, Magic DRC does not. It reports `Both LV and MV devi
 
 KLayout DRC has no rule against a BJT under a MIM capacitor and passes the cell. Magic + Netgen LVS extracts all 16 devices and passes. `gf180_combined`, with the same schematic and the MIM beside the devices, passes KLayout LVS.
 
+## KLayout LVS and kpex cut Via2 and Via3 under a MIM capacitor
+
+This is a second reason why `gf180_combined_cmim_ontop:klayout-lvs` fails, and it breaks the `klayout-pex` netlists of the cell. The deck derives `via2_n_cap` and `via3_n_cap` without the area under the top plate (`.not(fusetop)`, `lvs/rule_decks/general_derivations.lvs`, lines 75 and 81). With MIM option B nothing connects the vias left out, although only the Via4 belongs to the capacitor, so a net that changes between Metal2, Metal3 and Metal4 under the MIM is split. kpex has the same lines in its own copy of the deck. In `gf180_combined_cmim_ontop` 16 device terminals are left alone on internal nets, for example both ends of the resistor `X$8 \$21 \$22 VSS ppolyf_u_1k`.
+
+The three `klayout-pex` steps pass all the same, so they are in no list: every port still reaches a device, and the two netlists `scripts/check_pex_modes.py` compares have the same gaps. Do not simulate these netlists. With Via2 and Via3 connected under the MIM, the wiring is whole in both decks and only the NPN is missing (tested on copies of the decks outside the regression). Magic extracts the cell right with `magic-pex1` and `magic-pex2`.
+
+Upstream: [gf180mcu_fd_pv#75](https://github.com/fossi-foundation/globalfoundries-pdk-libs-gf180mcu_fd_pv/issues/75) and [iic-jku/kpex#802](https://github.com/iic-jku/kpex/issues/802)
+
 ## Magic DRC measures PP.8a and NP.8a on an implant of its own
 
 `KNOWN_FAILS` entries: `gf180_cap_nmos_03v3:magic-drc`, `gf180_cap_nmos_03v3_nofmt:magic-drc`, `gf180_cap_nmos_06v0:magic-drc`, `gf180_cap_pmos_03v3:magic-drc`, `gf180_cap_pmos_06v0:magic-drc`, `gf180_diode_dw2ps:magic-drc`, `gf180_diode_pw2dw:magic-drc`, `gf180_nfet_03v3_mintap:magic-drc`, and `gf180_dnwell_inv:magic-drc` (together with the contact issue below)
@@ -149,11 +157,19 @@ Why Magic reports them only below the top cell is not known.
 
 `KNOWN_FAILS` entries: `gf180_dnwell_nmos:magic-pex3`, `gf180_dnwell_inv:magic-pex3`, `gf180_npn_00p54x02p00:magic-pex3`, `gf180_npn_00p54x08p00:magic-pex3`, `gf180_npn_00p54x16p00:magic-pex3`, `gf180_npn_05p00x05p00:magic-pex3`, `gf180_npn_00p54x04p00:magic-pex3`, `gf180_npn_10p00x10p00:magic-pex3`, `gf180_combined:magic-pex3`, `gf180_combined_cmim_ontop:magic-pex3`
 
-In these cells a P-well lies isolated inside a DNWELL: the LVPWELL of the NMOS in the `gf180_dnwell_*` cells, tied to its source S, and the base of the NPN. `magic-pex2` keeps it on its own net, `X0 S G D S nfet_03v3` in `gf180_dnwell_nmos` and `X0 C B E S npn_00p54x02p00`. Full-RC extraction (`magic-pex3`) joins it to the substrate: `X0 VSS G D VSS nfet_03v3`, and `X0 C S E VSUBS npn_00p54x02p00`, with the base on the substrate pin S and the substrate terminal on `VSUBS`, which is no port. The pin of the isolated net (S or B) is left without an element, and `scripts/check_pex_ports.py` fails the step. The result is the same in three runs. The kpex 2.5D engine (`klayout-pex3`) keeps the P-well on its own net and passes all ten cells, so the entries are Magic's alone.
-
-`gf180_npn_00p54x04p00` and `gf180_npn_10p00x10p00` get the same short, but there the full-RC netlist keeps resistor fragments between B and S (`X0 C B E VSUBS npn_00p54x04p00` and `R0 B S 1.97113`), so every port has an element and the port check has nothing to report. `scripts/check_pex_modes.py`, which compares the full-RC netlist with the C-coupled one, fails the step: `ports B, S are one net through resistors`.
+In these cells a P-well lies isolated inside a DNWELL: the LVPWELL of the NMOS in the `gf180_dnwell_*` cells, tied to its source S, and the base of the NPN. `magic-pex2` keeps it on its own net, `X0 S G D S nfet_03v3` in `gf180_dnwell_nmos` and `X0 C B E S npn_00p54x02p00`. Full-RC extraction (`magic-pex3`) joins it to the substrate. In the six NPN cells the base lands on the substrate pin S and the substrate terminal on `VSUBS`, which is no port (`X0 C S E VSUBS npn_00p54x02p00`), and the netlist declares no port B. The netlist of `gf180_dnwell_nmos` declares no port VSS, and in `gf180_dnwell_inv` S and VSS are one net through resistors. `scripts/check_pex_modes.py`, which compares the full-RC netlist with the C-coupled one, fails the steps, for example with `port B of ... is missing`. `scripts/check_pex_ports.py` passes them, since it checks the ports a netlist declares. Observed with Magic 8.3.715. The kpex 2.5D engine (`klayout-pex3`) keeps the P-well on its own net and passes all ten cells, so the entries are Magic's alone.
 
 In `gf180_combined` and `gf180_combined_cmim_ontop` seven device terminals share an internal net, the node `w_616_616#` of the C-coupled netlist (the base of the NPN, a source/drain terminal of `nfet_03v3`, `nfet_05v0`, `nfet_06v0_nvt` and `pfet_05v0`, and one terminal of each of the two diodes). In the full-RC netlist of `magic-pex3` this net reaches VSS through resistors. Every port keeps an element, so only `scripts/check_pex_modes.py` reports it. Both cells contain `gf180_dnwell_nmos` and `gf180_npn_00p54x02p00`. Whether the short runs through one of their isolated P-wells is not tested.
+
+## kpex does not connect Metal4 to the Via4 under the top metal
+
+`KNOWN_FAILS` entries: `gf180_ind_mres:klayout-pex1`, `gf180_ind_mres:klayout-pex2`, `gf180_ind_mres:klayout-pex3`, `gf180_ind_mres_swap:klayout-pex1`, `gf180_ind_mres_swap:klayout-pex2`, `gf180_ind_mres_swap:klayout-pex3`
+
+kpex extracts with its own copy of the KLayout LVS deck. The copy of kpex 0.15.0 (`pdk/gf180mcuD/libs.tech/kpex/rule_decks/general_connections.lvs`) lacks the line `connect(topmin1_metal, top_via_n_cap)`, which [gf180mcu_fd_pv#63](https://github.com/fossi-foundation/globalfoundries-pdk-libs-gf180mcu_fd_pv/pull/63) added to the deck of the PDK. The Metal5 coil and its Metal4 underpass therefore come out as two nets, `X$1 LB \$4 rm4` and `X$2 LA \$3 tm11k` in the C-coupled netlist of `gf180_ind_mres`, and LA and LB are not connected in a simulation. `scripts/check_pex_ports.py` fails the steps because nothing drives these two nodes while SUB reaches no device, which is no fault by itself in these cells.
+
+With the line added to kpex's copy, both resistors end on the same net in the C-coupled and the full-RC netlist (tested outside the regression). Magic PEX keeps the coil on one net.
+
+Upstream: [iic-jku/kpex#802](https://github.com/iic-jku/kpex/issues/802)
 
 ## Magic DRC does not check NAT.6
 

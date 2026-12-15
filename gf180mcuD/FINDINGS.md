@@ -106,7 +106,7 @@ Upstream moved DCF.1a to the density deck in [gf180mcu_fd_pv#41](https://github.
 
 ## Full-RC PEX of devices in a deep Nwell
 
-`magic-pex3` and `klayout-pex3` (kpex driving Magic) join a P-well isolated in a DNWELL to the substrate: the LVPWELL of the `gf180_dnwell_*` NMOS and the base of every NPN, see [KNOWN_ISSUES.md](KNOWN_ISSUES.md). The port check catches it where a pin is left without an element. On `gf180_npn_00p54x04p00` and `gf180_npn_10p00x10p00` it does not: their full-RC netlist puts the substrate terminal on `VSUBS`, which is no port, and keeps resistor fragments of a few Ohm between B and S (`X0 C B E VSUBS npn_00p54x04p00` with `R0 B S 1.97113`). Every port has an element, so the port check passes a netlist that shorts base and substrate. `scripts/check_pex_modes.py` compares the device terminals of the full-RC netlist with the C-coupled one (`EXT_MODE=2`) and fails the step.
+`magic-pex3` joins a P-well isolated in a DNWELL to the substrate: the LVPWELL of the `gf180_dnwell_*` NMOS and the base of every NPN, see [KNOWN_ISSUES.md](KNOWN_ISSUES.md). The port check does not catch it: the netlist of an NPN puts the base on S and declares no port B (`.subckt gf180_npn_00p54x04p00_pex C E S` with `X0 C S E VSUBS npn_00p54x04p00`), and every port it does declare is connected. `scripts/check_pex_modes.py` compares the device terminals of the full-RC netlist with the C-coupled one (`EXT_MODE=2`) and fails the step.
 
 **Work-around:** Simulate such a cell with the C-coupled netlist, or check the full-RC one with `scripts/check_pex_modes.py` first.
 

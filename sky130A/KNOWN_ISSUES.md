@@ -51,14 +51,15 @@ The cell is the PDK's own fixed photodiode, placed by the `photodiode` PCell: a 
 
 ## Magic does not combine the top cell with a PCell below it
 
-`KNOWN_FAILS` entries: `sky130_pfet_01v8_ring_pcell:magic-drc`, `sky130_pfet_01v8_ring_pcell:magic-lvs`, `sky130_pfet_01v8_lvt_ring_pcell:magic-drc`, `sky130_pfet_01v8_lvt_ring_pcell:magic-lvs`, `sky130_pfet_01v8_hvt_ring_pcell:magic-drc`, `sky130_pfet_01v8_hvt_ring_pcell:magic-lvs`, `sky130_pfet_g5v0d10v5_ring_pcell:magic-drc`, `sky130_pfet_g5v0d10v5_ring_pcell:magic-lvs`, `sky130_cap_var_lvt:magic-lvs`, `sky130_cap_var_hvt:magic-lvs`, `sky130_cap_var_hvt_varac5:magic-lvs`
+`KNOWN_FAILS` entries: `sky130_pfet_01v8_ring_pcell:magic-drc`, `sky130_pfet_01v8_ring_pcell:magic-lvs`, `sky130_pfet_01v8_lvt_ring_pcell:magic-drc`, `sky130_pfet_01v8_lvt_ring_pcell:magic-lvs`, `sky130_pfet_01v8_hvt_ring_pcell:magic-drc`, `sky130_pfet_01v8_hvt_ring_pcell:magic-lvs`, `sky130_pfet_g5v0d10v5_ring_pcell:magic-drc`, `sky130_pfet_g5v0d10v5_ring_pcell:magic-lvs`, `sky130_cap_var_lvt:magic-lvs`, `sky130_cap_var_hvt:magic-lvs`, `sky130_cap_var_hvt_varac5:magic-lvs`, `sky130_pfet_01v8_ring_pcell:magic-pex1`, `sky130_pfet_01v8_ring_pcell:magic-pex2`, `sky130_pfet_01v8_ring_pcell:magic-pex3`, `sky130_pfet_01v8_lvt_ring_pcell:magic-pex1`, `sky130_pfet_01v8_lvt_ring_pcell:magic-pex2`, `sky130_pfet_01v8_lvt_ring_pcell:magic-pex3`, `sky130_pfet_01v8_hvt_ring_pcell:magic-pex1`, `sky130_pfet_01v8_hvt_ring_pcell:magic-pex2`, `sky130_pfet_01v8_hvt_ring_pcell:magic-pex3`, `sky130_pfet_g5v0d10v5_ring_pcell:magic-pex1`, `sky130_pfet_g5v0d10v5_ring_pcell:magic-pex2`, `sky130_pfet_g5v0d10v5_ring_pcell:magic-pex3`, `sky130_cap_var_lvt:magic-pex1`, `sky130_cap_var_lvt:magic-pex2`, `sky130_cap_var_lvt:magic-pex3`, `sky130_cap_var_hvt:magic-pex1`, `sky130_cap_var_hvt:magic-pex2`, `sky130_cap_var_hvt:magic-pex3`, `sky130_cap_var_hvt_varac5:magic-pex1`, `sky130_cap_var_hvt_varac5:magic-pex2`, `sky130_cap_var_hvt_varac5:magic-pex3`
 
 Magic applies the rules of its GDS import within each cell. In these cells a ring is drawn by a PCell and completed in the top cell, see [FINDINGS.md](FINDINGS.md): in the PMOS `_ring_pcell` cells the N+ ring of `guard_ring_gen` gets its Nwell (and HVI) in the top cell, in the varactors the substrate ring of `cap_var` gets the li1 over its licons. GDS merges layers across the hierarchy, and KLayout DRC passes the cells. Magic does not combine them.
 
 - **PMOS `_ring_pcell`.** Magic DRC reports `Can't overlap those layers` 4 times, `nwell.4` 5 times and `LU.3` twice, for `pfet_g5v0d10v5` also `diff/tap.18,20` 4 times and `nwell.8` 16 times. Magic + Netgen LVS finds no connection between the ring and the well: the extracted netlist has the node `w_n61_n76#` without a pin, the schematic pin B has no match, and Netgen ends with `Top level cell failed pin matching.`
 - **Varactors.** Magic DRC passes. Magic + Netgen LVS fails in the same way on B: the li1 ring with the pin is not connected to the substrate ring below it.
+- **Magic PEX.** All seven cells have the same gap in every `EXT_MODE`: `X0 S G D w_n61_n76#` (`w_n93_n108#` for `pfet_g5v0d10v5`) and `X0 C0 C1 a_n124_n186#` (`w_n150_n212#` in the full-RC netlist), and only capacitors reach port B. In a simulation the bulk would float. `scripts/check_pex_ports.py` fails the steps.
 
-`sak-lvs.sh` flattens the layout with Magic's `flatten` after `gds read`, which is too late. The same layouts flattened with KLayout pass Magic DRC and Magic + Netgen LVS (tested on `sky130_pfet_01v8_ring_pcell` and `sky130_cap_var_lvt` outside the regression).
+`sak-lvs.sh` flattens the layout with Magic's `flatten` after `gds read`, which is too late. The same layouts flattened with KLayout pass Magic DRC, Magic + Netgen LVS and Magic PEX in every `EXT_MODE`, with the device on B (tested on `sky130_pfet_01v8_ring_pcell` and `sky130_cap_var_lvt` outside the regression, the PEX steps also on `sky130_pfet_g5v0d10v5_ring_pcell` and `sky130_cap_var_hvt`).
 
 ## Magic DRC checks RPM on a layer of its own
 
@@ -100,7 +101,7 @@ Full-RC extraction with Magic (`magic-pex3`) loses the connection between a devi
 
 - `sky130_photodiode`: the anode of the extracted diode is the node `w_n338_n339#` (`D0 w_n338_n339# C ...`), which no resistor connects to the pin A. The C-coupled netlist has `D0 A C`.
 
-Why is not known. A simulation of this netlist would leave the anode floating. `scripts/check_pex_ports.py` passes it, since every port still reaches an element. `scripts/check_pex_modes.py` compares the device terminals with the C-coupled netlist and fails the step. It finds no other cell here. kpex 2.5D keeps the anode on A in its full-RC netlist (`klayout-pex3`, with `sak-pex.sh -u` from `KPEX_UNMAPPED_CELLS`).
+Why is not known. A simulation of this netlist would leave the anode floating. `scripts/check_pex_ports.py` fails the step, since only capacitors reach A. The comparison with the C-coupled netlist (`scripts/check_pex_modes.py`) finds it too, and no other cell here. kpex 2.5D keeps the anode on A in its full-RC netlist (`klayout-pex3`, with `sak-pex.sh -u` from `KPEX_UNMAPPED_CELLS`).
 
 ## Magic + Netgen LVS: `VM` of the varactors is compared
 

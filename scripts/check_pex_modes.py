@@ -5,8 +5,8 @@
 # netlist of the same cell. Run by the magic-pex and klayout-pex targets of common.mk for
 # EXT_MODE=3, after check_pex_ports.py.
 #
-# check_pex_ports.py only asks whether every port reaches some element. A full-RC netlist can
-# pass that and still be wrong: two ports joined through resistors, or a device terminal that
+# check_pex_ports.py only looks at the ports of one netlist. A full-RC netlist can pass that
+# and still be wrong: two ports joined through resistors, or a device terminal that
 # no longer reaches its port while other elements keep the port busy. Both show up against
 # the C-coupled netlist (EXT_MODE=2), which has the same devices without the resistance
 # network: in the full-RC netlist every node is merged with the nodes it reaches through
