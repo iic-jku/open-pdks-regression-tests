@@ -23,6 +23,10 @@ KPEX_UNMAPPED_CELLS ?= sg13_ind_lvsres sg13_ind_lvsres_swap \
 	sg13_balun_lvsres sg13_balun_lvsres_swap \
 	sg13_line_lvsres sg13_line_lvsres_swap
 
+# Ports a layout leaves open on purpose (scripts/check_pex_ports.py --open-port): the gate of
+# the cell whose gate contact misses its poly.
+PEX_OPEN_PORTS ?= sg13_lv_nmos_tap_open_g:G
+
 # Steps of regression that do not simply pass. ../common.mk has the entry syntax and what
 # each outcome is reported as.
 #   KNOWN_FAILS         tool bug: the step fails although it should pass (KNOWN_ISSUES.md)

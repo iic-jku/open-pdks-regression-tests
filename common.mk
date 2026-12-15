@@ -145,6 +145,11 @@ KPEX_REDUCE ?= ticer
 KPEX_UNMAPPED_CELLS ?=
 _KPEX_UNMAPPED_OPT = $(if $(filter $(CELL),$(KPEX_UNMAPPED_CELLS)),-u)
 
+# Ports the layout of a cell leaves open on purpose, for which the port check accepts capacitors alone (check_pex_ports.py --open-port). Set per PDK in its Makefile, for cells broken on purpose: on every other cell such a port fails the PEX step when a device terminal hangs loose next to it.
+# Override with: make <magic-pex|klayout-pex> PEX_OPEN_PORTS="<cell>:<port> ..."
+PEX_OPEN_PORTS ?=
+_PEX_OPEN_OPT = $(patsubst $(CELL):%,--open-port %,$(filter $(CELL):%,$(PEX_OPEN_PORTS)))
+
 # sak-drc.sh to run, e.g. a newer one than the image ships (default: the one on PATH)
 # Override with: make <target> SAK_DRC=<path to sak-drc.sh>
 SAK_DRC ?= sak-drc.sh
@@ -239,7 +244,8 @@ PARTIAL_RUN = $(if $(CELLS_LEFT_OUT)$(STEPS_LEFT_OUT),$(RUN_CELLS)$(comma) $(RUN
 #   <cell>          the whole cell, same as <cell>:*. In KNOWN_FAILS every step of the cell. In
 #                   EXPECTED_FAILS and KNOWN_FALSE_PASSES every DRC and LVS step: a PEX step
 #                   checks the extraction, not the cell. It fails when it writes no netlist,
-#                   or one with a port that no element connects to (scripts/check_pex_ports.py),
+#                   or one with a port that no element connects to, or with capacitors alone on
+#                   a port and a device terminal that nothing drives (scripts/check_pex_ports.py),
 #                   or a full-RC netlist that connects devices or ports otherwise than the
 #                   C-coupled netlist of the cell (scripts/check_pex_modes.py).
 # Step names: see REGRESSION_STEPS above. A step may be covered by one list only, and the two
@@ -295,7 +301,7 @@ REGRESSION_SH = \
 
 # Help Target
 help: ## Show this help message
-	@echo 'Usage: make <target> [CELL=<cellname>] [EXT_MODE=<1|2|3>] [CTHRESH=<fF>] [THRESHOLD=<mOhm>] [MINRES=<mOhm>] [MINDELAY=<ps>] [DRC_LEVEL=<precheck|macro|regular>] [GDSCHECK_SUITE=<suite>|GDSCHECK_DECKS=<decks>] [DRC_JOBS=<n>] [KPEX_REDUCE=<none|floating|ticer>] [PEX_SUB_NET=<net>] [KPEX_UNMAPPED_CELLS="<cell> ..."] [EV_PRECISION=<digits>] [SAK_DRC=<path>] [SAK_LVS=<path>] [SAK_PEX=<path>] [OPEN_ARGS=<options>]'
+	@echo 'Usage: make <target> [CELL=<cellname>] [EXT_MODE=<1|2|3>] [CTHRESH=<fF>] [THRESHOLD=<mOhm>] [MINRES=<mOhm>] [MINDELAY=<ps>] [DRC_LEVEL=<precheck|macro|regular>] [GDSCHECK_SUITE=<suite>|GDSCHECK_DECKS=<decks>] [DRC_JOBS=<n>] [KPEX_REDUCE=<none|floating|ticer>] [PEX_SUB_NET=<net>] [KPEX_UNMAPPED_CELLS="<cell> ..."] [PEX_OPEN_PORTS="<cell>:<port> ..."] [EV_PRECISION=<digits>] [SAK_DRC=<path>] [SAK_LVS=<path>] [SAK_PEX=<path>] [OPEN_ARGS=<options>]'
 	@echo ''
 	@echo 'Available targets:'
 	@grep -h -E '^[a-zA-Z0-9_.-]+:.*## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "}; {printf "  %-20s %s\n", $$1, $$2}'
@@ -315,6 +321,7 @@ help: ## Show this help message
 	@echo 'PEX_SUB_NET defaults to empty, which keeps the substrate port of the kpex 2.5D netlist of klayout-pex. A port net ties the substrate port to that net.'
 	@echo 'KPEX_REDUCE defaults to ticer. Sets the RC network reduction of klayout-pex in EXT_MODE=3 (none|floating|ticer).'
 	@echo 'KPEX_UNMAPPED_CELLS lists the cells whose klayout-pex keeps a device kpex has no model for (sak-pex.sh -u), set per PDK (currently: $(or $(KPEX_UNMAPPED_CELLS),none)).'
+	@echo 'PEX_OPEN_PORTS lists the ports a layout leaves open on purpose, which the port check after magic-pex and klayout-pex accepts with capacitors alone, set per PDK (currently: $(or $(PEX_OPEN_PORTS),none)).'
 	@echo 'EV_PRECISION defaults to 5 significant digits for Xschem ev function.'
 	@echo 'SAK_DRC, SAK_LVS and SAK_PEX default to sak-drc.sh, sak-lvs.sh and sak-pex.sh on PATH. Point one at another copy to test that one, regression passes it on to every step.'
 	@echo 'OPEN_ARGS passes extra options to sak-open.py for the open target (e.g. --all).'
@@ -458,7 +465,7 @@ klayout-pex: check-pdk ## Run Parasitic Extraction with the KPEX 2.5D engine of 
 	@# A PEX step checks the extraction, not the cell.
 	$(SAK_PEX) -d -k -m $(EXT_MODE) -n $(CELL)_pex -R $(KPEX_REDUCE) -g "$(PEX_SUB_NET)" $(_KPEX_UNMAPPED_OPT) -w $(NET_PEX_DIR) $(LAY_DIR)/$(CELL).gds
 	mv $(NET_PEX_DIR)/$(CELL).pex.spice $(NET_PEX_DIR)/$(CELL)_klayout_pex_$(EXT_MODE).spice
-	python3 $(SCRIPTS_DIR)/check_pex_ports.py $(NET_PEX_DIR)/$(CELL)_klayout_pex_$(EXT_MODE).spice
+	python3 $(SCRIPTS_DIR)/check_pex_ports.py $(_PEX_OPEN_OPT) $(NET_PEX_DIR)/$(CELL)_klayout_pex_$(EXT_MODE).spice
 	@# full-RC only: compare the connections with the C-coupled netlist of the same cell, which regression extracts first (klayout-pex2 runs before klayout-pex3)
 	@if [ "$(EXT_MODE)" = "3" ]; then \
 		python3 $(SCRIPTS_DIR)/check_pex_modes.py --layout $(LAY_DIR)/$(CELL).gds \
@@ -474,7 +481,7 @@ magic-pex: check-pdk ## Run Parasitic Extraction with Magic of the CELL cell (us
 	$(SAK_PEX) -d -m $(EXT_MODE) -n $(CELL)_pex -c $(CTHRESH) -t $(THRESHOLD) -r $(MINRES) -y $(MINDELAY) -w $(NET_PEX_DIR) $(LAY_DIR)/$(CELL).gds < /dev/null
 	mv $(NET_PEX_DIR)/$(CELL).pex.spice $(NET_PEX_DIR)/$(CELL)_magic_pex_$(EXT_MODE).spice
 	rm -f $(NET_PEX_DIR)/pex_$(CELL).tcl
-	python3 $(SCRIPTS_DIR)/check_pex_ports.py $(NET_PEX_DIR)/$(CELL)_magic_pex_$(EXT_MODE).spice
+	python3 $(SCRIPTS_DIR)/check_pex_ports.py $(_PEX_OPEN_OPT) $(NET_PEX_DIR)/$(CELL)_magic_pex_$(EXT_MODE).spice
 	@# full-RC only: compare the connections with the C-coupled netlist of the same cell, which
 	@# regression extracts first (magic-pex2 runs before magic-pex3)
 	@if [ "$(EXT_MODE)" = "3" ]; then \

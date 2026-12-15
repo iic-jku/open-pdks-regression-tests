@@ -155,6 +155,14 @@ In these cells a P-well lies isolated inside a DNWELL: the LVPWELL of the NMOS i
 
 In `gf180_combined` and `gf180_combined_cmim_ontop` seven device terminals share an internal net, the node `w_616_616#` of the C-coupled netlist (the base of the NPN, a source/drain terminal of `nfet_03v3`, `nfet_05v0`, `nfet_06v0_nvt` and `pfet_05v0`, and one terminal of each of the two diodes). In the full-RC netlist of `magic-pex3` this net reaches VSS through resistors. Every port keeps an element, so only `scripts/check_pex_modes.py` reports it. Both cells contain `gf180_dnwell_nmos` and `gf180_npn_00p54x02p00`. Whether the short runs through one of their isolated P-wells is not tested.
 
+## kpex does not connect Metal4 to the Via4 under the top metal
+
+`KNOWN_FAILS` entries: `gf180_ind_mres:klayout-pex1`, `gf180_ind_mres:klayout-pex2`, `gf180_ind_mres:klayout-pex3`, `gf180_ind_mres_swap:klayout-pex1`, `gf180_ind_mres_swap:klayout-pex2`, `gf180_ind_mres_swap:klayout-pex3`
+
+kpex extracts with its own copy of the KLayout LVS deck. The copy of kpex 0.15.0 (`pdk/gf180mcuD/libs.tech/kpex/rule_decks/general_connections.lvs`) lacks the line `connect(topmin1_metal, top_via_n_cap)`, which [gf180mcu_fd_pv#63](https://github.com/fossi-foundation/globalfoundries-pdk-libs-gf180mcu_fd_pv/pull/63) added to the deck of the PDK. The Metal5 coil and its Metal4 underpass therefore come out as two nets, `X$1 LB \$4 rm4` and `X$2 LA \$3 tm11k` in the C-coupled netlist of `gf180_ind_mres`, and LA and LB are not connected in a simulation. `scripts/check_pex_ports.py` fails the steps because nothing drives these two nodes while only capacitors reach SUB, which is no fault by itself in these cells.
+
+With the line added to kpex's copy, both resistors end on the same node in the C-coupled and the full-RC netlist (tested outside the regression). Magic PEX keeps the coil on one net.
+
 ## Magic DRC does not check NAT.6
 
 `KNOWN_FALSE_PASSES` entry: `gf180_nfet_06v0_nvt_ring_nat:magic-drc`
