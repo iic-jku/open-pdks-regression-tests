@@ -20,9 +20,15 @@ The IHP rule is "NBL.d: Min. PWell width between nBuLay and NWell (different net
 
 ## Magic DRC reports nmosi.b and nmosi.d on every `isolbox`
 
-`KNOWN_FAILS` entries: `sg13_dnwell_inv:magic-drc`, `sg13_dnwell_nmos:magic-drc`, `sg13_dnwell_nmos_hier:magic-drc`
+`KNOWN_FAILS` entries: `sg13_dnwell_inv:magic-drc`, `sg13_dnwell_nmos:magic-drc`, `sg13_dnwell_nmos_hier:magic-drc`, `sg13_dnwell_stack_hier:magic-drc`
 
 Magic reads the NWell of the IHP `isolbox` PCell as its own type `isolbox`. The derived layers Magic uses for the nmosi rules (`style drc` in the cifout rules, starting with `pwell_in_dnwell = dnwell and-not nwell`) only count `nwell`, so the whole NWell ring around the isolated PWell is reported as missing (`N-well overlap of deep N-well < 0.62um inside (nmosi.d)`), and nmosi.b fires along the same ring. Other Magic rules do list `nwell,isolbox` together. In these cells the ring overlaps the nBuLay by 0.65 um (nmosi.d asks for 0.62), and KLayout DRC with the extra rules reports no nmosi violation.
+
+## KLayout LVS makes an isolated PWell on an internal net a subcircuit pin
+
+`KNOWN_FAILS` entry: `sg13_dnwell_stack_hier:klayout-lvs`
+
+In the subcell `sg13_dnwell_stack` the isolated PWell of the `isolbox` NMOS is the internal node between the drain of `sg13_lv_nmos_tap` and the source of the isolated NMOS, which is tied to its bulk. It is no port in the schematic. KLayout LVS in deep mode still extracts it as an extra pin of `sg13_dnwell_stack` and passes it up through `sg13_dnwell_stack_pair` to the top cell, where it ends on a net with nothing else on it (IHP-Open-PDK#1428). With `sg13_dnwell_stack_pair` itself as the top cell LVS matches, so the cell places the pair one level below the top, where LVS fails with `No equivalent pin $5 from netlist found in reference netlist` on `sg13_dnwell_stack`. The layout is right otherwise: a schematic that adds the isolated PWell as a sixth pin of `sg13_dnwell_stack` and passes it up through the pair matches. Magic + Netgen LVS compares the flattened layout and passes.
 
 ## Magic DRC does not check contacts in substrate taps
 

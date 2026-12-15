@@ -1,0 +1,38 @@
+v {xschem version=3.4.8RC file_version=1.3}
+G {}
+K {type=subcircuit
+format="@name @pinlist @symname"
+spectre_format="@name ( @pinlist ) @symname"
+template="name=x1"
+}
+V {}
+S {}
+F {}
+E {}
+L 4 0 0 200 0 {}
+L 4 200 0 200 -160 {}
+L 4 200 -160 0 -160 {}
+L 4 0 -160 0 0 {}
+L 7 200 -140 220 -140 {}
+L 7 200 -60 220 -60 {}
+L 7 -20 -80 0 -80 {}
+L 7 200 -100 220 -100 {}
+L 7 200 -20 220 -20 {}
+L 7 100 -180 100 -160 {}
+L 7 100 0 100 20 {}
+B 5 217.5 -142.5 222.5 -137.5 {name=OUT1 dir=inout pinnumber=1}
+B 5 217.5 -62.5 222.5 -57.5 {name=OUT2 dir=inout pinnumber=2}
+B 5 -22.5 -82.5 -17.5 -77.5 {name=G dir=inout pinnumber=3}
+B 5 217.5 -102.5 222.5 -97.5 {name=IN1 dir=inout pinnumber=4}
+B 5 217.5 -22.5 222.5 -17.5 {name=IN2 dir=inout pinnumber=5}
+B 5 97.5 -182.5 102.5 -177.5 {name=VDD dir=inout pinnumber=6}
+B 5 97.5 17.5 102.5 22.5 {name=VSS dir=inout pinnumber=7}
+T {@symname} 100 -86 0 0 0.2 0.2 {hcenter=true}
+T {@name} 0 -186 0 0 0.2 0.2 {}
+T {OUT1} 196 -146 0 1 0.2 0.2 {}
+T {OUT2} 196 -66 0 1 0.2 0.2 {}
+T {G} 4 -86 0 0 0.2 0.2 {}
+T {IN1} 196 -106 0 1 0.2 0.2 {}
+T {IN2} 196 -26 0 1 0.2 0.2 {}
+T {VDD} 100 -156 0 0 0.2 0.2 {hcenter=true}
+T {VSS} 100 -16 0 0 0.2 0.2 {hcenter=true}
