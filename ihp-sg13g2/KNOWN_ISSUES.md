@@ -46,14 +46,6 @@ Magic extracts every metal resistor as an ideal resistor without a model (`devic
 
 No list entry. `klayout-drc` runs at `DRC_LEVEL=macro`, which leaves out the IHP extra rules in `sg13g2_maximal.drc`, and nmosi.c is one of them, so the step passes `sg13_dnwell_inv_nmosi_c` legitimately (see [EXPECTED_FAILS.md](EXPECTED_FAILS.md)). With the extra rules (`DRC_LEVEL=regular`) KLayout would still miss it: the deck measures nmosi.c only against `NWell.with_holes`, the isolation ring, not against an NWell inside it, and reports `nmosi.c: 0 error(s)`. Should the regression ever run the extra rules, the step belongs in `KNOWN_FALSE_PASSES`. gdscheck, whose `core` suite includes the extra rules, reports nmosi.c on the cell, so `sg13_dnwell_inv_nmosi_c:gdscheck-drc` is an `EXPECTED_FAILS` entry.
 
-## Magic DRC reports an unrelated diffusion error on `npn13G2L` and `npn13G2V`
-
-`KNOWN_FAILS` entries: `sg13_npn13G2l:magic-drc`, `sg13_npn13G2v:magic-drc`
-
-Magic reports `No unrelated diffusion or well may exist in the NPN area ()` once on each cell (`4.640um 2.820um 5.300um 4.380um` in `sg13_npn13G2l`, `4.635um 2.820um 5.040um 4.380um` in `sg13_npn13G2v`), which is the right collector `Activ` finger of the PDK PCell. Magic flags only the right collector finger, never the left one. `libs.tech/magic/ihp-sg13g2-cifout.tech` derives `illegal_type_in_npn` as `trans` grown by 0.10 um outside `npnactive` (`npn` grown by 0.01 um, `bloat-all` over `(*ndiff,nemit)/a`) intersected with `alldiff,difffill,npn,nwell,dnwell`, and flags that collector finger. KLayout DRC and gdscheck DRC pass both cells, and Magic DRC passes `sg13_npn13G2`.
-
-Upstream: [iic-jku/IHP-Open-PDK#68](https://github.com/iic-jku/IHP-Open-PDK/issues/68)
-
 ## Magic + Netgen LVS fails on the NPN HBTs
 
 `KNOWN_FAILS` entries: `sg13_npn13G2:magic-lvs`, `sg13_npn13G2l:magic-lvs`, `sg13_npn13G2v:magic-lvs`
