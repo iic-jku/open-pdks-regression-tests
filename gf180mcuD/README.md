@@ -338,7 +338,7 @@ The layouts come from [../scripts/gen_lvsres_cells.py](../scripts/gen_lvsres_cel
 **Combined test cells**
 
 - `gf180_combined` (KNOWN FAIL: Magic DRC, Magic full-RC PEX, see [KNOWN_ISSUES.md](KNOWN_ISSUES.md)): 15 of the cells above as instances (the two diodes with `la = 0.565`, see [FINDINGS.md](FINDINGS.md)) and a 46 x 46 um MIM capacitor beside them, 16 devices on VDD, VSS and G, after `sg13_combined`
-- `gf180_combined_cmim_ontop` (KNOWN FAIL: KLayout LVS, Magic DRC, Magic full-RC PEX, see [KNOWN_ISSUES.md](KNOWN_ISSUES.md)): the same with the MIM capacitor over all devices, after `sg13_combined_cmim_ontop`. KLayout PEX passes, up to kpex 0.15.0 with a broken netlist, the Via2 and Via3 under the MIM are missing
+- `gf180_combined_cmim_ontop` (KNOWN FAIL: KLayout LVS, Magic DRC, Magic full-RC PEX, see [KNOWN_ISSUES.md](KNOWN_ISSUES.md)): the same with the MIM capacitor over all devices, after `sg13_combined_cmim_ontop`. KLayout PEX passes, but its netlist lacks the NPN under the MIM, and up to kpex 0.15.0 also the Via2 and Via3 under it
 - `gf180_short1` (PASS): 3.3 V and 6 V NMOS and PMOS with every terminal on VDD
 
 ### Devices without a cell
