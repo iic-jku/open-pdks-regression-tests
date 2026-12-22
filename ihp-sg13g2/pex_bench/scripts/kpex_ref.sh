@@ -12,9 +12,9 @@ for job in "capsub_m1 0.5" "capsub_m2 0.5" "overlap_m1_m2 0.5" "capsub_m1 0.2"; 
 	[ -f "$d/done" ] && continue
 	mkdir -p "$d"
 	/usr/bin/time -f "%e" -o "$d/secs" \
-	kpex --pdk ihp-sg13g2 --cell "$cell" --gds "layout/$cell.gds" --fastercap \
-		--delaunay_amax "$amax" --delaunay_b 0.5 --tolerance 0.01 \
-		--out_dir "$d" --out_spice "$d/out.spice" > "$d/log" 2>&1
+	kpex extract --pdk ihp-sg13g2 --cell "$cell" --layout "layout/$cell.gds" --fastercap \
+		--delaunay-amax "$amax" --delaunay-b 0.5 --tolerance 0.01 \
+		--out-dir "$d" --out-netlist "$d/out.spice" > "$d/log" 2>&1
 	echo $? > "$d/done"
 	printf '%-22s amax=%-5s exit=%s\n' "$cell" "$amax" "$(cat "$d/done")"
 done

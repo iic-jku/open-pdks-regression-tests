@@ -6,7 +6,7 @@ Every bench (`<pdk>/pex_bench/`) files the FasterCap solves of its comparison ce
 
 Two knobs, because there are two independent discretisations:
 
-- `--delaunay_amax` is the **KLayout-side** triangulation: the largest triangle, in um^2, that KLayout may hand to FasterCap as a panel. kpex's default of 50 is far too coarse for sub-micron gaps. `make pex-bench FASTERCAP=1` uses 2 (`KPEX_AMAX`), the committed sets go down to 0.1.
+- `--delaunay-amax` is the **KLayout-side** triangulation: the largest triangle, in um^2, that KLayout may hand to FasterCap as a panel. kpex's default of 50 is far too coarse for sub-micron gaps. `make pex-bench FASTERCAP=1` uses 2 (`KPEX_AMAX`), the committed sets go down to 0.1.
 - `--tolerance` is **FasterCap's own** stopping criterion. FasterCap runs in auto mode (`-a<tolerance>`): it solves the panels, prints a capacitance matrix, reports "Automatically increasing the refinement parameters", solves again, and repeats until two successive matrices agree within the tolerance. So the tolerance moves the answer as much as the triangulation does: at `amax 0.5` the `ihp-sg13g2` sidewall coupling shifted 2 % across tolerance 0.05, 0.01 and 0.005 in the 2026-09 study.
 
 The chain from geometry to the number in tables F to I:

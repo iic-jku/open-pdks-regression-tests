@@ -24,7 +24,7 @@ THRESHOLD ?= 0
 MINRES ?= 0
 MINDELAY ?= 0
 
-# kpex FasterCap triangulation (--delaunay_amax, um^2) and auto tolerance (-a).
+# kpex FasterCap triangulation (--delaunay-amax, um^2) and auto tolerance (-a).
 # 50 is kpex's default and far too coarse for sub-micron gaps. 2 is the bench default, 0.1 is
 # where the sidewall sweep converged. FasterCap's -m is overridden by -a, so --mesh does nothing.
 KPEX_AMAX ?= 2
@@ -141,7 +141,7 @@ pex-bench-2.5d: check-pdk ## Extract the comparison cells with the kpex 2.5D eng
 	done; \
 	for cell in $(KPEX_CELLS); do \
 		d=$(KPEX_DIR)/2.5D/$$cell; mkdir -p $$d; \
-		if kpex --pdk $(PDK) --cell $$cell --gds $(LAY_DIR)/$$cell.gds --2.5D --out_dir $$d --out_spice $$d/out.spice > $$d/log 2>&1; then \
+		if kpex extract --pdk $(PDK) --cell $$cell --layout $(LAY_DIR)/$$cell.gds --2.5D --out-dir $$d --out-netlist $$d/out.spice > $$d/log 2>&1; then \
 			rm -rf $$d/.kpex_cache; \
 			echo "[KPEX 2.5D] $$cell: $$(grep -h '^Cext_1 ' $$d/out.spice | awk '{print $$2, $$3, $$4}')"; \
 			case " $(KPEX_KNOWN_FAILS) " in *" $$cell "*) xpass="$$xpass $$cell" ;; esac; \
@@ -167,10 +167,10 @@ pex-bench-fastercap: check-pdk ## Field-solve the comparison cells with kpex Fas
 	@rm -f $(LAY_DIR)/*_extracted.cir $(MAKEFILE_DIR)/../*_extracted.cir 2>/dev/null || true
 	@for cell in $(KPEX_CELLS); do \
 		d=$(KPEX_DIR)/fastercap/$${cell}_a$(KPEX_AMAX); mkdir -p $$d; \
-		kpex --pdk $(PDK) --cell $$cell --gds $(LAY_DIR)/$$cell.gds --fastercap \
-			--delaunay_amax $(KPEX_AMAX) --delaunay_b 0.5 --tolerance $(KPEX_TOL) \
+		kpex extract --pdk $(PDK) --cell $$cell --layout $(LAY_DIR)/$$cell.gds --fastercap \
+			--delaunay-amax $(KPEX_AMAX) --delaunay-b 0.5 --tolerance $(KPEX_TOL) \
 			$(if $(KPEX_THREADS),--threads $(KPEX_THREADS),) \
-			--out_dir $$d --out_spice $$d/out.spice > $$d/log 2>&1 || { echo "[FASTERCAP] FAILED $$cell, see $$d/log"; exit 1; }; \
+			--out-dir $$d --out-netlist $$d/out.spice > $$d/log 2>&1 || { echo "[FASTERCAP] FAILED $$cell, see $$d/log"; exit 1; }; \
 		find $$d -type d \( -name FasterCap_Input_Files -o -name Geometries -o -name .kpex_cache \) -prune -exec rm -rf {} + 2>/dev/null; \
 		python3 $(SCRIPTS)/read_kpex.py $$d | sed 's/^/[FASTERCAP] /'; \
 	done
