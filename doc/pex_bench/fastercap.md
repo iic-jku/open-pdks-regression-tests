@@ -95,7 +95,7 @@ What that means for the committed values:
 
 ## Running kpex FasterCap correctly
 
-`--mesh` has no effect: kpex calls FasterCap in auto mode (`-a<tolerance>`), and FasterCap prints "Auto option overrides all other Manual settings". kpex 0.12.0 marks the option deprecated for that reason. The knobs that matter are `--delaunay_amax` and `--tolerance`.
+`--mesh` has no effect: kpex calls FasterCap in auto mode (`-a<tolerance>`), and FasterCap prints "Auto option overrides all other Manual settings". kpex 0.12.0 marks the option deprecated for that reason. The knobs that matter are `--delaunay-amax` and `--tolerance`.
 
 The raw-matrix asymmetry, which `read_kpex.py` reports weighted by magnitude and thresholded at 0.1 fF, estimates the numerical error of a solve, not its distance from convergence, which the mesh step of a ladder gives. Below 0.2 % a solve has settled. Above it `make_fastercap_expected.sh` lists the solve as not settled in `PROVENANCE.md` and the bench reports mark its row. Above 5 % a solve is not quotable: the reports grey the row out, `PROVENANCE.md` lists it as such, and `--refresh` refuses the set. At amax 2 most plates sit between 0.2 and 0.9 %, the thin `sky130A` `li1` plates higher (`capsub_li1` 3.58 %, `overlap_li1_m1` 1.86 %).
 

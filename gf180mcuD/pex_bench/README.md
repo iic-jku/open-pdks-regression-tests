@@ -94,7 +94,7 @@ The geometry was carried over from `ihp-sg13g2` unchanged and is not DRC clean f
 
 ## FasterCap references
 
-`expected/fastercap/` holds the matrices that `scripts/make_fastercap_expected.sh` in the repository root solved for this bench, with a `PROVENANCE.md` that records the tool versions, the date, the triangulation and tolerance, and the cells that did not converge. `compare_engines.py` takes per cell the finest filed solve, so the FasterCap column needs no field solve on every run, and `read_kpex.py <dir>` reads one of them. What is in those files, how the numbers come about and how to choose `--delaunay_amax` and `--tolerance` is written up once in [doc/pex_bench/fastercap.md](../../doc/pex_bench/fastercap.md).
+`expected/fastercap/` holds the matrices that `scripts/make_fastercap_expected.sh` in the repository root solved for this bench, with a `PROVENANCE.md` that records the tool versions, the date, the triangulation and tolerance, and the cells that did not converge. `compare_engines.py` takes per cell the finest filed solve, so the FasterCap column needs no field solve on every run, and `read_kpex.py <dir>` reads one of them. What is in those files, how the numbers come about and how to choose `--delaunay-amax` and `--tolerance` is written up once in [doc/pex_bench/fastercap.md](../../doc/pex_bench/fastercap.md).
 
 ## Notes for anyone extending this
 
