@@ -16,7 +16,7 @@ REQUIRED_PDK := gf180mcuD
 # Override with: make <target> CELL=<cellname>
 CELL ?= gf180_nfet_03v3_tap
 
-# sak-lvs.sh -k runs the gf180mcuD KLayout deck directly, which writes <cell>.cir, not <cell>_extracted.cir
+# sak-lvs.sh --engine klayout runs the gf180mcuD KLayout deck directly, which writes <cell>.cir, not <cell>_extracted.cir
 # like the IHP wrappers do.
 KLAYOUT_EXT_CIR = $(CELL).cir
 

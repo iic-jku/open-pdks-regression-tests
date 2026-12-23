@@ -90,60 +90,60 @@ endif
 # Override with: make <target> EXT_MODE=<1|2|3>
 EXT_MODE ?= 1
 
-# capacitance threshold of magic-pex in fF, smaller capacitors are left out of the netlist (sak-pex.sh -c, used in every EXT_MODE, default: 0.01 = 10 aF)
+# capacitance threshold of magic-pex in fF, smaller capacitors are left out of the netlist (sak-pex.sh --cap-threshold, used in every EXT_MODE, default: 0.01 = 10 aF)
 # Override with: make <target> CTHRESH=<fF>
 CTHRESH ?= 0.01
 
-# full-RC extresist threshold in mOhm (sak-pex.sh -t, only used in EXT_MODE=3; default: 10000 = 10 Ohm)
+# full-RC extresist threshold in mOhm (sak-pex.sh --res-threshold, only used in EXT_MODE=3; default: 10000 = 10 Ohm)
 # Override with: make <target> THRESHOLD=<mOhm>
 THRESHOLD ?= 10000
 
-# full-RC extresist minres in mOhm (sak-pex.sh -r, only used in EXT_MODE=3; default: 1000 = 1 Ohm)
+# full-RC extresist minres in mOhm (sak-pex.sh --min-res, only used in EXT_MODE=3; default: 1000 = 1 Ohm)
 # Override with: make <target> MINRES=<mOhm>
 MINRES ?= 1000
 
-# full-RC extresist mindelay in ps (sak-pex.sh -y, only used in EXT_MODE=3; default: 1; 0 = gate by resistance)
+# full-RC extresist mindelay in ps (sak-pex.sh --min-delay, only used in EXT_MODE=3; default: 1; 0 = gate by resistance)
 # Override with: make <target> MINDELAY=<ps>
 MINDELAY ?= 1
 
-# KLayout/gdscheck DRC level: precheck, macro, or regular (sak-drc.sh -l, only used by klayout-drc and gdscheck-drc; default: macro)
+# KLayout/gdscheck DRC level: precheck, macro, or regular (sak-drc.sh --level, only used by klayout-drc and gdscheck-drc; default: macro)
 # Override with: make <target> DRC_LEVEL=<precheck|macro|regular>
 DRC_LEVEL ?= macro
 
-# gdscheck suite, replaces the one DRC_LEVEL selects (sak-drc.sh -s, only used by gdscheck-drc; default: empty = precheck runs precheck, macro core, regular main, on gf180mcuD precheck and macro run core)
+# gdscheck suite, replaces the one DRC_LEVEL selects (sak-drc.sh --suite, only used by gdscheck-drc; default: empty = precheck runs precheck, macro core, regular main, on gf180mcuD precheck and macro run core)
 # Override with: make <target> GDSCHECK_SUITE=<precheck|core|main|density|antenna|recommended>
 GDSCHECK_SUITE ?=
 
-# gdscheck rule decks instead of a suite, comma-separated (sak-drc.sh -D, only used by gdscheck-drc, not together with GDSCHECK_SUITE; default: empty = run the suite)
+# gdscheck rule decks instead of a suite, comma-separated (sak-drc.sh --decks, only used by gdscheck-drc, not together with GDSCHECK_SUITE; default: empty = run the suite)
 # Override with: make <target> GDSCHECK_DECKS=<deck>[,<deck>...]
 GDSCHECK_DECKS ?=
 
-# Parallel DRC jobs, the KLayout processes and gdscheck threads (sak-drc.sh -j, only used by klayout-drc and gdscheck-drc; default: empty = 4 KLayout processes or fewer, on sky130A one per rule deck, on gf180mcuD the threads of one KLayout process, gdscheck on every CPU)
+# Parallel DRC jobs, the KLayout processes and gdscheck threads (sak-drc.sh --jobs, only used by klayout-drc and gdscheck-drc; default: empty = 4 KLayout processes or fewer, on sky130A one per rule deck, on gf180mcuD the threads of one KLayout process, gdscheck on every CPU)
 # Override with: make <target> DRC_JOBS=<n>
 DRC_JOBS ?=
 
 # sak-drc.sh options for the three variables above, left out when empty so that the script defaults apply
-_GDSCHECK_SUITE_OPT = $(if $(GDSCHECK_SUITE),-s "$(GDSCHECK_SUITE)")
-_GDSCHECK_DECKS_OPT = $(if $(GDSCHECK_DECKS),-D "$(GDSCHECK_DECKS)")
-_DRC_JOBS_OPT = $(if $(DRC_JOBS),-j $(DRC_JOBS))
+_GDSCHECK_SUITE_OPT = $(if $(GDSCHECK_SUITE),--suite "$(GDSCHECK_SUITE)")
+_GDSCHECK_DECKS_OPT = $(if $(GDSCHECK_DECKS),--decks "$(GDSCHECK_DECKS)")
+_DRC_JOBS_OPT = $(if $(DRC_JOBS),--jobs $(DRC_JOBS))
 
 # Help texts of the three variables above, as they hold on the IHP PDKs. The gf180mcuD and sky130A Makefiles set their own.
 GDSCHECK_SUITE_HELP ?= precheck|core|main|density|antenna|recommended
 GDSCHECK_DECKS_HELP ?= activ,gatpoly
 DRC_JOBS_HELP ?= caps the KLayout DRC processes and sets the gdscheck threads (default: 4 KLayout processes or fewer, gdscheck on every CPU)
 
-# Port net that klayout-pex ties the substrate port of the kpex 2.5D netlist to (sak-pex.sh -g): sub! on the IHP PDKs, SUB on gf180mcuD, sky130_gnd on sky130A. Empty keeps the substrate port: the cells here name their bulk pin B, not VSS, and the port check accepts the extra port as long as elements connect to it.
+# Port net that klayout-pex ties the substrate port of the kpex 2.5D netlist to (sak-pex.sh --substrate-net): sub! on the IHP PDKs, SUB on gf180mcuD, sky130_gnd on sky130A. Empty keeps the substrate port: the cells here name their bulk pin B, not VSS, and the port check accepts the extra port as long as elements connect to it.
 # Override with: make klayout-pex PEX_SUB_NET=<net>
 PEX_SUB_NET ?=
 
-# Reduction of the full-RC netlist of klayout-pex (sak-pex.sh -R, only used in EXT_MODE=3; default: ticer): none, floating (merges the floating islands and removes the capacitor-only nodes) or ticer (floating plus TICER node elimination).
+# Reduction of the full-RC netlist of klayout-pex (sak-pex.sh --reduce, only used in EXT_MODE=3; default: ticer): none, floating (merges the floating islands and removes the capacitor-only nodes) or ticer (floating plus TICER node elimination).
 # Override with: make klayout-pex KPEX_REDUCE=<none|floating|ticer>
 KPEX_REDUCE ?= ticer
 
-# Cells whose klayout-pex keeps a device kpex has no model for, with its LVS class name as model (sak-pex.sh -u, kpex --unmapped-devices keep). Set per PDK in its Makefile, for devices the PDK has no model for: on every other cell such a device still stops kpex and fails the step.
+# Cells whose klayout-pex keeps a device kpex has no model for, with its LVS class name as model (sak-pex.sh --keep-unmapped, kpex --unmapped-devices keep). Set per PDK in its Makefile, for devices the PDK has no model for: on every other cell such a device still stops kpex and fails the step.
 # Override with: make klayout-pex KPEX_UNMAPPED_CELLS="<cell> ..."
 KPEX_UNMAPPED_CELLS ?=
-_KPEX_UNMAPPED_OPT = $(if $(filter $(CELL),$(KPEX_UNMAPPED_CELLS)),-u)
+_KPEX_UNMAPPED_OPT = $(if $(filter $(CELL),$(KPEX_UNMAPPED_CELLS)),--keep-unmapped)
 
 # Ports the layout of a cell leaves open on purpose, which the port check accepts without a device (check_pex_ports.py --open-port). Set per PDK in its Makefile, for cells broken on purpose: on every other cell such a port fails the PEX step when a device terminal hangs loose next to it.
 # Override with: make <magic-pex|klayout-pex> PEX_OPEN_PORTS="<cell>:<port> ..."
@@ -272,7 +272,7 @@ PARTIAL_RUN = $(if $(CELLS_LEFT_OUT)$(STEPS_LEFT_OUT),$(RUN_CELLS)$(comma) $(RUN
 # report, ...). make turns both into its own exit code 2, so every DRC and LVS target writes the
 # exit code of its sak script to <report dir>/<cell>.<step>.rc. A step that fails without that
 # file never reached the check, e.g. because the schematic could not be netlisted.
-# gdscheck-drc is a DRC step like the other two: sak-drc.sh -g exits with 1 on violations as well.
+# gdscheck-drc is a DRC step like the other two: sak-drc.sh --engine gdscheck exits with 1 on violations as well.
 #
 # Override with: make regression KNOWN_FAILS="<entry> ..." EXPECTED_FAILS="..." KNOWN_FALSE_PASSES="..."
 KNOWN_FAILS ?=
@@ -320,7 +320,7 @@ help: ## Show this help message
 	@echo 'DRC_JOBS $(DRC_JOBS_HELP).'
 	@echo 'PEX_SUB_NET defaults to empty, which keeps the substrate port of the kpex 2.5D netlist of klayout-pex. A port net ties the substrate port to that net.'
 	@echo 'KPEX_REDUCE defaults to ticer. Sets the RC network reduction of klayout-pex in EXT_MODE=3 (none|floating|ticer).'
-	@echo 'KPEX_UNMAPPED_CELLS lists the cells whose klayout-pex keeps a device kpex has no model for (sak-pex.sh -u), set per PDK (currently: $(or $(KPEX_UNMAPPED_CELLS),none)).'
+	@echo 'KPEX_UNMAPPED_CELLS lists the cells whose klayout-pex keeps a device kpex has no model for (sak-pex.sh --keep-unmapped), set per PDK (currently: $(or $(KPEX_UNMAPPED_CELLS),none)).'
 	@echo 'PEX_OPEN_PORTS lists the ports a layout leaves open on purpose, which the port check after magic-pex and klayout-pex accepts without a device, set per PDK (currently: $(or $(PEX_OPEN_PORTS),none)).'
 	@echo 'EV_PRECISION defaults to 5 significant digits for Xschem ev function.'
 	@echo 'SAK_DRC, SAK_LVS and SAK_PEX default to sak-drc.sh, sak-lvs.sh and sak-pex.sh on PATH. Point one at another copy to test that one, regression passes it on to every step.'
@@ -356,7 +356,7 @@ open: check-pdk ## Open the design files of this folder in the sak-open.py file 
 klayout-drc: check-pdk ## Run KLayout DRC of the CELL cell (usage: make klayout-drc [CELL=<cellname>] [DRC_LEVEL=<precheck|macro|regular>] [DRC_JOBS=<n>])
 	@rm -f $(call step_rc,$(DRC_RPT_DIR),klayout-drc)
 	mkdir -p $(DRC_RPT_DIR)
-	$(SAK_DRC) -d -k -l $(DRC_LEVEL) $(_DRC_JOBS_OPT) -w $(DRC_RPT_DIR) $(LAY_DIR)/$(CELL).gds; \
+	$(SAK_DRC) --debug --engine klayout --level $(DRC_LEVEL) $(_DRC_JOBS_OPT) --workdir $(DRC_RPT_DIR) $(LAY_DIR)/$(CELL).gds; \
 	rc=$$?; echo $$rc > $(call step_rc,$(DRC_RPT_DIR),klayout-drc); exit $$rc
 .PHONY: klayout-drc
 
@@ -367,14 +367,14 @@ magic-drc: check-pdk ## Run Magic DRC of the CELL cell (usage: make magic-drc [C
 	@# into its parents, so a pattern that matches the top cell ("*") loads it empty and every
 	@# check passes. On the regression cells, hierarchical Magic DRC finds the same errors as on a
 	@# copy flattened with Magic's "flatten" command.
-	$(SAK_DRC) -d -m -w $(DRC_RPT_DIR) $(LAY_DIR)/$(CELL).gds; \
+	$(SAK_DRC) --debug --engine magic --workdir $(DRC_RPT_DIR) $(LAY_DIR)/$(CELL).gds; \
 	rc=$$?; echo $$rc > $(call step_rc,$(DRC_RPT_DIR),magic-drc); exit $$rc
 .PHONY: magic-drc
 
 gdscheck-drc: check-pdk ## Run gdscheck DRC of the CELL cell (usage: make gdscheck-drc [CELL=<cellname>] [DRC_LEVEL=<precheck|macro|regular>] [GDSCHECK_SUITE=<suite>|GDSCHECK_DECKS=<decks>] [DRC_JOBS=<n>])
 	@rm -f $(call step_rc,$(DRC_RPT_DIR),gdscheck-drc)
 	mkdir -p $(DRC_RPT_DIR)
-	$(SAK_DRC) -d -g -l $(DRC_LEVEL) $(_GDSCHECK_SUITE_OPT) $(_GDSCHECK_DECKS_OPT) $(_DRC_JOBS_OPT) -w $(DRC_RPT_DIR) $(LAY_DIR)/$(CELL).gds; \
+	$(SAK_DRC) --debug --engine gdscheck --level $(DRC_LEVEL) $(_GDSCHECK_SUITE_OPT) $(_GDSCHECK_DECKS_OPT) $(_DRC_JOBS_OPT) --workdir $(DRC_RPT_DIR) $(LAY_DIR)/$(CELL).gds; \
 	rc=$$?; echo $$rc > $(call step_rc,$(DRC_RPT_DIR),gdscheck-drc); exit $$rc
 .PHONY: gdscheck-drc
 # ================================================================================================
@@ -405,7 +405,7 @@ klayout-lvs: check-pdk ## Run KLayout LVS of the CELL cell (usage: make klayout-
 	$(MAKE) klayout-lvs-netlist CELL=$(CELL)
 	mkdir -p $(LVS_RPT_DIR)
 	mkdir -p $(NET_LAY_DIR)
-	$(SAK_LVS) -d -k -w $(LVS_RPT_DIR) -s $(NET_SCH_DIR)/$(CELL)_klayout.cdl -l $(LAY_DIR)/$(CELL).gds -c $(CELL); \
+	$(SAK_LVS) --debug --engine klayout --workdir $(LVS_RPT_DIR) --schematic $(NET_SCH_DIR)/$(CELL)_klayout.cdl --layout $(LAY_DIR)/$(CELL).gds --cell $(CELL); \
 	rc=$$?; echo $$rc > $(call step_rc,$(LVS_RPT_DIR),klayout-lvs); exit $$rc
 	@ext="$(LVS_RPT_DIR)/$(CELL).klayout.lvs/$(KLAYOUT_EXT_CIR)"; \
 	if [ ! -f "$$ext" ]; then \
@@ -444,7 +444,7 @@ magic-lvs: check-pdk ## Run Magic + Netgen LVS of the CELL cell (usage: make mag
 	mkdir -p $(NET_LAY_DIR)
 	$(MAKE) magic-lvs-netlist CELL=$(CELL)
 	@# stdin from /dev/null, see magic-pex
-	$(SAK_LVS) -d -w $(LVS_RPT_DIR) -s $(NET_SCH_DIR)/$(CELL)_magic.spice -l $(LAY_DIR)/$(CELL).gds -c $(CELL) < /dev/null; \
+	$(SAK_LVS) --debug --workdir $(LVS_RPT_DIR) --schematic $(NET_SCH_DIR)/$(CELL)_magic.spice --layout $(LAY_DIR)/$(CELL).gds --cell $(CELL) < /dev/null; \
 	rc=$$?; echo $$rc > $(call step_rc,$(LVS_RPT_DIR),magic-lvs); exit $$rc
 	@ext="$(LVS_RPT_DIR)/$(CELL).magic.lvs/$(MAGIC_EXT_SPC)"; \
 	if [ ! -f "$$ext" ]; then \
@@ -461,9 +461,9 @@ magic-lvs: check-pdk ## Run Magic + Netgen LVS of the CELL cell (usage: make mag
 # PEX Targets
 klayout-pex: check-pdk ## Run Parasitic Extraction with the KPEX 2.5D engine of the CELL cell (usage: make klayout-pex [CELL=<cellname>] [EXT_MODE=<1|2|3>] [KPEX_REDUCE=<none|floating|ticer>] [PEX_SUB_NET=<net>] [KPEX_UNMAPPED_CELLS="<cell> ..."] [PEX_OPEN_PORTS="<cell>:<port> ..."])
 	mkdir -p $(NET_PEX_DIR)
-	@# No schematic for kpex (sak-pex.sh -S): its device check fails the full-RC extraction of every cell whose layout and schematic differ, which is what the LVS steps report.
+	@# No schematic for kpex (sak-pex.sh --schematic): its device check fails the full-RC extraction of every cell whose layout and schematic differ, which is what the LVS steps report.
 	@# A PEX step checks the extraction, not the cell.
-	$(SAK_PEX) -d -k -m $(EXT_MODE) -n $(CELL)_pex -R $(KPEX_REDUCE) -g "$(PEX_SUB_NET)" $(_KPEX_UNMAPPED_OPT) -w $(NET_PEX_DIR) $(LAY_DIR)/$(CELL).gds
+	$(SAK_PEX) --debug --engine kpex --mode $(EXT_MODE) --name $(CELL)_pex --reduce $(KPEX_REDUCE) --substrate-net "$(PEX_SUB_NET)" $(_KPEX_UNMAPPED_OPT) --workdir $(NET_PEX_DIR) $(LAY_DIR)/$(CELL).gds
 	mv $(NET_PEX_DIR)/$(CELL).pex.spice $(NET_PEX_DIR)/$(CELL)_klayout_pex_$(EXT_MODE).spice
 	python3 $(SCRIPTS_DIR)/check_pex_ports.py $(_PEX_OPEN_OPT) $(NET_PEX_DIR)/$(CELL)_klayout_pex_$(EXT_MODE).spice
 	@# full-RC only: compare the connections with the C-coupled netlist of the same cell, which regression extracts first (klayout-pex2 runs before klayout-pex3)
@@ -478,7 +478,7 @@ magic-pex: check-pdk ## Run Parasitic Extraction with Magic of the CELL cell (us
 	@# stdin from /dev/null: sak-pex.sh and sak-lvs.sh run Magic in the foreground, and a Magic that
 	@# crashes (sky130_pnp_05v5_W3p40L3p40, full-RC) leaves the terminal without echo. sak-drc.sh runs
 	@# Magic in the background, where stdin is /dev/null already.
-	$(SAK_PEX) -d -m $(EXT_MODE) -n $(CELL)_pex -c $(CTHRESH) -t $(THRESHOLD) -r $(MINRES) -y $(MINDELAY) -w $(NET_PEX_DIR) $(LAY_DIR)/$(CELL).gds < /dev/null
+	$(SAK_PEX) --debug --mode $(EXT_MODE) --name $(CELL)_pex --cap-threshold $(CTHRESH) --res-threshold $(THRESHOLD) --min-res $(MINRES) --min-delay $(MINDELAY) --workdir $(NET_PEX_DIR) $(LAY_DIR)/$(CELL).gds < /dev/null
 	mv $(NET_PEX_DIR)/$(CELL).pex.spice $(NET_PEX_DIR)/$(CELL)_magic_pex_$(EXT_MODE).spice
 	rm -f $(NET_PEX_DIR)/pex_$(CELL).tcl
 	python3 $(SCRIPTS_DIR)/check_pex_ports.py $(_PEX_OPEN_OPT) $(NET_PEX_DIR)/$(CELL)_magic_pex_$(EXT_MODE).spice

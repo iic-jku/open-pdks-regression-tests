@@ -49,7 +49,7 @@ Vias: `via1` to `via4` from m1 to m5 at 9000 mOhm/cut each, `via5` (TopVia1) m5-
 | kpex 2.5D | `kpex --2.5D` | a second implementation, reading the identical coefficients from `klayout_pex_protobuf/ihp-sg13g2_tech.pb.json` |
 | FasterCap | `kpex --fastercap` | a boundary-element field solve on the kpex process stack, which matches `sg13g2_for_EM.xs` |
 
-`make klayout-pex` runs the same kpex 2.5D engine through `sak-pex.sh -k`, so it gives the kpex 2.5D column of a single cell. The Magic engine of kpex (`kpex --magic`) is no further opinion: it drives Magic, and the coupling capacitors are bit-identical to `magic-pex`.
+`make klayout-pex` runs the same kpex 2.5D engine through `sak-pex.sh --engine kpex`, so it gives the kpex 2.5D column of a single cell. The Magic engine of kpex (`kpex --magic`) is no further opinion: it drives Magic, and the coupling capacitors are bit-identical to `magic-pex`.
 
 Where Magic and kpex 2.5D disagree, exactly one of them has a bug, and FasterCap arbitrates.
 

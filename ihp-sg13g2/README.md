@@ -30,7 +30,7 @@ make open OPEN_ARGS=--all     # also the generated netlists and reports
 
 Runs DRC on the GDS layout in `layout/`. All three flows use `sak-drc.sh` and write their reports into per-cell run folders: `verification/drc/<CELL>.magic.drc/` (Magic), `verification/drc/<CELL>.klayout.drc/` (KLayout, `.lyrdb`) and `verification/drc/<CELL>.gdscheck.drc/` (gdscheck, `.lyrdb`). The run folders are wiped at the start of each run, so they always reflect the latest run only.
 
-The `DRC_LEVEL` parameter selects the KLayout DRC level and the gdscheck suite (`sak-drc.sh -l`). It is ignored by `magic-drc`, since Magic has no selectable rule decks and always runs the full rule set compiled into the PDK's Magic tech file:
+The `DRC_LEVEL` parameter selects the KLayout DRC level and the gdscheck suite (`sak-drc.sh --level`). It is ignored by `magic-drc`, since Magic has no selectable rule decks and always runs the full rule set compiled into the PDK's Magic tech file:
 
 - `precheck` = the foundry precheck rule set and the pin checks (fast iteration)
 - `macro` = block-in-isolation sign-off: the full FEOL and BEOL rules with off-grid, angle, recommended and pin checks, without chip-level density, the extra rules and antenna (default)
@@ -49,7 +49,7 @@ For the IHP Open-PDK, `sak-drc.sh` passes `--precheck_drc --no_density --no_offg
 | Density (full-chip fill) | – | – | ✓ |
 | Antenna | – | – | ✓ |
 
-The `DRC_JOBS` parameter (`sak-drc.sh -j`) sets how many jobs one run uses at most. The default is 4, or the CPU count if lower, for KLayout and every CPU the container may use for gdscheck, which runs as one process with that many threads. Up to 4 jobs, `precheck` and `macro` run as one KLayout process with that many threads, and `regular` runs its four rule sets (main, extra rules, density and antenna) as parallel processes and writes the reports of the last three into the subfolders `maximal/`, `density/` and `antenna/` of the run folder. Above 4, `run_drc.py` splits the rule deck into its tables, one process each, and merges their reports into one. That only pays off for large layouts. On cells this small, more jobs change nothing.
+The `DRC_JOBS` parameter (`sak-drc.sh --jobs`) sets how many jobs one run uses at most. The default is 4, or the CPU count if lower, for KLayout and every CPU the container may use for gdscheck, which runs as one process with that many threads. Up to 4 jobs, `precheck` and `macro` run as one KLayout process with that many threads, and `regular` runs its four rule sets (main, extra rules, density and antenna) as parallel processes and writes the reports of the last three into the subfolders `maximal/`, `density/` and `antenna/` of the run folder. Above 4, `run_drc.py` splits the rule deck into its tables, one process each, and merges their reports into one. That only pays off for large layouts. On cells this small, more jobs change nothing.
 
 **KLayout DRC** runs a KLayout DRC at the selected `DRC_LEVEL`:
 
@@ -59,14 +59,14 @@ make klayout-drc CELL=sg13_lv_nmos_tap
 make klayout-drc CELL=sg13_lv_nmos_tap DRC_LEVEL=regular
 ```
 
-**Magic DRC** runs Magic's full DRC on the layout (`sak-drc.sh -m`), hierarchically and without flattening any cell. On these cells it finds the same errors as on a copy flattened with Magic's `flatten` command, and a `-f` pattern that matches the top cell would make Magic check an empty cell:
+**Magic DRC** runs Magic's full DRC on the layout (`sak-drc.sh --engine magic`), hierarchically and without flattening any cell. On these cells it finds the same errors as on a copy flattened with Magic's `flatten` command, and a `--flatten` pattern that matches the top cell would make Magic check an empty cell:
 
 ```sh
 make magic-drc
 make magic-drc CELL=sg13_lv_nmos_tap
 ```
 
-**gdscheck DRC** runs the standalone [gdscheck](https://github.com/aesc-silicon/gdscheck) engine (`sak-drc.sh -g`) at the selected `DRC_LEVEL`, `GDSCHECK_SUITE` or `GDSCHECK_DECKS`. The levels map onto its built-in suites: `precheck` runs `precheck` (which includes the density rules, so a single cell fails it), `macro` runs `core` (all geometric rules without density and antenna) and `regular` runs `main` (all rules). The `GDSCHECK_SUITE` parameter (`sak-drc.sh -s`) replaces this mapping and also reaches `density`, `antenna` and `recommended`. The `GDSCHECK_DECKS` parameter (`sak-drc.sh -D`) runs single rule decks instead, comma-separated, and `gdscheck list-decks --process ihp-sg13g2` lists them. The `core` suite includes the IHP extra rules of the `_maximal.drc` deck, which `klayout-drc` runs at `regular` only, so gdscheck can report a cell at `macro` that KLayout passes at that level (`Gat.c` in `sg13_lv_nmos_tap_gat_c`). The layer decks include their fill and density rules, so a deck run can fail on a rule that `macro` does not check:
+**gdscheck DRC** runs the standalone [gdscheck](https://github.com/aesc-silicon/gdscheck) engine (`sak-drc.sh --engine gdscheck`) at the selected `DRC_LEVEL`, `GDSCHECK_SUITE` or `GDSCHECK_DECKS`. The levels map onto its built-in suites: `precheck` runs `precheck` (which includes the density rules, so a single cell fails it), `macro` runs `core` (all geometric rules without density and antenna) and `regular` runs `main` (all rules). The `GDSCHECK_SUITE` parameter (`sak-drc.sh --suite`) replaces this mapping and also reaches `density`, `antenna` and `recommended`. The `GDSCHECK_DECKS` parameter (`sak-drc.sh --decks`) runs single rule decks instead, comma-separated, and `gdscheck list-decks --process ihp-sg13g2` lists them. The `core` suite includes the IHP extra rules of the `_maximal.drc` deck, which `klayout-drc` runs at `regular` only, so gdscheck can report a cell at `macro` that KLayout passes at that level (`Gat.c` in `sg13_lv_nmos_tap_gat_c`). The layer decks include their fill and density rules, so a deck run can fail on a rule that `macro` does not check:
 
 ```sh
 make gdscheck-drc
@@ -105,14 +105,14 @@ make magic-lvs-netlist EV_PRECISION=5
 
 Exports the schematic netlist from Xschem, then runs LVS. Compares the GDS layout in `layout/` against the schematic netlist in `netlist/schematic/`. Both flows use `sak-lvs.sh` and write their reports into per-cell run folders: `verification/lvs/<CELL>.magic.lvs/` (Magic + Netgen) and `verification/lvs/<CELL>.klayout.lvs/` (KLayout, `.lvsdb`). The run folders are wiped at the start of each run, so they always reflect the latest run only. The extracted layout netlist is moved to `netlist/layout/`.
 
-**KLayout LVS** uses `sak-lvs.sh` (KLayout mode `-k`), which wraps `run_lvs.py` from the IHP Open-PDK:
+**KLayout LVS** uses `sak-lvs.sh` (`--engine klayout`), which wraps `run_lvs.py` from the IHP Open-PDK:
 
 ```sh
 make klayout-lvs
 make klayout-lvs CELL=sg13_lv_nmos_tap
 ```
 
-**Magic + Netgen LVS** uses `sak-lvs.sh` (Magic + Netgen mode `-m`, the default), which extracts the layout netlist with Magic and compares it against the schematic netlist with Netgen, using the Netgen setup from the IHP Open-PDK:
+**Magic + Netgen LVS** uses `sak-lvs.sh` (`--engine magic`, the default), which extracts the layout netlist with Magic and compares it against the schematic netlist with Netgen, using the Netgen setup from the IHP Open-PDK:
 
 ```sh
 make magic-lvs
@@ -135,11 +135,11 @@ The `EXT_MODE` parameter selects the extraction mode:
 > [!NOTE]
 > For `klayout-pex`, `EXT_MODE=1` (C-decoupled) runs kpex in its mode `C`, which replaces each coupling capacitance by its full value from both nets to the substrate.
 
-The `.subckt` name in the extracted SPICE file is `<CELL>_pex`: both targets set it via the `sak-pex.sh` option `-n <CELL>_pex`.
+The `.subckt` name in the extracted SPICE file is `<CELL>_pex`: both targets set it via the `sak-pex.sh` option `--name <CELL>_pex`.
 
 After every extraction, `scripts/check_pex_ports.py` checks that each port of the netlist is connected to at least one element, and that a port which full-RC extraction splits into resistance fragments reaches one of them. It also fails a netlist in which a port reaches no device while nothing drives a device terminal on an internal net, the sign that the extraction lost a connection. A lost net that different terminals share, like the output of an inverter, looks like any internal net and is not found. `PEX_OPEN_PORTS` in the `Makefile` exempts a port that the layout leaves open on purpose (`sg13_lv_nmos_tap_open_g:G`). A netlist with a dangling port fails the target, since anything wired to that pin in a simulation would float. After a full-RC extraction (`EXT_MODE=3`), `scripts/check_pex_modes.py` compares the netlist with the C-coupled netlist of the same cell (`EXT_MODE=2`, which `make regression` extracts first): every device terminal has to reach the same ports, and no two ports that are separate nets in the C-coupled netlist may be joined through resistors. A port of several shorted pins, which kpex names `D|S` in its C-decoupled and C-coupled netlists and keeps as the pins D and S in the full-RC one, counts as both pins. It catches a short between pins, or a device terminal cut off from its pin, that the port check passes because other elements keep the pin connected. Without a C-coupled netlist, or with one older than the layout, it says so and does not compare. The extracted values themselves are checked by the PEX bench.
 
-**KLayout PEX** uses `sak-pex.sh -k`, which extracts with the 2.5D engine of `kpex`. It reads its coefficients from its own `ihp-sg13g2_tech.pb.json`, which is meant to match the Magic deck, so where the two disagree, one of them has a bug or a different coefficient, which the [PEX bench](#pex-bench) is there to find:
+**KLayout PEX** uses `sak-pex.sh --engine kpex`, which extracts with the 2.5D engine of `kpex`. It reads its coefficients from its own `ihp-sg13g2_tech.pb.json`, which is meant to match the Magic deck, so where the two disagree, one of them has a bug or a different coefficient, which the [PEX bench](#pex-bench) is there to find:
 
 ```sh
 make klayout-pex
@@ -152,9 +152,9 @@ On top of the extraction the target does four things:
 - It keeps MIM and MOM capacitors as devices with their models (`--blackbox y`), which kpex would otherwise replace by the extracted capacitance of their plates.
 - It reduces the full-RC netlist with TICER (`KPEX_REDUCE`, default `ticer`), which leaves far fewer elements and a faster simulation. `floating` only merges the floating islands and removes the capacitor-only nodes, `none` keeps every node.
 - It keeps the substrate port `sub!` of the 2.5D netlist (`PEX_SUB_NET`, empty by default): the cells here name their bulk pin `B`, not `VSS`, so there is no net to tie it to. `PEX_SUB_NET=<net>` ties it to that port of the cell, as the chip templates tie it to `VSS`.
-- It stops on a device kpex has no model for, except on the cells of `KPEX_UNMAPPED_CELLS`, where it keeps the device with its LVS class name as model (`sak-pex.sh -u`). The list holds the `lvsres` cells that have a resistor, so not `sg13_ind_lvsres_short`: the PDK has no SPICE model for the metal resistor, so kpex keeps it as `R$1 LA $4 0.0055 res_topmetal2 L=2U W=4U`. Their netlists check the extraction but do not simulate.
+- It stops on a device kpex has no model for, except on the cells of `KPEX_UNMAPPED_CELLS`, where it keeps the device with its LVS class name as model (`sak-pex.sh --keep-unmapped`). The list holds the `lvsres` cells that have a resistor, so not `sg13_ind_lvsres_short`: the PDK has no SPICE model for the metal resistor, so kpex keeps it as `R$1 LA $4 0.0055 res_topmetal2 L=2U W=4U`. Their netlists check the extraction but do not simulate.
 
-Unlike the chip templates, the target passes no schematic to kpex (`sak-pex.sh -S`): its device check would fail the full-RC extraction of every cell whose layout and schematic differ, which is what the LVS steps report. A PEX step checks the extraction, not the cell.
+Unlike the chip templates, the target passes no schematic to kpex (`sak-pex.sh --schematic`): its device check would fail the full-RC extraction of every cell whose layout and schematic differ, which is what the LVS steps report. A PEX step checks the extraction, not the cell.
 
 **Magic PEX** uses `sak-pex.sh`, which extracts the parasitics with Magic (C-decoupled, C-coupled, or full-RC):
 
@@ -164,15 +164,15 @@ make magic-pex CELL=sg13_lv_nmos_tap
 make magic-pex CELL=sg13_lv_nmos_tap EXT_MODE=3
 ```
 
-In every `EXT_MODE`, `magic-pex` leaves each parasitic capacitor below `CTHRESH` (`sak-pex.sh -c`, in fF, default `0.01` = 10 aF) out of the netlist. `CTHRESH=0.001` keeps every capacitor Magic can resolve, since it writes smaller ones as `0`, and a larger value gives a smaller netlist, for example `make magic-pex CTHRESH=0.1`.
+In every `EXT_MODE`, `magic-pex` leaves each parasitic capacitor below `CTHRESH` (`sak-pex.sh --cap-threshold`, in fF, default `0.01` = 10 aF) out of the netlist. `CTHRESH=0.001` keeps every capacitor Magic can resolve, since it writes smaller ones as `0`, and a larger value gives a smaller netlist, for example `make magic-pex CTHRESH=0.1`.
 
 For full-RC extraction (`EXT_MODE=3`), `magic-pex` additionally exposes the three `extresist` tuning parameters of `sak-pex.sh`. They are ignored in `EXT_MODE=1`/`2`.
 
 A full-RC extraction of a large layout would produce a resistor network far too large to simulate, and most of it would be wires so short that their resistance does not matter. The three parameters are the filters Magic applies to keep only the part of the network that is worth having. They run in this order:
 
-1. **`THRESHOLD`** (`-t`, in mOhm, default `10000` = 10 Ohm) decides **which nets are extracted at all**. Before doing any real work, Magic makes a quick end-to-end resistance guess for every net. The guess is deliberately pessimistic: it is an absolute worst case. Nets that stay below `THRESHOLD` even in that worst case cannot matter, so they are treated as ideal wires and skipped. This is the cheap first pass that removes the many short, low-resistance nets.
-2. **`MINDELAY`** (`-y`, in ps, default `1`) decides **which of the extracted nets are kept**. Because the guess above overestimates, Magic re-checks each net once it has been properly extracted and discards its resistor network again if the RC delay it adds stays below `MINDELAY`. Setting `MINDELAY=0` switches the delay criterion off and applies `THRESHOLD` a second time instead, now against the accurately extracted resistance rather than the initial guess.
-3. **`MINRES`** (`-r`, in mOhm, default `1000` = 1 Ohm) decides **how detailed the kept networks are**. Inside a net, neighbouring resistors below `MINRES` are merged as far as possible, which shrinks the network without changing its overall resistance much.
+1. **`THRESHOLD`** (`--res-threshold`, in mOhm, default `10000` = 10 Ohm) decides **which nets are extracted at all**. Before doing any real work, Magic makes a quick end-to-end resistance guess for every net. The guess is deliberately pessimistic: it is an absolute worst case. Nets that stay below `THRESHOLD` even in that worst case cannot matter, so they are treated as ideal wires and skipped. This is the cheap first pass that removes the many short, low-resistance nets.
+2. **`MINDELAY`** (`--min-delay`, in ps, default `1`) decides **which of the extracted nets are kept**. Because the guess above overestimates, Magic re-checks each net once it has been properly extracted and discards its resistor network again if the RC delay it adds stays below `MINDELAY`. Setting `MINDELAY=0` switches the delay criterion off and applies `THRESHOLD` a second time instead, now against the accurately extracted resistance rather than the initial guess.
+3. **`MINRES`** (`--min-res`, in mOhm, default `1000` = 1 Ohm) decides **how detailed the kept networks are**. Inside a net, neighbouring resistors below `MINRES` are merged as far as possible, which shrinks the network without changing its overall resistance much.
 
 In short: `THRESHOLD` and `MINDELAY` control *how many* nets carry parasitic resistance, while `MINRES` controls *how finely* each of them is modelled. Raising all three gives a smaller netlist that simulates faster with less detail. Lowering them gives a more accurate but considerably larger one.
 
@@ -260,13 +260,13 @@ The following tools and flows are checked:
 
 | Tool / flow | Where it is exercised |
 | --- | --- |
-| KLayout DRC (`sak-drc.sh -k`) | `klayout-drc` |
-| KLayout LVS (`sak-lvs.sh -k` → `run_lvs.py`) | `klayout-lvs` |
-| Magic DRC (`sak-drc.sh -m`) | `magic-drc` |
+| KLayout DRC (`sak-drc.sh --engine klayout`) | `klayout-drc` |
+| KLayout LVS (`sak-lvs.sh --engine klayout` → `run_lvs.py`) | `klayout-lvs` |
+| Magic DRC (`sak-drc.sh --engine magic`) | `magic-drc` |
 | Magic extract + Netgen LVS (`sak-lvs.sh`) | `magic-lvs` |
-| gdscheck DRC (`sak-drc.sh -g`) | `gdscheck-drc` |
+| gdscheck DRC (`sak-drc.sh --engine gdscheck`) | `gdscheck-drc` |
 | Magic PEX (`sak-pex.sh`, C-decoupled / C-coupled / full-RC), then the port check (`scripts/check_pex_ports.py`, for full-RC also `scripts/check_pex_modes.py`) | `magic-pex1` / `magic-pex2` / `magic-pex3` |
-| KLayout PEX (`sak-pex.sh -k`, the kpex 2.5D engine, C-decoupled / C-coupled / full-RC), then the same checks | `klayout-pex1` / `klayout-pex2` / `klayout-pex3` |
+| KLayout PEX (`sak-pex.sh --engine kpex`, the kpex 2.5D engine, C-decoupled / C-coupled / full-RC), then the same checks | `klayout-pex1` / `klayout-pex2` / `klayout-pex3` |
 
 ### Known failures
 

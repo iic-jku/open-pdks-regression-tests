@@ -95,7 +95,7 @@ def sakpex(tag, cell, *args):
     d = os.path.join(RUNS, tag)
     shutil.rmtree(d, ignore_errors=True)
     os.makedirs(d)
-    cmd = [SAK_PEX, *args, "-w", d, os.path.join(BENCH, "layout", cell + ".gds")]
+    cmd = [SAK_PEX, *args, "--workdir", d, os.path.join(BENCH, "layout", cell + ".gds")]
     with open(os.path.join(d, "log"), "w", encoding="utf-8") as log:
         subprocess.run(cmd, stdout=log, stderr=subprocess.STDOUT, cwd=BENCH)
     n = netlist(os.path.join(d, cell + ".pex.spice"))
@@ -167,10 +167,10 @@ def verdict(did, title, case, verdict_, values, note):
 def defect1():
     print("=== 1  full-RC adds every coupling capacitance to ground as well ===")
     cases = []
-    for cell, args in (("sidewall_m1_s0p2", ("-t", "0", "-r", "0", "-y", "0")),
-                       ("rc_tee_pair_m1", ("-t", "10000", "-r", "1000", "-y", "0"))):
-        m2 = sakpex("d1_%s_m2" % cell, cell, "-m", "2")
-        m3 = sakpex("d1_%s_m3" % cell, cell, "-m", "3", *args)
+    for cell, args in (("sidewall_m1_s0p2", ("--res-threshold", "0", "--min-res", "0", "--min-delay", "0")),
+                       ("rc_tee_pair_m1", ("--res-threshold", "10000", "--min-res", "1000", "--min-delay", "0"))):
+        m2 = sakpex("d1_%s_m2" % cell, cell, "--mode", "2")
+        m3 = sakpex("d1_%s_m3" % cell, cell, "--mode", "3", *args)
         if not (m2 and m3):
             return
         cc = coupling(m2[1])
@@ -198,8 +198,8 @@ def defect1():
 
 def defect2():
     print("=== 2  the shipped extresist defaults against a branched and an unbranched net ===")
-    ref = sakpex("d2_cross_open", "cross_m1", "-m", "3", "-t", "0", "-r", "0", "-y", "0")
-    dflt = sakpex("d2_cross_default", "cross_m1", "-m", "3")
+    ref = sakpex("d2_cross_open", "cross_m1", "--mode", "3", "--res-threshold", "0", "--min-res", "0", "--min-delay", "0")
+    dflt = sakpex("d2_cross_default", "cross_m1", "--mode", "3")
     if ref and dflt:
         used = {n.split(".")[0] for a, b, _ in dflt[2] for n in (a, b)}
         used |= {n.split(".")[0] for k in dflt[1] for n in k}
@@ -212,8 +212,8 @@ def defect2():
                 {"resistors_open": len(ref[2]), "resistors_default": len(dflt[2]), "ports_unconnected": lost},
                 "At the shipped defaults %d of %d resistors, %s." % (
                     len(dflt[2]), len(ref[2]), "unconnected ports " + ", ".join(lost) if lost else "every port connected"))
-    ref = sakpex("d2_long_open", "res_long_m1", "-m", "3", "-t", "0", "-r", "0", "-y", "0")
-    dflt = sakpex("d2_long_default", "res_long_m1", "-m", "3")
+    ref = sakpex("d2_long_open", "res_long_m1", "--mode", "3", "--res-threshold", "0", "--min-res", "0", "--min-delay", "0")
+    dflt = sakpex("d2_long_default", "res_long_m1", "--mode", "3")
     if ref and dflt:
         r_open = sum(r[2] for r in ref[2])
         print("  res_long_m1 open gates %d R, %.4f Ohm | shipped defaults %d R" % (len(ref[2]), r_open, len(dflt[2])))
@@ -227,10 +227,10 @@ def defect2():
 def defect3():
     print("=== 3  C-decoupled drops coupling instead of grounding it ===")
     cell = "sidewall_m1_s0p2"
-    m1 = sakpex("d3_m1", cell, "-m", "1")
-    m2 = sakpex("d3_m2", cell, "-m", "2")
+    m1 = sakpex("d3_m1", cell, "--mode", "1")
+    m2 = sakpex("d3_m2", cell, "--mode", "2")
     # the same 0.5 x 50 um Metal1 wire alone, 60 um from the plate of capsub_m1
-    lone = sakpex("d3_lone", "capsub_m1", "-m", "2")
+    lone = sakpex("d3_lone", "capsub_m1", "--mode", "2")
     if not (m1 and m2 and lone):
         return
     cc, sub2, sub1 = coupling(m2[1]), to_sub(m2[1]), to_sub(m1[1])
@@ -283,7 +283,7 @@ def defect5():
     m = re.search(r"^\s*defaultsidewall\s+allm1\s+metal1\s+(\S+)\s+(\S+)\s*$",
                   open(deck, encoding="utf-8").read(), re.M)
     k, off = float(m.group(1)), float(m.group(2))
-    n = sakpex("d5_m2", "sidewall_m1_s0p8", "-m", "2")
+    n = sakpex("d5_m2", "sidewall_m1_s0p8", "--mode", "2")
     if not n:
         return
     cc, formula = coupling(n[1]), k * 50 / (0.8 + off) * 1e-18
@@ -300,7 +300,7 @@ def defect6():
     print("=== 6  the halo model sends shielded plate-to-plate coupling to the substrate ===")
     lo, up = const("analyse.py", "OVER")[-1][0]
     cell = "overlap_%s_%s" % (lo, up)
-    n = sakpex("d6_m2", cell, "-m", "2")
+    n = sakpex("d6_m2", cell, "--mode", "2")
     if not n:
         return
     sub = to_sub(n[1])

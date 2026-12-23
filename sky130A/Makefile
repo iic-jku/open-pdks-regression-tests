@@ -22,7 +22,7 @@ GDSCHECK_STEP :=
 # make help: sky130A runs every KLayout rule deck as its own process.
 DRC_JOBS_HELP := caps the KLayout DRC processes running at once (default: one per rule deck)
 
-# Cells whose klayout-pex keeps a device kpex has no model for (sak-pex.sh -u): the PDK has no
+# Cells whose klayout-pex keeps a device kpex has no model for (sak-pex.sh --keep-unmapped): the PDK has no
 # model for the photodiode, so kpex would stop on it in every mode.
 KPEX_UNMAPPED_CELLS ?= sky130_photodiode
 

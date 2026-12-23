@@ -16,7 +16,7 @@ REQUIRED_PDK := ihp-sg13g2
 # Override with: make <target> CELL=<cellname>
 CELL ?= sg13_combined
 
-# Cells whose klayout-pex keeps a device kpex has no model for (sak-pex.sh -u): the PDK has no
+# Cells whose klayout-pex keeps a device kpex has no model for (sak-pex.sh --keep-unmapped): the PDK has no
 # SPICE model for the metal resistor lvsres, and kpex would stop on its LVS classes
 # (res_topmetal1, res_topmetal2) in every mode.
 KPEX_UNMAPPED_CELLS ?= sg13_ind_lvsres sg13_ind_lvsres_swap \

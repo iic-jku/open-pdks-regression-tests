@@ -101,7 +101,7 @@ Full-RC extraction with Magic (`magic-pex3`) loses the connection between a devi
 
 - `sky130_photodiode`: the anode of the extracted diode is the node `w_n338_n339#` (`D0 w_n338_n339# C ...`), which no resistor connects to the pin A. The C-coupled netlist has `D0 A C`.
 
-Why is not known. A simulation of this netlist would leave the anode floating. `scripts/check_pex_ports.py` fails the step, since only capacitors reach A. The comparison with the C-coupled netlist (`scripts/check_pex_modes.py`) finds it too, and no other cell here. kpex 2.5D keeps the anode on A in its full-RC netlist (`klayout-pex3`, with `sak-pex.sh -u` from `KPEX_UNMAPPED_CELLS`).
+Why is not known. A simulation of this netlist would leave the anode floating. `scripts/check_pex_ports.py` fails the step, since only capacitors reach A. The comparison with the C-coupled netlist (`scripts/check_pex_modes.py`) finds it too, and no other cell here. kpex 2.5D keeps the anode on A in its full-RC netlist (`klayout-pex3`, with `sak-pex.sh --keep-unmapped` from `KPEX_UNMAPPED_CELLS`).
 
 ## Magic + Netgen LVS: `VM` of the varactors is compared
 

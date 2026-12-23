@@ -35,7 +35,7 @@ make open OPEN_ARGS=--all     # also the generated netlists and reports
 
 Runs DRC on the GDS layout in `layout/`. Both flows use `sak-drc.sh`. KLayout writes its reports into `verification/drc/` (`<CELL>.klayout.drc.<deck>.xml`), Magic into the run folder `verification/drc/<CELL>.magic.drc/`. There is no gdscheck flow here: gdscheck 0.2.2 has no rule decks for `sky130A`, so the [Makefile](Makefile) leaves the `gdscheck-drc` step out of the regression, and `make gdscheck-drc` stops with `gdscheck DRC for sky130A not yet supported`.
 
-KLayout DRC runs the PDK's `sky130A_mr.drc` deck in a FEOL and a BEOL pass, plus separate pin/label, zero-area and density checks depending on `DRC_LEVEL` (`sak-drc.sh -l`). It is ignored by `magic-drc`, which always runs the full rule set of the PDK's Magic tech file:
+KLayout DRC runs the PDK's `sky130A_mr.drc` deck in a FEOL and a BEOL pass, plus separate pin/label, zero-area and density checks depending on `DRC_LEVEL` (`sak-drc.sh --level`). It is ignored by `magic-drc`, which always runs the full rule set of the PDK's Magic tech file:
 
 | Check | `precheck` | `macro` _(default)_ | `regular` |
 | --- | :---: | :---: | :---: |
@@ -45,7 +45,7 @@ KLayout DRC runs the PDK's `sky130A_mr.drc` deck in a FEOL and a BEOL pass, plus
 | Zero-area | – | ✓ | ✓ |
 | Density (`met_min_ca_density.lydrc`) | – | – | ✓ |
 
-The `DRC_JOBS` parameter (`sak-drc.sh -j`) caps how many KLayout processes run at once. `sky130A` runs every rule deck as its own process, 2 to 5 by level, and by default all of them start together, so a lower value only trades run time for RAM.
+The `DRC_JOBS` parameter (`sak-drc.sh --jobs`) caps how many KLayout processes run at once. `sky130A` runs every rule deck as its own process, 2 to 5 by level, and by default all of them start together, so a lower value only trades run time for RAM.
 
 **KLayout DRC** runs a KLayout DRC at the selected `DRC_LEVEL`:
 
@@ -55,7 +55,7 @@ make klayout-drc CELL=sky130_nfet_01v8_tap
 make klayout-drc CELL=sky130_nfet_01v8_tap DRC_LEVEL=regular
 ```
 
-**Magic DRC** runs Magic's full DRC on the layout (`sak-drc.sh -m`), hierarchically and without flattening any cell:
+**Magic DRC** runs Magic's full DRC on the layout (`sak-drc.sh --engine magic`), hierarchically and without flattening any cell:
 
 ```sh
 make magic-drc
@@ -81,13 +81,13 @@ make magic-lvs-netlist CELL=sky130_nfet_01v8_tap
 
 Exports the schematic netlist from Xschem, then runs LVS. Compares the GDS layout in `layout/` against the schematic netlist in `netlist/schematic/`. Both flows use `sak-lvs.sh` and write their reports into per-cell run folders: `verification/lvs/<CELL>.magic.lvs/` (Magic + Netgen) and `verification/lvs/<CELL>.klayout.lvs/` (KLayout, `.lvsdb`). The extracted layout netlist is moved to `netlist/layout/`.
 
-**KLayout LVS** uses `sak-lvs.sh` (KLayout mode `-k`), which runs the PDK's `sky130.lvs` deck directly rather than its `run_lvs.py` wrapper, with `run_mode=deep`, `convert_subckts=true`, `scale=true` and the deck's defaults otherwise. See the note at the top.
+**KLayout LVS** uses `sak-lvs.sh` (`--engine klayout`), which runs the PDK's `sky130.lvs` deck directly rather than its `run_lvs.py` wrapper, with `run_mode=deep`, `convert_subckts=true`, `scale=true` and the deck's defaults otherwise. See the note at the top.
 
 ```sh
 make klayout-lvs CELL=sky130_nfet_01v8_tap
 ```
 
-**Magic + Netgen LVS** uses `sak-lvs.sh` (Magic + Netgen mode `-m`, the default), which extracts the flattened layout with Magic and compares it against the schematic netlist with Netgen, using the Netgen setup from the `sky130A` Open-PDK:
+**Magic + Netgen LVS** uses `sak-lvs.sh` (`--engine magic`, the default), which extracts the flattened layout with Magic and compares it against the schematic netlist with Netgen, using the Netgen setup from the `sky130A` Open-PDK:
 
 ```sh
 make magic-lvs
@@ -102,7 +102,7 @@ The `EXT_MODE` parameter selects the extraction mode: `1` = C-decoupled (default
 
 After every extraction, `scripts/check_pex_ports.py` checks that each port of the netlist is connected to at least one element, and that a port which full-RC extraction splits into resistance fragments reaches one of them. It also fails a netlist in which a port reaches no device while nothing drives a device terminal on an internal net, the sign that the extraction lost a connection. A lost net that different terminals share, like the output of an inverter, looks like any internal net and is not found. `PEX_OPEN_PORTS` (empty here) exempts a port that the layout leaves open on purpose. After a full-RC extraction (`EXT_MODE=3`), `scripts/check_pex_modes.py` compares the netlist with the C-coupled netlist of the same cell (`EXT_MODE=2`, which `make regression` extracts first): every device terminal has to reach the same ports, and no two ports that are separate nets in the C-coupled netlist may be joined through resistors. A port of several shorted pins, which kpex names `D|S` in its C-decoupled and C-coupled netlists and keeps as the pins D and S in the full-RC one, counts as both pins. It catches a short between pins, or a device terminal cut off from its pin, that the port check passes because other elements keep the pin connected. Without a C-coupled netlist, or with one older than the layout, it says so and does not compare.
 
-**KLayout PEX** uses `sak-pex.sh -k`, the 2.5D engine of `kpex`, **Magic PEX** uses `sak-pex.sh`. `KPEX_REDUCE` (the full-RC reduction, default `ticer`), `PEX_SUB_NET` (the net the substrate port `sky130_gnd` is tied to, empty by default to keep the port), the capacitance threshold `CTHRESH` of `magic-pex` and its `extresist` parameters `THRESHOLD`, `MINRES` and `MINDELAY` work as described in [../ihp-sg13g2/README.md](../ihp-sg13g2/README.md), and as there `klayout-pex` passes no schematic to kpex. `KPEX_UNMAPPED_CELLS` in the `Makefile` lists `sky130_photodiode`: the PDK has no model for the photodiode, so `klayout-pex` passes `sak-pex.sh -u` on that cell and kpex keeps the diode with its LVS class name as model (`D$1 A C sky130_fd_pr__photodiode`). Its netlists check the extraction but do not simulate. On every other cell a device without a kpex model still stops the step. kpex puts every bulk and substrate terminal in the p-substrate on `sky130_gnd`, not on the drawn pin: in 24 cells (ten NMOS, three NPN, eleven resistors) the pin B or S is left without a device. To simulate such a cell, extract it with `PEX_SUB_NET=B` (or `S`), which puts the terminal on the pin.
+**KLayout PEX** uses `sak-pex.sh --engine kpex`, the 2.5D engine of `kpex`, **Magic PEX** uses `sak-pex.sh`. `KPEX_REDUCE` (the full-RC reduction, default `ticer`), `PEX_SUB_NET` (the net the substrate port `sky130_gnd` is tied to, empty by default to keep the port), the capacitance threshold `CTHRESH` of `magic-pex` and its `extresist` parameters `THRESHOLD`, `MINRES` and `MINDELAY` work as described in [../ihp-sg13g2/README.md](../ihp-sg13g2/README.md), and as there `klayout-pex` passes no schematic to kpex. `KPEX_UNMAPPED_CELLS` in the `Makefile` lists `sky130_photodiode`: the PDK has no model for the photodiode, so `klayout-pex` passes `sak-pex.sh --keep-unmapped` on that cell and kpex keeps the diode with its LVS class name as model (`D$1 A C sky130_fd_pr__photodiode`). Its netlists check the extraction but do not simulate. On every other cell a device without a kpex model still stops the step. kpex puts every bulk and substrate terminal in the p-substrate on `sky130_gnd`, not on the drawn pin: in 24 cells (ten NMOS, three NPN, eleven resistors) the pin B or S is left without a device. To simulate such a cell, extract it with `PEX_SUB_NET=B` (or `S`), which puts the terminal on the pin.
 
 ```sh
 make magic-pex CELL=sky130_nfet_01v8_tap EXT_MODE=3

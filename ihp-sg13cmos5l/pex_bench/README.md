@@ -60,7 +60,7 @@ Vias: `via1` m1-m2, `via2` m2-m3, `via3` m3-m4 at 9000 mOhm/cut each, `via4` m4-
 
 **Up to kpex 0.4.4 both kpex columns were empty in this PDK.** The kpex wheel shipped the `sg13cmos5l` LVS deck without the rule decks it `%include`s, so `create_lvsdb` failed before an engine was even chosen, and the bench declared `PEX_ENGINES := magic`. kpex 0.4.5 ships the complete deck. `PEX_ENGINES` lists `kpex25 fastercap` again, and `expected/results.json` holds the kpex 2.5D column, blessed with kpex 0.6.3 and re-blessed with kpex 0.12.0 and the first FasterCap references of this bench on 2026-12-01. Like the Magic column it pins what the tool produces, so the sidewall values carry the `ihp-sg13g2` coefficients described above.
 
-`make klayout-pex` runs the same kpex 2.5D engine through `sak-pex.sh -k`, so it gives the kpex 2.5D column of a single cell. The Magic engine of kpex (`kpex --magic`) is no further opinion: it drives Magic, and the coupling capacitors are bit-identical to `magic-pex`.
+`make klayout-pex` runs the same kpex 2.5D engine through `sak-pex.sh --engine kpex`, so it gives the kpex 2.5D column of a single cell. The Magic engine of kpex (`kpex --magic`) is no further opinion: it drives Magic, and the coupling capacitors are bit-identical to `magic-pex`.
 
 Where Magic and kpex 2.5D disagree, exactly one of them has a bug, and FasterCap arbitrates.
 
