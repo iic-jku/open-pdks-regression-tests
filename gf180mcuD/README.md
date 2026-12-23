@@ -314,9 +314,9 @@ The layouts are built from the `gf180mcu` KLayout PCells of the PDK, the BJTs fr
 
 The layouts come from [../scripts/gen_lvsres_cells.py](../scripts/gen_lvsres_cells.py), the generator of the `sg13_*_lvsres` cells of ihp-sg13g2. A metal resistor on each lead (`tm11k` on Metal5, `rm4` on Metal4) breaks the coil net, so that LVS can tell its pins apart.
 
-- `gf180_ind_mres` (KNOWN FAIL: KLayout PEX, see [KNOWN_ISSUES.md](KNOWN_ISSUES.md)): two-turn Metal5 spiral with a Metal4 underpass, a metal resistor on each lead
+- `gf180_ind_mres` (PASS): two-turn Metal5 spiral with a Metal4 underpass, a metal resistor on each lead. KLayout PEX needs kpex 0.16.3 or later
 - `gf180_ind_mres_short` (broken on purpose, EXPECTED FAIL: KLayout LVS, Magic + Netgen LVS, see [EXPECTED_FAILS.md](EXPECTED_FAILS.md)): no metal resistors, LA and LB shorted through the coil
-- `gf180_ind_mres_swap` (broken on purpose, EXPECTED FAIL: Magic + Netgen LVS, KNOWN FALSE PASS: KLayout LVS, KNOWN FAIL: KLayout PEX, see [EXPECTED_FAILS.md](EXPECTED_FAILS.md) and [KNOWN_ISSUES.md](KNOWN_ISSUES.md)): LA and LB labels swapped
+- `gf180_ind_mres_swap` (broken on purpose, EXPECTED FAIL: Magic + Netgen LVS, KNOWN FALSE PASS: KLayout LVS, see [EXPECTED_FAILS.md](EXPECTED_FAILS.md) and [KNOWN_ISSUES.md](KNOWN_ISSUES.md)): LA and LB labels swapped
 - `gf180_balun_mres` (PASS): stacked transformer, Metal5 primary, Metal4 secondary with centre tap
 - `gf180_balun_mres_swap` (broken on purpose, EXPECTED FAIL: Magic + Netgen LVS, KNOWN FALSE PASS: KLayout LVS, see [EXPECTED_FAILS.md](EXPECTED_FAILS.md)): S1 and CT labels swapped
 
@@ -338,7 +338,7 @@ The layouts come from [../scripts/gen_lvsres_cells.py](../scripts/gen_lvsres_cel
 **Combined test cells**
 
 - `gf180_combined` (KNOWN FAIL: Magic DRC, Magic full-RC PEX, see [KNOWN_ISSUES.md](KNOWN_ISSUES.md)): 15 of the cells above as instances (the two diodes with `la = 0.565`, see [FINDINGS.md](FINDINGS.md)) and a 46 x 46 um MIM capacitor beside them, 16 devices on VDD, VSS and G, after `sg13_combined`
-- `gf180_combined_cmim_ontop` (KNOWN FAIL: KLayout LVS, Magic DRC, Magic full-RC PEX, see [KNOWN_ISSUES.md](KNOWN_ISSUES.md)): the same with the MIM capacitor over all devices, after `sg13_combined_cmim_ontop`. KLayout PEX passes with a broken netlist, the Via2 and Via3 under the MIM are missing
+- `gf180_combined_cmim_ontop` (KNOWN FAIL: KLayout LVS, Magic DRC, Magic full-RC PEX, see [KNOWN_ISSUES.md](KNOWN_ISSUES.md)): the same with the MIM capacitor over all devices, after `sg13_combined_cmim_ontop`. KLayout PEX passes, but its netlist lacks the NPN under the MIM, and up to kpex 0.15.0 also the Via2 and Via3 under it
 - `gf180_short1` (PASS): 3.3 V and 6 V NMOS and PMOS with every terminal on VDD
 
 ### Devices without a cell

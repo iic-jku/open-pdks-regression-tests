@@ -54,9 +54,7 @@ KNOWN_FAILS ?= gf180_nfet_03v3_tap_nostrap:klayout-lvs gf180_cap_nmos_03v3_nofmt
 	gf180_npn_00p54x04p00:magic-pex3 \
 	gf180_npn_10p00x10p00:magic-pex3 \
 	gf180_combined:magic-pex3 \
-	gf180_combined_cmim_ontop:magic-pex3 \
-	gf180_ind_mres:klayout-pex1 gf180_ind_mres:klayout-pex2 gf180_ind_mres:klayout-pex3 \
-	gf180_ind_mres_swap:klayout-pex1 gf180_ind_mres_swap:klayout-pex2 gf180_ind_mres_swap:klayout-pex3
+	gf180_combined_cmim_ontop:magic-pex3
 EXPECTED_FAILS ?= gf180_nfet_06v0_nvt_ring_nat:klayout-drc gf180_nfet_06v0_nvt_ring_nat:gdscheck-drc \
 	gf180_cap_mim_2f0fF_via3:gdscheck-drc \
 	gf180_diode_nd2ps_03v3:magic-lvs gf180_diode_nd2ps_06v0:magic-lvs \
