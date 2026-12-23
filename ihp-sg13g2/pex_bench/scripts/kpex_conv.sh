@@ -5,7 +5,7 @@
 #
 # Mesh convergence for the kpex FasterCap engine.
 # FasterCap runs in auto mode (-a), which overrides -m and -d, so --mesh does nothing.
-# The knobs that bite are the KLayout-side triangulation (--delaunay_amax, --delaunay_b)
+# The knobs that bite are the KLayout-side triangulation (--delaunay-amax, --delaunay-b)
 # and the FasterCap auto tolerance (--tolerance).
 cd "$(dirname "$0")/.." || exit 1
 OUT=kpex_conv
@@ -18,9 +18,9 @@ run() {
 	[ -f "$d/done" ] && return 0
 	mkdir -p "$d"
 	/usr/bin/time -f "%e" -o "$d/secs" \
-	kpex --pdk ihp-sg13g2 --cell "$cell" --gds "layout/$cell.gds" --fastercap \
-		--delaunay_amax "$amax" --delaunay_b "$b" --tolerance "$tol" \
-		--out_dir "$d" --out_spice "$d/out.spice" > "$d/log" 2>&1
+	kpex extract --pdk ihp-sg13g2 --cell "$cell" --layout "layout/$cell.gds" --fastercap \
+		--delaunay-amax "$amax" --delaunay-b "$b" --tolerance "$tol" \
+		--out-dir "$d" --out-netlist "$d/out.spice" > "$d/log" 2>&1
 	echo $? > "$d/done"
 }
 

@@ -14,9 +14,9 @@ for tag in 0p4 1p6 3p2; do
 		[ -f "$d/done" ] && continue
 		mkdir -p "$d"
 		/usr/bin/time -f "%e" -o "$d/secs" \
-		kpex --pdk ihp-sg13g2 --cell "$cell" --gds "layout/$cell.gds" --fastercap \
-			--delaunay_amax "$amax" --delaunay_b 0.5 --tolerance 0.01 \
-			--out_dir "$d" --out_spice "$d/out.spice" > "$d/log" 2>&1
+		kpex extract --pdk ihp-sg13g2 --cell "$cell" --layout "layout/$cell.gds" --fastercap \
+			--delaunay-amax "$amax" --delaunay-b 0.5 --tolerance 0.01 \
+			--out-dir "$d" --out-netlist "$d/out.spice" > "$d/log" 2>&1
 		echo $? > "$d/done"
 		printf '%-24s amax=%-4s exit=%s\n' "$cell" "$amax" "$(cat "$d/done")"
 	done
@@ -27,9 +27,9 @@ for tag in 0p2 0p8; do
 	d=kpex_conv/${cell}_a0.1_b0.5_t0.01
 	[ -f "$d/done" ] && continue
 	mkdir -p "$d"
-	kpex --pdk ihp-sg13g2 --cell "$cell" --gds "layout/$cell.gds" --fastercap \
-		--delaunay_amax 0.1 --delaunay_b 0.5 --tolerance 0.01 \
-		--out_dir "$d" --out_spice "$d/out.spice" > "$d/log" 2>&1
+	kpex extract --pdk ihp-sg13g2 --cell "$cell" --layout "layout/$cell.gds" --fastercap \
+		--delaunay-amax 0.1 --delaunay-b 0.5 --tolerance 0.01 \
+		--out-dir "$d" --out-netlist "$d/out.spice" > "$d/log" 2>&1
 	echo $? > "$d/done"
 done
 echo "sidewall refinement done"

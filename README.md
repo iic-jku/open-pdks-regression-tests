@@ -16,7 +16,7 @@ Institute for Integrated Circuits and Quantum Computing, Johannes Kepler Univers
 > This repository requires the [IIC-OSIC-TOOLS](https://github.com/iic-jku/IIC-OSIC-TOOLS) container with tag `2027.01` or later. Until that tag is out, use the nightly image `ghcr.io/iic-jku/iic-osic-tools:nightly`.
 
 > [!NOTE]
-> The lists of known failures follow the nightly image `ghcr.io/iic-jku/iic-osic-tools:nightly`, which the [CI](#continuous-integration) tests. The tag `2026.11` is too old for them: its open_pdks `1689ac3` predates the 1.0.620 that the `gf180mcuD` and `sky130A` lists and PEX benches follow, its Magic 8.3.706 and kpex 0.11.1 predate the fixes of `sky130_short1:magic-pex3` and `gf180_sc_diode:klayout-pex3`, and its `sak-lvs.sh` runs the `gf180mcuD` KLayout deck without the `combine` switch of [iic-jku/IIC-OSIC-TOOLS#491](https://github.com/iic-jku/IIC-OSIC-TOOLS/pull/491).
+> The lists of known failures follow the nightly image `ghcr.io/iic-jku/iic-osic-tools:nightly`, which the [CI](#continuous-integration) tests. The tag `2026.11` is too old for them: its open_pdks `1689ac3` predates the 1.0.620 that the `gf180mcuD` and `sky130A` lists and PEX benches follow, its Magic 8.3.706 and kpex 0.11.1 predate the fixes of `sky130_short1:magic-pex3` and `gf180_sc_diode:klayout-pex3`, and its `sak-lvs.sh` runs the `gf180mcuD` KLayout deck without the `combine` switch of [iic-jku/IIC-OSIC-TOOLS#491](https://github.com/iic-jku/IIC-OSIC-TOOLS/pull/491). The tag `2026.12` is too old for the PEX benches and the `gf180mcuD` list: its kpex 0.15.0 rejects `--layout` and splits the coil nets of `gf180_ind_mres` at the Via4 under the top metal ([iic-jku/kpex#802](https://github.com/iic-jku/kpex/issues/802)).
 
 <table>
   <tr>

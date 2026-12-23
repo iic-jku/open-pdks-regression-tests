@@ -52,7 +52,7 @@ Usage: $(basename "$0") [options] [<pdk> ...]
   --amax "<list>"  KLayout-side triangulation values to run, coarsest last.
                    default: "$AMAX_LIST". The convergence study wants "0.1 0.5 2 10 50".
   --tol <frac>     FasterCap auto tolerance (-a). default: $TOL
-  --delaunay-b <f> KLayout --delaunay_b. default: $DELAUNAY_B
+  --delaunay-b <f> KLayout --delaunay-b. default: $DELAUNAY_B
   --cells "<list>" cells to solve. default: the bench's own KPEX_CELLS. Run the plates and
                    the sidewall cells separately when they need different --amax lists:
                    PROVENANCE.md lists every filed solve, whichever run made it.

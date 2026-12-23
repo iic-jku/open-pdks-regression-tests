@@ -6,7 +6,7 @@ Every bench (`<pdk>/pex_bench/`) files the FasterCap solves of its comparison ce
 
 Two knobs, because there are two independent discretisations:
 
-- `--delaunay_amax` is the **KLayout-side** triangulation: the largest triangle, in um^2, that KLayout may hand to FasterCap as a panel. kpex's default of 50 is far too coarse for sub-micron gaps. `make pex-bench FASTERCAP=1` uses 2 (`KPEX_AMAX`), the committed sets go down to 0.1.
+- `--delaunay-amax` is the **KLayout-side** triangulation: the largest triangle, in um^2, that KLayout may hand to FasterCap as a panel. kpex's default of 50 is far too coarse for sub-micron gaps. `make pex-bench FASTERCAP=1` uses 2 (`KPEX_AMAX`), the committed sets go down to 0.1.
 - `--tolerance` is **FasterCap's own** stopping criterion. FasterCap runs in auto mode (`-a<tolerance>`): it solves the panels, prints a capacitance matrix, reports "Automatically increasing the refinement parameters", solves again, and repeats until two successive matrices agree within the tolerance. So the tolerance moves the answer as much as the triangulation does: at `amax 0.5` the `ihp-sg13g2` sidewall coupling shifted 2 % across tolerance 0.05, 0.01 and 0.005 in the 2026-09 study.
 
 The chain from geometry to the number in tables F to I:
@@ -95,7 +95,7 @@ What that means for the committed values:
 
 ## Running kpex FasterCap correctly
 
-`--mesh` has no effect: kpex calls FasterCap in auto mode (`-a<tolerance>`), and FasterCap prints "Auto option overrides all other Manual settings". kpex 0.12.0 marks the option deprecated for that reason. The knobs that matter are `--delaunay_amax` and `--tolerance`.
+`--mesh` has no effect: kpex calls FasterCap in auto mode (`-a<tolerance>`), and FasterCap prints "Auto option overrides all other Manual settings". kpex 0.12.0 marks the option deprecated for that reason. The knobs that matter are `--delaunay-amax` and `--tolerance`.
 
 The raw-matrix asymmetry, which `read_kpex.py` reports weighted by magnitude and thresholded at 0.1 fF, estimates the numerical error of a solve, not its distance from convergence, which the mesh step of a ladder gives. Below 0.2 % a solve has settled. Above it `make_fastercap_expected.sh` lists the solve as not settled in `PROVENANCE.md` and the bench reports mark its row. Above 5 % a solve is not quotable: the reports grey the row out, `PROVENANCE.md` lists it as such, and `--refresh` refuses the set. At amax 2 most plates sit between 0.2 and 0.9 %, the thin `sky130A` `li1` plates higher (`capsub_li1` 3.58 %, `overlap_li1_m1` 1.86 %).
 
