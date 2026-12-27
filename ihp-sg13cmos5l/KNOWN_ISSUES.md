@@ -2,15 +2,7 @@
 
 Every entry of `KNOWN_FAILS` and `KNOWN_FALSE_PASSES` in the [Makefile](Makefile) has a section here. Remove both once the tool is fixed: the regression then reports the step as `UNEXPECTED PASS` (a known fail that passes) or `UNEXPECTED FAIL` (a known false pass that catches the error now) and fails.
 
-KLayout DRC, gdscheck DRC and KLayout LVS pass on every cell that is not broken on purpose, and so does Magic DRC, except on `sg13_combined_sealring`. Of the three `KNOWN_FAILS` entries, two are one Magic + Netgen LVS issue and one is a Magic DRC issue. Of the two `KNOWN_FALSE_PASSES` entries, one is a Magic DRC issue and one a Magic + Netgen LVS issue.
-
-## Magic + Netgen LVS fails on the MOM capacitors
-
-`KNOWN_FAILS` entries: `sg13_cmomi:magic-lvs`, `sg13_cmomf:magic-lvs`
-
-Magic does not extract the MOM capacitors, neither the interdigitated `cap_cmomi` nor the fringe `cap_cmomf`: the Magic tech file has no device for them and does not read their markers (`Recog.mom` 99/39, `Recog.momf` 99/40). The layout netlist keeps the two pins but no device, while the schematic has one, and Netgen ends with `has no elements and/or nodes. Not checked.`
-
-Upstream: [magic#552](https://github.com/RTimothyEdwards/magic/issues/552)
+KLayout DRC, gdscheck DRC and KLayout LVS pass on every cell that is not broken on purpose, and so does Magic DRC, except on `sg13_combined_sealring`. The one `KNOWN_FAILS` entry is a Magic DRC issue. Of the two `KNOWN_FALSE_PASSES` entries, one is a Magic DRC issue and one a Magic + Netgen LVS issue.
 
 ## Magic DRC reports Seal.a on the TopMetal1 of the sealring
 
