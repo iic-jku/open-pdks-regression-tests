@@ -33,8 +33,7 @@ PEX_OPEN_PORTS ?= sg13_lv_nmos_tap_open_g:G
 #   EXPECTED_FAILS      the cell is broken on purpose, the step has to fail (EXPECTED_FAILS.md)
 #   KNOWN_FALSE_PASSES  the cell is broken on purpose, but a tool bug lets the step pass
 #                       (KNOWN_ISSUES.md)
-KNOWN_FAILS ?= sg13_cmomi:magic-lvs sg13_cmomf:magic-lvs \
-	sg13_npn13G2:magic-lvs sg13_npn13G2:magic-pex1 sg13_npn13G2:magic-pex2 sg13_npn13G2:magic-pex3 \
+KNOWN_FAILS ?= sg13_npn13G2:magic-lvs sg13_npn13G2:magic-pex1 sg13_npn13G2:magic-pex2 sg13_npn13G2:magic-pex3 \
 	sg13_npn13G2l:magic-lvs sg13_npn13G2v:magic-lvs \
 	sg13_combined:magic-drc sg13_combined_wo_rfcmim:magic-drc \
 	sg13_combined_cmim_ontop:magic-drc sg13_combined_cmim_ontop_wo_rfcmim:magic-drc \

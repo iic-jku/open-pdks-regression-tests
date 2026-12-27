@@ -4,14 +4,6 @@ Every entry of `KNOWN_FAILS` and `KNOWN_FALSE_PASSES` in the [Makefile](Makefile
 
 KLayout DRC and gdscheck DRC pass on every cell that is not broken on purpose, and so do KLayout LVS and kpex, except KLayout LVS on `sg13_dnwell_stack_hier` and both on `sg13_combined_cmim_ontop`, where the MOM capacitors sit under the Metal5 plate of the MIM capacitor. Every other `KNOWN_FAILS` entry is an issue of Magic or of a Magic flow. Of the `KNOWN_FALSE_PASSES` entries one is a Magic issue and two are one issue of the Magic + Netgen LVS flow.
 
-## Magic + Netgen LVS fails on the MOM capacitors
-
-`KNOWN_FAILS` entries: `sg13_cmomi:magic-lvs`, `sg13_cmomf:magic-lvs`
-
-Magic does not extract the MOM capacitors, neither the interdigitated `cap_cmomi` nor the fringe `cap_cmomf`: the Magic tech file has no device for them and does not read their markers (`Recog.mom` 99/39, `Recog.momf` 99/40). The layout netlist keeps the two pins but no device, while the schematic has one, and Netgen ends with `has no elements and/or nodes. Not checked.`
-
-Upstream: [magic#552](https://github.com/RTimothyEdwards/magic/issues/552)
-
 ## KLayout LVS counts the Metal5 pin of a MIM capacitor as a port of a MOM capacitor under its plate
 
 `KNOWN_FAILS` entries: `sg13_combined_cmim_ontop:klayout-lvs`, `sg13_combined_cmim_ontop:klayout-pex1`, `sg13_combined_cmim_ontop:klayout-pex2`, `sg13_combined_cmim_ontop:klayout-pex3`
