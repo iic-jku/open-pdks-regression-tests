@@ -138,7 +138,7 @@ Each step then gets one of these outcomes. The outcomes in bold fail the regress
 A finding means DRC violations or a layout that does not match its schematic, read from the exit code of `sak-drc.sh` or `sak-lvs.sh`. A step that fails without a finding never reached the check, so it says nothing about the cell. An UNEXPECTED PASS or UNEXPECTED FAIL means a bug was fixed, and the entry has to be removed or moved. `make regression` exits with a non-zero status on any bold outcome, so it works directly as a CI gate, and it ends with summary lines like these:
 
 ```
-[REGRESSION] SUMMARY: KNOWN FAIL cells (tool bug, ignored): sg13_cmomi(magic-lvs)
+[REGRESSION] SUMMARY: KNOWN FAIL cells (tool bug, ignored): sg13_combined(magic-drc)
 [REGRESSION] SUMMARY: No unexpected failures
 ```
 
