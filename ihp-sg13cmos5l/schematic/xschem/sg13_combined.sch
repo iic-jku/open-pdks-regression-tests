@@ -22,7 +22,8 @@ N 600 -680 600 -620 {}
 N 600 -620 600 -560 {}
 N 980 -740 980 -620 {}
 N 600 -620 980 -620 {}
-N 980 -1020 980 -940 {}
+N 980 -1020 980 -980 {}
+N 980 -980 980 -940 {}
 N 980 -880 980 -800 {}
 N 540 -1290 560 -1290 {}
 N 540 -1290 540 -1200 {}
@@ -95,6 +96,14 @@ N 1800 -350 1860 -350 {}
 N 1860 -350 1920 -350 {}
 N 1920 -350 2040 -350 {}
 N 2040 -350 2160 -350 {}
+N 980 -1200 1200 -1200 {}
+N 1200 -1200 1400 -1200 {}
+N 1200 -1200 1200 -1080 {}
+N 1400 -1200 1400 -1080 {}
+N 980 -980 1200 -980 {}
+N 1200 -980 1400 -980 {}
+N 1200 -1020 1200 -980 {}
+N 1400 -1020 1400 -980 {}
 C {title-3.sym} 0 0 0 0 {name=l1 author="Julian Schwarz" rev=1.0 lock=true}
 C {sg13g2_pr/sg13_lv_rf_nmos.sym} 580 -1110 0 0 {name=M1
 l=0.72u
@@ -214,3 +223,26 @@ value="expr_eng(  ( 1.6e-4 / @w + 1360.0 * ( (@b + 1)* @l + ( 1.081*( @w - 0.04e
 }
 C {devices/lab_pin.sym} 600 -790 0 0 {name=p1 sig_type=std_logic lab=VDD}
 C {devices/lab_pin.sym} 600 -1030 0 0 {name=p7 sig_type=std_logic lab=VSS}
+C {sg13cmos5l_pr/cap_cmomi.sym} 1200 -1050 0 0 {name=C1
+model=cap_cmomi
+w=5e-6
+l=5e-6
+mmin=1
+mmax=4
+feed=double
+subblock=0
+m=1
+mm_ok=1
+spiceprefix=X
+}
+C {sg13cmos5l_pr/cap_cmomf.sym} 1400 -1050 2 1 {name=C2
+model=cap_cmomf
+w=5e-6
+l=5e-6
+mmin=1
+mmax=4
+subblock=0
+m=1
+mm_ok=1
+spiceprefix=X
+}
