@@ -372,5 +372,5 @@ These cells need the `lvsres` PCell and the symbol `sg13cmos5l_pr/lvsres.sym` of
 
 **Combined test cells**
 
-- `sg13_combined` (PASS)
+- `sg13_combined` (PASS): includes one `cap_cmomi` and one `cap_cmomf` (Metal1 to Metal4) across `R3`, as does `sg13_combined_sealring`
 - `sg13_combined_sealring` (KNOWN FAIL: Magic DRC, see [KNOWN_ISSUES.md](KNOWN_ISSUES.md)): `sg13_combined` inside the smallest sealring of the PDK, 200 x 200 um. KLayout full-RC PEX needs kpex 0.15.0 or later: kpex 0.14.0 stops on the sealring, which reaches `VSS` only through the substrate
