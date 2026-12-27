@@ -386,9 +386,9 @@ These cells need IHP-Open-PDK#1121 with the fixes of iic-jku/IHP-Open-PDK#81. #1
 
 **Combined test cells**
 
-- `sg13_combined` (KNOWN FAIL: Magic DRC, see [KNOWN_ISSUES.md](KNOWN_ISSUES.md)): includes one `cap_cmomi` and one `cap_cmomf` (Metal1 to Metal4) across `R3`, as do the other `sg13_combined_*` cells, in the `cmim_ontop` cells under the Metal5 plate of the MIM capacitor
+- `sg13_combined` (KNOWN FAIL: Magic DRC, see [KNOWN_ISSUES.md](KNOWN_ISSUES.md)): includes one `cap_cmomi` and one `cap_cmomf` (Metal1 to Metal4) across `R3`, as do the other `sg13_combined_*` cells, in `sg13_combined_cmim_ontop` under the Metal5 plate of the MIM capacitor and in `sg13_combined_cmim_ontop_wo_rfcmim` above it
 - `sg13_combined_wo_rfcmim` (KNOWN FAIL: Magic DRC, see [KNOWN_ISSUES.md](KNOWN_ISSUES.md))
 - `sg13_combined_cmim_ontop` (KNOWN FAIL: Magic DRC, KLayout LVS and PEX, see [KNOWN_ISSUES.md](KNOWN_ISSUES.md))
-- `sg13_combined_cmim_ontop_wo_rfcmim` (KNOWN FAIL: Magic DRC, KLayout LVS and PEX, see [KNOWN_ISSUES.md](KNOWN_ISSUES.md))
+- `sg13_combined_cmim_ontop_wo_rfcmim` (KNOWN FAIL: Magic DRC, see [KNOWN_ISSUES.md](KNOWN_ISSUES.md))
 - `sg13_combined_wo_rfcmim_sealring` (KNOWN FAIL: Magic DRC, see [KNOWN_ISSUES.md](KNOWN_ISSUES.md)): `sg13_combined_wo_rfcmim` inside the smallest sealring of the PDK, 200 x 200 um. KLayout LVS needs iic-jku/IHP-Open-PDK#83 (fork `dev` `0d6e4fac` or later, IHP-Open-PDK#1414 for IHP-GmbH `dev`): with an older deck it extracts `G`, `VDD` and `VSS` as one net. KLayout PEX needs kpex 0.15.0 or later: kpex 0.14.0 puts `G`, `VDD` and `VSS` on one node in C-decoupled and C-coupled PEX and stops in full-RC PEX
 - `sg13_short1` (PASS): LV and HV NMOS and PMOS with shorted terminals
