@@ -2,7 +2,7 @@
 
 Every entry of `KNOWN_FAILS` and `KNOWN_FALSE_PASSES` in the [Makefile](Makefile) has a section here. Remove both once the tool is fixed: the regression then reports the step as `UNEXPECTED PASS` (a known fail that passes) or `UNEXPECTED FAIL` (a known false pass that catches the error now) and fails.
 
-KLayout DRC and LVS and gdscheck DRC pass on every cell that is not broken on purpose. Every `KNOWN_FAILS` entry is an issue of Magic or of a Magic flow. Of the `KNOWN_FALSE_PASSES` entries one is a Magic issue and two are one issue of the Magic + Netgen LVS flow.
+KLayout DRC and gdscheck DRC pass on every cell that is not broken on purpose, and so does KLayout LVS except on `sg13_dnwell_stack_hier` and on the two `cmim_ontop` cells, where the MOM capacitors sit under the MIM capacitor. Every other `KNOWN_FAILS` entry is an issue of Magic or of a Magic flow. Of the `KNOWN_FALSE_PASSES` entries one is a Magic issue and two are one issue of the Magic + Netgen LVS flow.
 
 ## Magic + Netgen LVS fails on the MOM capacitors
 
@@ -11,6 +11,14 @@ KLayout DRC and LVS and gdscheck DRC pass on every cell that is not broken on pu
 Magic does not extract the MOM capacitors, neither the interdigitated `cap_cmomi` nor the fringe `cap_cmomf`: the Magic tech file has no device for them and does not read their markers (`Recog.mom` 99/39, `Recog.momf` 99/40). The layout netlist keeps the two pins but no device, while the schematic has one, and Netgen ends with `has no elements and/or nodes. Not checked.`
 
 Upstream: [magic#552](https://github.com/RTimothyEdwards/magic/issues/552)
+
+## KLayout LVS counts the Metal5 pin of a MIM capacitor as a port of a MOM capacitor under it
+
+`KNOWN_FAILS` entries: `sg13_combined_cmim_ontop:klayout-lvs`, `sg13_combined_cmim_ontop:klayout-pex1`, `sg13_combined_cmim_ontop:klayout-pex2`, `sg13_combined_cmim_ontop:klayout-pex3` and the same four steps of `sg13_combined_cmim_ontop_wo_rfcmim`
+
+The MOM extractor of the KLayout LVS deck (`custom_mom_extractor.lvs`) takes every pin shape on Metal1 to Metal5 under the `cap_cmomi` or `cap_cmomf` marker as a port and drops the device unless there are exactly two. In the `cmim_ontop` cells the `cmomi` and the `cmomf` sit under the MIM capacitor, whose `cmim` PCell draws a Metal5 pin over its whole bottom plate, so each marker holds three pins and the run stops with `expected exactly 2 port regions under its recognition marker, found 3`. kpex runs its copy of the deck and stops the same way, so the KLayout PEX steps fail too.
+
+Upstream: [IHP-GmbH/IHP-Open-PDK#1268](https://github.com/IHP-GmbH/IHP-Open-PDK/issues/1268)
 
 ## Magic DRC checks NBL.d without nets
 
