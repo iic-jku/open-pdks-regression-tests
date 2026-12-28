@@ -45,6 +45,12 @@ KNOWN_FAILS ?= gf180_nfet_03v3_tap_nostrap:klayout-lvs gf180_cap_nmos_03v3_nofmt
 	gf180_npn_00p54x02p00:magic-drc gf180_npn_00p54x04p00:magic-drc gf180_npn_00p54x08p00:magic-drc \
 	gf180_npn_00p54x16p00:magic-drc gf180_npn_05p00x05p00:magic-drc gf180_npn_10p00x10p00:magic-drc \
 	gf180_sc_diode:magic-drc gf180_combined:magic-drc gf180_combined_cmim_ontop:magic-drc \
+	gf180_cap_pmos_03v3_b:magic-drc gf180_cap_pmos_06v0_b:magic-drc \
+	gf180_diode_nd2ps_03v3:magic-drc gf180_diode_nd2ps_06v0:magic-drc \
+	gf180_diode_nw2ps_03v3:magic-drc gf180_diode_nw2ps_06v0:magic-drc \
+	gf180_diode_pd2nw_03v3:magic-drc gf180_diode_pd2nw_06v0:magic-drc \
+	gf180_npolyf_s:magic-drc gf180_ppolyf_s:magic-drc gf180_npolyf_u:magic-drc gf180_ppolyf_u:magic-drc \
+	gf180_ppolyf_u_1k:magic-drc gf180_ppolyf_u_1k_6p0:magic-drc \
 	gf180_dnwell_nmos:magic-pex3 \
 	gf180_dnwell_inv:magic-pex3 \
 	gf180_npn_00p54x02p00:magic-pex3 \

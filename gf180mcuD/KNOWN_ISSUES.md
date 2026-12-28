@@ -109,7 +109,7 @@ Upstream: [gf180mcu_fd_pv#75](https://github.com/fossi-foundation/globalfoundrie
 
 ## Magic DRC measures PP.8a and NP.8a on an implant of its own
 
-`KNOWN_FAILS` entries: `gf180_cap_nmos_03v3:magic-drc`, `gf180_cap_nmos_03v3_nofmt:magic-drc`, `gf180_cap_nmos_06v0:magic-drc`, `gf180_cap_pmos_03v3:magic-drc`, `gf180_cap_pmos_06v0:magic-drc`, `gf180_diode_dw2ps:magic-drc`, `gf180_diode_pw2dw:magic-drc`, `gf180_nfet_03v3_mintap:magic-drc`, and `gf180_dnwell_inv:magic-drc` (together with the contact issue below)
+`KNOWN_FAILS` entries: `gf180_cap_nmos_03v3:magic-drc`, `gf180_cap_nmos_03v3_nofmt:magic-drc`, `gf180_cap_nmos_06v0:magic-drc`, `gf180_cap_pmos_03v3:magic-drc`, `gf180_cap_pmos_06v0:magic-drc`, `gf180_diode_dw2ps:magic-drc`, `gf180_diode_pw2dw:magic-drc`, `gf180_nfet_03v3_mintap:magic-drc`, `gf180_diode_nw2ps_03v3:magic-drc`, `gf180_diode_nw2ps_06v0:magic-drc`, `gf180_diode_pd2nw_03v3:magic-drc`, `gf180_diode_pd2nw_06v0:magic-drc`, `gf180_npolyf_u:magic-drc`, `gf180_ppolyf_u:magic-drc`, and `gf180_dnwell_inv:magic-drc` (together with the contact issue below)
 
 Magic reports `Minimum PPLUS area >= 0.35um^2 (PP.8a)` or `Minimum NPLUS area >= 0.35um^2 (NP.8a)` at small taps. It does not check the drawn Nplus and Pplus. Its DRC rebuilds the implant from the diffusion types (`templayer check_pplus` and `check_nplus` in `style drc` of the cifoutput section, lines 1407-1419): device diffusion grows by 0.16 um, tap diffusion (`psd`, `nsd`) by only 0.02 um (`bloat-or *psd,*mvpsd * 20`). Then it checks the area (`cifarea check_pplus 350000`, lines 2811-2812). A 0.46 um tap thus counts as a 0.50 um square, 0.25 um^2. The drawn implant of every reported tap has 0.60 to 0.76 um^2. KLayout DRC checks PP.8a and NP.8a on the drawn layers and reports nothing.
 
@@ -129,11 +129,11 @@ Magic reports `Diffusion contact width < 0.23um (CO.1 + 2 * CO.6)` at the corner
 
 The NPN cells are the fixed layouts of the PDK. Magic reports `P-well must surround N-diffusion inside deep N-well by 0.43um (DF.8)` once in each (`cifmaxwidth ndiff_missing_pwell 0`, lines 2806-2807). In every one of them the emitter lies 0.90 um inside the LVPWELL, more than the 0.43 um (3.3 V) or 0.60 um (5/6 V) the rule asks for. KLayout DRC passes all six. Why Magic misses the LVPWELL is not known.
 
-## Magic DRC reports errors in some PCells only below the top cell
+## Magic DRC lists errors of a PCell only once it has checked that cell
 
 `KNOWN_FAILS` entries: `gf180_combined:magic-drc`, `gf180_combined_cmim_ontop:magic-drc` (both cells also contain an NPN, a deep Nwell cell and a MOS capacitor of the sections above)
 
-The combined cells place single cells of this directory as instances, so their PCells sit two levels below the top cell. There Magic reports errors that it does not report on the single cell, where the PCell is a direct child of the top cell:
+The combined cells place single cells of this directory as instances, so their PCells sit two levels below the top cell. There Magic reports errors that `sak-drc.sh -m` of the images up to `2026.12` did not report on the single cell, where the PCell is a direct child of the top cell:
 
 | PCell | Magic DRC markers in the combined cells |
 | --- | --- |
@@ -144,14 +144,37 @@ The combined cells place single cells of this directory as instances, so their P
 | `cap_nmos_03v3` | `CO.1 + 2 * CO.6` 2 |
 | `dnwell_nmos` | `CO.1 + 2 * CO.6` 5 more than in the single cell |
 
-The single cell is the odd case: the PCell loaded on its own as the top cell gets the same markers (12 for `diode_nd2ps_03v3`), and so do the single cell placed one level deeper and a copy flattened with KLayout, all without any wiring. A synthetic Metal1 width error is reported at every depth, so Magic does check the lower levels. KLayout DRC passes all of these. None of the markers is a real error, measured on the drawn geometry of `gf180_combined` against the rule texts of the KLayout deck and the GF180MCU design manual:
+The single cell was the odd case: the PCell loaded on its own as the top cell gets the same markers (12 for `diode_nd2ps_03v3`), and so do the single cell placed one level deeper and a copy flattened with KLayout, all without any wiring. A synthetic Metal1 width error is reported at every depth, so Magic does check the lower levels. KLayout DRC passes all of these. None of the markers is a real error, measured on the drawn geometry of `gf180_combined` against the rule texts of the KLayout deck and the GF180MCU design manual:
 
-- `CO.4` and `P-diffusion and N-ohmic must be over N-well or deep N-well` at the P+ tap of `diode_nd2ps_03v3`: the COMP overlaps the contact by 0.07 um (CO.4: 0.07 um). The tap is a substrate tap in LVPWELL, no rule asks for an Nwell there.
+- `CO.4` and `P-diffusion and N-ohmic must be over N-well or deep N-well` at the P+ tap of `diode_nd2ps_03v3`: see "Magic DRC takes P+ taps in the P-well for P-diffusion" below.
 - `PP.8a`, `NP.8a`: the drawn implant of every reported tap has 0.60 to 0.76 um^2 (0.35 um^2), see the PP.8a/NP.8a section above.
 - `CO.1 + 2 * CO.6`: in `dnwell_nmos` at the ring corners, contacts 0.29 um apart (CO.2a: 0.25 um), see "Magic DRC merges contacts up to 0.29 um apart", and in `cap_nmos_03v3` at a single contact of 0.22 x 0.22 um (CO.1: 0.22 um).
-- `PRES/LRES/HRES.7` at `ppolyf_u_1k`: the contacts are 0.25 um from the salicide block. The design manual has `HRES.8` "Space from salicide block to contact on Poly2 resistor" 0.22 um, without Min or Max, and section 3.7 says "All dimensions in this document are considered minimum unless otherwise stated." Magic checks the contact for an exact position, for HRES, LRES and PRES alike: `res_cont_space_min` and `res_cont_space_max` (lines 1431-1455) want it within 0.22 to 0.44 um of the salicide block, and the marker covers the 0.03 um beyond. The `ppolyf_u` and `npolyf_u` PCells put their contacts at exactly 0.22 um, the `ppolyf_u_high_Rs` PCell at 0.25 um.
+- `PRES/LRES/HRES.7` at `ppolyf_u_1k`: see "Magic DRC wants the contacts of poly resistors at an exact position" below.
 
-Why Magic reports them only below the top cell is not known.
+`drc check` only queues the subcells, so on a single cell, whose PCell holds all the shapes, `drc listall why` came back empty before Magic had checked the PCell. Since [iic-jku/IIC-OSIC-TOOLS#588](https://github.com/iic-jku/IIC-OSIC-TOOLS/pull/588) (tag `2027.01`), `sak-drc.sh -m` runs `drc catchup` when the first list is empty, and the 14 single cells with such a PCell fail like the combined cells. They are in the sections on PP.8a and NP.8a above and on P+ taps, CO.3 and poly resistor contacts below. With an image up to `2026.12` these 14 entries are an `UNEXPECTED PASS`. Why the first list of the combined cells already holds the errors of their PCells is not known.
+
+## Magic DRC takes P+ taps in the P-well for P-diffusion
+
+`KNOWN_FAILS` entries: `gf180_diode_nd2ps_03v3:magic-drc`, `gf180_diode_nd2ps_06v0:magic-drc`, `gf180_cap_pmos_03v3_b:magic-drc`, `gf180_cap_pmos_06v0_b:magic-drc`
+
+The P+ COMP of these cells lies in the P-well, where it is a tap. When Magic reads the GDS (`libs.tech/magic/gf180mcuD-cifin.tech`), it gives the contacts on it the type of a contact on P-diffusion:
+
+- `gf180_diode_nd2ps_*`: the tap is read as `psubdiff`, but its contact as `pdiodec`, since the layer `pdic` takes every contact on P+ COMP under the diode marker (115/5), also one on the tap. Magic then reports `CO.4` (8 markers), because `pdiodec` has no P-diode around it, and on the 3.3 V cell also `P-diffusion and N-ohmic must be over N-well or deep N-well`. The drawn COMP overlaps the contact by 0.07 um (CO.4: 0.07 um), and no rule asks for an Nwell at a substrate tap. The `PP.8a` markers are those of the PP.8a/NP.8a section above, the drawn Pplus has 0.60 um^2.
+- `gf180_cap_pmos_*_b`: the contacts are read as `pdiffc` (`mvpdiffc` on the 6 V cell), and the COMP between them and the gate gets no type at all. On the 3.3 V cell Magic also paints an `nwell` that the layout does not have. The markers follow from the missing diffusion: `CO.4`, `PL.4`, `P-Ohmic overhang of Varactor < 0.32um (FIXME)`, `PP.8a`, `DF.3a`, `P-diffusion and N-ohmic must be over N-well or deep N-well`, and on the 3.3 V cell `DF.7`. The drawn layout has one COMP of 1.88 x 1.00 um (no spacing for `DF.3a`), which overlaps the contacts by 0.07 um (CO.4: 0.07 um) and extends 0.44 um beyond the gate on both sides. The gate extends 0.46 um beyond the COMP (PL.4: 0.22 um), and the Pplus has 3.21 um^2 (PP.8a: 0.35 um^2).
+
+Observed with Magic 8.3.715 and the PDK of the image `2026.12`.
+
+## Magic DRC does not count the resistor body as poly around a contact
+
+`KNOWN_FAILS` entries: `gf180_npolyf_s:magic-drc`, `gf180_ppolyf_s:magic-drc`
+
+Magic reports `Poly overlap of contact < 0.065um (CO.3)` 14 times, all at the edges of the two contacts that face the resistor. The body of these salicided resistors begins right at the contact (`RES_MK`, 110/5, from x = 0 to 1 um, contact edges at x = 0 and 1 um). Magic reads the poly under `RES_MK` as `npolysilicide` or `ppolysilicide`, and its rule `surround pc/a *poly 65` accepts no resistor type next to the contact. The drawn Poly2 is one box of 1.58 x 1.00 um that runs through from contact to contact, and overlaps them by 0.07 um at the ends (CO.3: 0.07 um) and 0.39 um at the sides.
+
+## Magic DRC wants the contacts of poly resistors at an exact position
+
+`KNOWN_FAILS` entries: `gf180_ppolyf_u_1k:magic-drc`, `gf180_ppolyf_u_1k_6p0:magic-drc`
+
+Magic reports `Unsalicided resistor spacing to poly contact must be 0.22um (PRES/LRES/HRES.7)` twice, once per contact. The contacts are 0.25 um from the salicide block. The design manual has `HRES.8` "Space from salicide block to contact on Poly2 resistor" 0.22 um, without Min or Max, and section 3.7 says "All dimensions in this document are considered minimum unless otherwise stated." Magic checks the contact for an exact position, for HRES, LRES and PRES alike: `res_cont_space_min` and `res_cont_space_max` (lines 1431-1455) want it within 0.22 to 0.44 um of the salicide block, and the marker covers the 0.03 um beyond. The `ppolyf_u` and `npolyf_u` PCells put their contacts at exactly 0.22 um, the `ppolyf_u_high_Rs` PCell at 0.25 um.
 
 ## Magic full-RC PEX joins a P-well inside a deep Nwell to the substrate
 
