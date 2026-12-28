@@ -7,7 +7,7 @@ This Makefile-driven directory runs standalone DRC, LVS, and PEX regression test
 Things in this PDK that are easy to get wrong when drawing these devices are collected in [FINDINGS.md](FINDINGS.md), the causes of the known failures in [KNOWN_ISSUES.md](KNOWN_ISSUES.md), and the cells broken on purpose in [EXPECTED_FAILS.md](EXPECTED_FAILS.md).
 
 > [!NOTE]
-> The `sky130.lvs` deck needs `-rd convert_subckts=true -rd scale=true` to read the CDL that the `sky130_fd_pr` Xschem symbols write (see [FINDINGS.md](FINDINGS.md)). The lists in the [Makefile](Makefile) are for a `sak-lvs.py` that passes both switches and fails Magic + Netgen LVS on property errors. With an older `sak-lvs.py`, KLayout LVS fails on every cell. `make regression SAK_LVS=<path>` runs another `sak-lvs.py`.
+> The `sky130.lvs` deck needs `-rd convert_subckts=true -rd scale=true` to read the CDL that the `sky130_fd_pr` Xschem symbols write (see [FINDINGS.md](FINDINGS.md)). The lists in the [Makefile](Makefile) are for a `sak-lvs` that passes both switches and fails Magic + Netgen LVS on property errors. With an older `sak-lvs`, KLayout LVS fails on every cell. `make regression SAK_LVS=<path>` runs another `sak-lvs.py`.
 
 ## Show Available Targets
 

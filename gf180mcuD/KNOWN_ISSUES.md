@@ -4,7 +4,7 @@ Every entry of `KNOWN_FAILS` and `KNOWN_FALSE_PASSES` in the [Makefile](Makefile
 
 Observed on the IIC-OSIC-TOOLS nightly image of 2026-10-22 (digest `sha256:4d34e47a6121`) with KLayout 0.30.12, Magic 8.3.685 and Netgen 1.5.325, PDK open_pdks `1689ac3`. Line numbers refer to the files of that PDK version: the Magic tech file `libs.tech/magic/gf180mcuD.tech` and the KLayout rule decks under `libs.tech/klayout/tech/`.
 
-The LVS entries are for a `sak-lvs.py` that fails Magic + Netgen LVS on property errors. With the `sak-lvs.py` of the image above, `magic-lvs` of the four small diode cells in [EXPECTED_FAILS.md](EXPECTED_FAILS.md) is a `FALSE PASS`. The `klayout-lvs` entries are for a `sak-lvs.py` that sets the deck switches `combine` and `top_lvl_pins` ([iic-jku/IIC-OSIC-TOOLS#491](https://github.com/iic-jku/IIC-OSIC-TOOLS/pull/491)). With an older one `klayout-lvs` of `gf180_sc_diode`, `gf180_nfet_03v3_nf4` and `gf180_pfet_03v3_nf3` fails.
+The LVS entries are for a `sak-lvs` that fails Magic + Netgen LVS on property errors. With the `sak-lvs` of the image above, `magic-lvs` of the four small diode cells in [EXPECTED_FAILS.md](EXPECTED_FAILS.md) is a `FALSE PASS`. The `klayout-lvs` entries are for a `sak-lvs` that sets the deck switches `combine` and `top_lvl_pins` ([iic-jku/IIC-OSIC-TOOLS#491](https://github.com/iic-jku/IIC-OSIC-TOOLS/pull/491)). With an older one `klayout-lvs` of `gf180_sc_diode`, `gf180_nfet_03v3_nf4` and `gf180_pfet_03v3_nf3` fails.
 
 KLayout DRC and gdscheck DRC pass on every cell that is not broken on purpose. Every `magic-drc` entry is a cell both pass and Magic does not.
 

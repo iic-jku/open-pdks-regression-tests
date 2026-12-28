@@ -4,7 +4,7 @@ Every entry of `KNOWN_FAILS` and `KNOWN_FALSE_PASSES` in the [Makefile](Makefile
 
 Observed on the IIC-OSIC-TOOLS nightly image of 2026-10-22 (digest `sha256:4d34e47a6121`) with KLayout 0.30.12, Magic 8.3.685 and Netgen 1.5.325, PDK open_pdks `1689ac3`. Line numbers refer to the files of that PDK version: the Magic tech file `libs.tech/magic/sky130A.tech` and the KLayout decks `libs.tech/klayout/drc/sky130A_mr.drc` and `libs.tech/klayout/lvs/sky130.lvs`.
 
-The LVS entries are for a `sak-lvs.py` that fails Magic + Netgen LVS on property errors and passes `-rd convert_subckts=true -rd scale=true` to the KLayout deck (see [FINDINGS.md](FINDINGS.md), "KLayout LVS needs two deck switches for Xschem netlists"). With the `sak-lvs.py` of the image above, every `klayout-lvs` step fails and the `sky130_combined:magic-lvs` entry is an `UNEXPECTED PASS`.
+The LVS entries are for a `sak-lvs` that fails Magic + Netgen LVS on property errors and passes `-rd convert_subckts=true -rd scale=true` to the KLayout deck (see [FINDINGS.md](FINDINGS.md), "KLayout LVS needs two deck switches for Xschem netlists"). With the `sak-lvs` of the image above, every `klayout-lvs` step fails and the `sky130_combined:magic-lvs` entry is an `UNEXPECTED PASS`.
 
 ## Magic + Netgen LVS and Magic DRC fail on `sky130_diode_pd2nw_05v5_lvt` and `sky130_diode_pd2nw_05v5_hvt`
 
