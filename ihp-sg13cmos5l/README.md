@@ -248,10 +248,10 @@ Each cell prints a `PASSED` or `FAILED` line, or one line per listed outcome (se
 ```
 [REGRESSION] PASSED: sg13_lv_nmos_tap
 ...
-[REGRESSION] KNOWN FAIL (tool bug, ignored): sg13_cmomi (magic-lvs)
+[REGRESSION] KNOWN FAIL (tool bug, ignored): sg13_combined_sealring (magic-drc)
 ...
 ========================================
-[REGRESSION] SUMMARY: KNOWN FAIL cells (tool bug, ignored): sg13_cmomi(magic-lvs)
+[REGRESSION] SUMMARY: KNOWN FAIL cells (tool bug, ignored): sg13_combined_sealring(magic-drc)
 [REGRESSION] SUMMARY: No unexpected failures
 ========================================
 ```
@@ -342,8 +342,10 @@ Each cell has a matching layout (`layout/<cell>.gds`) and schematic (`schematic/
 
 **Capacitors**
 
-- `sg13_cmomi` (KNOWN FAIL: Magic + Netgen LVS, see [KNOWN_ISSUES.md](KNOWN_ISSUES.md))
-- `sg13_cmomf` (KNOWN FAIL: Magic + Netgen LVS, see [KNOWN_ISSUES.md](KNOWN_ISSUES.md))
+- `sg13_cmomi` (PASS)
+- `sg13_cmomf` (PASS)
+
+Magic extracts both MOM capacitors as their models since Magic 8.3.720 with the procedures of IHP-GmbH/IHP-Open-PDK#1450 (iic-jku/IHP-Open-PDK `dev` `d2852bac` or later). The flat `magic-lvs` and `magic-pex` keep the KLayout PCell with `sak-lvs.sh` and `sak-pex.sh` of iic-jku/IIC-OSIC-TOOLS#586.
 
 **Resistors**
 
@@ -370,5 +372,5 @@ These cells need the `lvsres` PCell and the symbol `sg13cmos5l_pr/lvsres.sym` of
 
 **Combined test cells**
 
-- `sg13_combined` (PASS)
+- `sg13_combined` (PASS): includes one `cap_cmomi` and one `cap_cmomf` (Metal1 to Metal4) across `R3`, as does `sg13_combined_sealring`
 - `sg13_combined_sealring` (KNOWN FAIL: Magic DRC, see [KNOWN_ISSUES.md](KNOWN_ISSUES.md)): `sg13_combined` inside the smallest sealring of the PDK, 200 x 200 um. KLayout full-RC PEX needs kpex 0.15.0 or later: kpex 0.14.0 stops on the sealring, which reaches `VSS` only through the substrate
