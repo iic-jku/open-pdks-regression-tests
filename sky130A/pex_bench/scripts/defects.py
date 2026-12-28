@@ -4,7 +4,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """Reproduce the six extractor defects of the PEX bench on this PDK and decide whether each is still there.
 
-Every case runs in a fresh directory under runs/defects/, through sak-pex.sh as the flow does, except
+Every case runs in a fresh directory under runs/defects/, through sak-pex.py as the flow does, except
 defect 4, which needs ext2spice hierarchy switched on and off in Magic directly. The verdict of each
 defect is computed from the extracted numbers, never assumed: "present", "fixed", or "unclear" when
 the numbers fit neither, and "no reference" when the FasterCap matrices for defect 6 are missing.
@@ -36,7 +36,7 @@ from read_kpex import SUBSTRATE, summary  # noqa: E402
 
 PDK = os.environ.get("PDK", "")
 PDKPATH = os.environ.get("PDKPATH", "")
-SAK_PEX = os.environ.get("SAK_PEX") or "sak-pex.sh"
+SAK_PEX = os.environ.get("SAK_PEX") or "sak-pex.py"
 IDS = ["1", "2a", "2b", "3", "4", "5", "6"]
 MULT = {"f": 1e-15, "p": 1e-12, "a": 1e-18, "n": 1e-9, "": 1.0}
 FAILED = []

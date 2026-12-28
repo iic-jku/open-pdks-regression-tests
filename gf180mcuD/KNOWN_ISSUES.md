@@ -4,7 +4,7 @@ Every entry of `KNOWN_FAILS` and `KNOWN_FALSE_PASSES` in the [Makefile](Makefile
 
 Observed on the IIC-OSIC-TOOLS nightly image of 2026-10-22 (digest `sha256:4d34e47a6121`) with KLayout 0.30.12, Magic 8.3.685 and Netgen 1.5.325, PDK open_pdks `1689ac3`. Line numbers refer to the files of that PDK version: the Magic tech file `libs.tech/magic/gf180mcuD.tech` and the KLayout rule decks under `libs.tech/klayout/tech/`.
 
-The LVS entries are for a `sak-lvs.sh` that fails Magic + Netgen LVS on property errors. With the `sak-lvs.sh` of the image above, `magic-lvs` of the four small diode cells in [EXPECTED_FAILS.md](EXPECTED_FAILS.md) is a `FALSE PASS`. The `klayout-lvs` entries are for a `sak-lvs.sh` that sets the deck switches `combine` and `top_lvl_pins` ([iic-jku/IIC-OSIC-TOOLS#491](https://github.com/iic-jku/IIC-OSIC-TOOLS/pull/491)). With an older one `klayout-lvs` of `gf180_sc_diode`, `gf180_nfet_03v3_nf4` and `gf180_pfet_03v3_nf3` fails.
+The LVS entries are for a `sak-lvs.py` that fails Magic + Netgen LVS on property errors. With the `sak-lvs.py` of the image above, `magic-lvs` of the four small diode cells in [EXPECTED_FAILS.md](EXPECTED_FAILS.md) is a `FALSE PASS`. The `klayout-lvs` entries are for a `sak-lvs.py` that sets the deck switches `combine` and `top_lvl_pins` ([iic-jku/IIC-OSIC-TOOLS#491](https://github.com/iic-jku/IIC-OSIC-TOOLS/pull/491)). With an older one `klayout-lvs` of `gf180_sc_diode`, `gf180_nfet_03v3_nf4` and `gf180_pfet_03v3_nf3` fails.
 
 KLayout DRC and gdscheck DRC pass on every cell that is not broken on purpose. Every `magic-drc` entry is a cell both pass and Magic does not.
 
@@ -80,7 +80,7 @@ KLayout LVS extracts all three and passes.
 
 The cell is kept as a finding: the `gf180mcu` `sc_diode` PCell, the KLayout deck and Magic disagree on what the Schottky diode is. The PCell draws the anode, 0.62 x 1.0 um of COMP without implant, between two N+ cathode stripes with a 0.28 um gap on each side, all under the Schottky marker (241/0) in DNWELL. The schematic follows that geometry: one `sc_diode` with the anode area, `r_w=0.62u r_l=1u`.
 
-- **KLayout** (`rule_decks/diode_extraction.lvs`, lines 209-224) takes the marker as the P terminal and each cathode stripe as an N terminal and extracts two diodes, `D$1 A C sc_diode A=0.36P P=2.72U` and `D$2` alike: the areas are those of the cathode stripes. Since [iic-jku/IIC-OSIC-TOOLS#491](https://github.com/iic-jku/IIC-OSIC-TOOLS/pull/491) `sak-lvs.sh` sets the deck's `combine` switch, which folds the two into one diode, and KLayout LVS passes because it does not compare the diode area (see below). The pass says nothing about the extracted area.
+- **KLayout** (`rule_decks/diode_extraction.lvs`, lines 209-224) takes the marker as the P terminal and each cathode stripe as an N terminal and extracts two diodes, `D$1 A C sc_diode A=0.36P P=2.72U` and `D$2` alike: the areas are those of the cathode stripes. Since [iic-jku/IIC-OSIC-TOOLS#491](https://github.com/iic-jku/IIC-OSIC-TOOLS/pull/491) `sak-lvs.py` sets the deck's `combine` switch, which folds the two into one diode, and KLayout LVS passes because it does not compare the diode area (see below). The pass says nothing about the extracted area.
 - **Magic** builds `schottky` as `SCHOTTKY and DIFF` without implants, then `grow 140` / `shrink 140` (`libs.tech/magic/gf180mcuD.tech`, line 1598), which closes exactly the 0.28 um gaps. It extracts three diodes: `D0 A C sc_diode area=0.18p` and two more, `area=0.28p` each, whose anodes are the gaps, on nets of their own.
 
 The PDK has neither a Magic generator nor an LVS test case for this device.
@@ -180,11 +180,11 @@ MIMTM.10 reads "(a) There cannot be any Vian-2 touching MIM bottom plate Metaln-
 
 gdscheck checked the same region as KLayout up to 0.2.1 and reports `MIMTM.10` on the cell since 0.2.2 ([gdscheck#65](https://github.com/aesc-silicon/gdscheck/issues/65)).
 
-## `sak-lvs.sh` turns off the check of the top-level pin names in KLayout LVS
+## `sak-lvs.py` turns off the check of the top-level pin names in KLayout LVS
 
 `KNOWN_FALSE_PASSES` entries: `gf180_balun_mres_swap:klayout-lvs`, `gf180_ind_mres_swap:klayout-lvs`
 
-`sak-lvs.sh` runs the deck with `check_ports=false`: with the check on, the deck needs a labelled layout net for every schematic port and always names the substrate SUB (comment in `sak-lvs.sh`). Without it, `compare` pairs the top-level pins by the circuit around them, not by name, and passes `gf180_balun_mres_swap`, whose S1 and CT labels are swapped. Magic + Netgen LVS pairs the pins by name and catches it. Observed on the IIC-OSIC-TOOLS nightly of 2026-11-30 (KLayout 0.30.14, Magic 8.3.709, Netgen 1.5.334, PDK open_pdks `2fdf40d`). `gf180_ind_mres_swap`, whose LA and LB labels are swapped, passes the same way since [gf180mcu_fd_pv#63](https://github.com/fossi-foundation/globalfoundries-pdk-libs-gf180mcu_fd_pv/pull/63) connects Metal4 to the Via4 under the top metal. Before that the step failed, as on the good `gf180_ind_mres`. Observed with the LVS deck of gf180mcu_fd_pv `3bc745f` on the gf180mcuD of the nightly of 2026-12-07 (KLayout 0.30.14).
+`sak-lvs.py` runs the deck with `check_ports=false`: with the check on, the deck needs a labelled layout net for every schematic port and always names the substrate SUB (comment in `sak-lvs.py`). Without it, `compare` pairs the top-level pins by the circuit around them, not by name, and passes `gf180_balun_mres_swap`, whose S1 and CT labels are swapped. Magic + Netgen LVS pairs the pins by name and catches it. Observed on the IIC-OSIC-TOOLS nightly of 2026-11-30 (KLayout 0.30.14, Magic 8.3.709, Netgen 1.5.334, PDK open_pdks `2fdf40d`). `gf180_ind_mres_swap`, whose LA and LB labels are swapped, passes the same way since [gf180mcu_fd_pv#63](https://github.com/fossi-foundation/globalfoundries-pdk-libs-gf180mcu_fd_pv/pull/63) connects Metal4 to the Via4 under the top metal. Before that the step failed, as on the good `gf180_ind_mres`. Observed with the LVS deck of gf180mcu_fd_pv `3bc745f` on the gf180mcuD of the nightly of 2026-12-07 (KLayout 0.30.14).
 
 ## KLayout LVS does not compare the diode area
 

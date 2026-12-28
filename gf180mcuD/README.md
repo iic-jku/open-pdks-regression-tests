@@ -30,9 +30,9 @@ make open OPEN_ARGS=--all     # also the generated netlists and reports
 
 ## Design Rule Check (DRC)
 
-Runs DRC on the GDS layout in `layout/`. All three flows use `sak-drc.sh` and write their reports into per-cell run folders: `verification/drc/<CELL>.magic.drc/` (Magic), `verification/drc/<CELL>.klayout.drc/` (KLayout, `.lyrdb`) and `verification/drc/<CELL>.gdscheck.drc/` (gdscheck, `.lyrdb`). The run folders are wiped at the start of each run, so they always reflect the latest run only.
+Runs DRC on the GDS layout in `layout/`. All three flows use `sak-drc.py` and write their reports into per-cell run folders: `verification/drc/<CELL>.magic.drc/` (Magic), `verification/drc/<CELL>.klayout.drc/` (KLayout, `.lyrdb`) and `verification/drc/<CELL>.gdscheck.drc/` (gdscheck, `.lyrdb`). The run folders are wiped at the start of each run, so they always reflect the latest run only.
 
-KLayout DRC runs the PDK's `gf180mcu.drc` deck directly, with the metal stack preset of variant D. The `DRC_LEVEL` parameter selects which rule groups it runs, and which gdscheck suite (`sak-drc.sh --level`). It is ignored by `magic-drc`, since Magic has no selectable rule decks and always runs the full rule set compiled into the PDK's Magic tech file:
+KLayout DRC runs the PDK's `gf180mcu.drc` deck directly, with the metal stack preset of variant D. The `DRC_LEVEL` parameter selects which rule groups it runs, and which gdscheck suite (`sak-drc.py --level`). It is ignored by `magic-drc`, since Magic has no selectable rule decks and always runs the full rule set compiled into the PDK's Magic tech file:
 
 | Rule groups | `precheck` | `macro` _(default)_ | `regular` |
 | --- | :---: | :---: | :---: |
@@ -41,7 +41,7 @@ KLayout DRC runs the PDK's `gf180mcu.drc` deck directly, with the metal stack pr
 | Density | – | – | ✓ |
 | Antenna | – | – | ✓ |
 
-The `DRC_JOBS` parameter (`sak-drc.sh --jobs`) sets the threads of one run. KLayout runs as one process with that many threads, by default 4 or the CPU count if lower, and gdscheck as one process on every CPU the container may use. On cells this small, more threads change nothing.
+The `DRC_JOBS` parameter (`sak-drc.py --jobs`) sets the threads of one run. KLayout runs as one process with that many threads, by default 4 or the CPU count if lower, and gdscheck as one process on every CPU the container may use. On cells this small, more threads change nothing.
 
 **KLayout DRC** runs a KLayout DRC at the selected `DRC_LEVEL`:
 
@@ -51,14 +51,14 @@ make klayout-drc CELL=gf180_nfet_03v3_tap
 make klayout-drc CELL=gf180_nfet_03v3_tap DRC_LEVEL=regular
 ```
 
-**Magic DRC** runs Magic's full DRC on the layout (`sak-drc.sh --engine magic`), hierarchically and without flattening any cell:
+**Magic DRC** runs Magic's full DRC on the layout (`sak-drc.py --engine magic`), hierarchically and without flattening any cell:
 
 ```sh
 make magic-drc
 make magic-drc CELL=gf180_nfet_03v3_tap
 ```
 
-**gdscheck DRC** runs the standalone [gdscheck](https://github.com/aesc-silicon/gdscheck) engine (`sak-drc.sh --engine gdscheck`) at the selected `DRC_LEVEL`, `GDSCHECK_SUITE` or `GDSCHECK_DECKS`. The levels map onto its built-in suites: `precheck` and `macro` run `core` (all geometric rules without density and antenna, gf180mcu has no precheck suite) and `regular` runs `main` (all rules). The `GDSCHECK_SUITE` parameter (`sak-drc.sh --suite`) replaces this mapping and also reaches `density`, `antenna` and `recommended`. The `GDSCHECK_DECKS` parameter (`sak-drc.sh --decks`) runs single rule decks instead, comma-separated, and `gdscheck list-decks --process gf180mcuD` lists them:
+**gdscheck DRC** runs the standalone [gdscheck](https://github.com/aesc-silicon/gdscheck) engine (`sak-drc.py --engine gdscheck`) at the selected `DRC_LEVEL`, `GDSCHECK_SUITE` or `GDSCHECK_DECKS`. The levels map onto its built-in suites: `precheck` and `macro` run `core` (all geometric rules without density and antenna, gf180mcu has no precheck suite) and `regular` runs `main` (all rules). The `GDSCHECK_SUITE` parameter (`sak-drc.py --suite`) replaces this mapping and also reaches `density`, `antenna` and `recommended`. The `GDSCHECK_DECKS` parameter (`sak-drc.py --decks`) runs single rule decks instead, comma-separated, and `gdscheck list-decks --process gf180mcuD` lists them:
 
 ```sh
 make gdscheck-drc
@@ -87,16 +87,16 @@ make magic-lvs-netlist CELL=gf180_nfet_03v3_tap
 
 ## Layout Versus Schematic (LVS)
 
-Exports the schematic netlist from Xschem, then runs LVS. Compares the GDS layout in `layout/` against the schematic netlist in `netlist/schematic/`. Both flows use `sak-lvs.sh` and write their reports into per-cell run folders: `verification/lvs/<CELL>.magic.lvs/` (Magic + Netgen) and `verification/lvs/<CELL>.klayout.lvs/` (KLayout, `.lvsdb`). The run folders are wiped at the start of each run, so they always reflect the latest run only. The extracted layout netlist is moved to `netlist/layout/`.
+Exports the schematic netlist from Xschem, then runs LVS. Compares the GDS layout in `layout/` against the schematic netlist in `netlist/schematic/`. Both flows use `sak-lvs.py` and write their reports into per-cell run folders: `verification/lvs/<CELL>.magic.lvs/` (Magic + Netgen) and `verification/lvs/<CELL>.klayout.lvs/` (KLayout, `.lvsdb`). The run folders are wiped at the start of each run, so they always reflect the latest run only. The extracted layout netlist is moved to `netlist/layout/`.
 
-**KLayout LVS** uses `sak-lvs.sh` (`--engine klayout`), which runs the PDK's `gf180mcu.lvs` deck directly rather than its `run_lvs.py` wrapper, with the variant D stack, `check_ports=false` and the deck's other defaults. Since [iic-jku/IIC-OSIC-TOOLS#491](https://github.com/iic-jku/IIC-OSIC-TOOLS/pull/491) it also sets `combine=true`, which folds parallel devices into one in both netlists, and `top_lvl_pins=true`, which keeps every labelled net a pin, so that `combine` does not fold series devices across a labelled net. A layout with `nf` fingers then matches a schematic device with `nf` set. With the `sak-lvs.sh` of an older image `combine` is off, and `gf180_nfet_03v3_nf4` and `gf180_pfet_03v3_nf3` fail. It writes the extracted netlist as `<CELL>.cir`, not `<CELL>_extracted.cir` as for the IHP PDKs, which is what `KLAYOUT_EXT_CIR` in the [Makefile](Makefile) is for.
+**KLayout LVS** uses `sak-lvs.py` (`--engine klayout`), which runs the PDK's `gf180mcu.lvs` deck directly rather than its `run_lvs.py` wrapper, with the variant D stack, `check_ports=false` and the deck's other defaults. Since [iic-jku/IIC-OSIC-TOOLS#491](https://github.com/iic-jku/IIC-OSIC-TOOLS/pull/491) it also sets `combine=true`, which folds parallel devices into one in both netlists, and `top_lvl_pins=true`, which keeps every labelled net a pin, so that `combine` does not fold series devices across a labelled net. A layout with `nf` fingers then matches a schematic device with `nf` set. With the `sak-lvs.py` of an older image `combine` is off, and `gf180_nfet_03v3_nf4` and `gf180_pfet_03v3_nf3` fail. It writes the extracted netlist as `<CELL>.cir`, not `<CELL>_extracted.cir` as for the IHP PDKs, which is what `KLAYOUT_EXT_CIR` in the [Makefile](Makefile) is for.
 
 ```sh
 make klayout-lvs
 make klayout-lvs CELL=gf180_nfet_03v3_tap
 ```
 
-**Magic + Netgen LVS** uses `sak-lvs.sh` (`--engine magic`, the default), which extracts the layout netlist with Magic and compares it against the schematic netlist with Netgen, using the Netgen setup from the gf180mcu Open-PDK:
+**Magic + Netgen LVS** uses `sak-lvs.py` (`--engine magic`, the default), which extracts the layout netlist with Magic and compares it against the schematic netlist with Netgen, using the Netgen setup from the gf180mcu Open-PDK:
 
 ```sh
 make magic-lvs
@@ -119,11 +119,11 @@ The `EXT_MODE` parameter selects the extraction mode:
 > [!NOTE]
 > For `klayout-pex`, `EXT_MODE=1` (C-decoupled) runs kpex in its mode `C`, which replaces each coupling capacitance by its full value from both nets to the substrate.
 
-The `.subckt` name in the extracted SPICE file is `<CELL>_pex`: both targets set it via the `sak-pex.sh` option `--name <CELL>_pex`.
+The `.subckt` name in the extracted SPICE file is `<CELL>_pex`: both targets set it via the `sak-pex.py` option `--name <CELL>_pex`.
 
 After every extraction, `scripts/check_pex_ports.py` checks that each port of the netlist is connected to at least one element, and that a port which full-RC extraction splits into resistance fragments reaches one of them. It also fails a netlist in which a port reaches no device while nothing drives a device terminal on an internal net, the sign that the extraction lost a connection. A lost net that different terminals share, like the output of an inverter, looks like any internal net and is not found. `PEX_OPEN_PORTS` (empty here) exempts a port that the layout leaves open on purpose. A netlist with a dangling port fails the target, since anything wired to that pin in a simulation would float. After a full-RC extraction (`EXT_MODE=3`), `scripts/check_pex_modes.py` compares the netlist with the C-coupled netlist of the same cell (`EXT_MODE=2`, which `make regression` extracts first): every device terminal has to reach the same ports, and no two ports that are separate nets in the C-coupled netlist may be joined through resistors. A port of several shorted pins, which kpex names `D|S` in its C-decoupled and C-coupled netlists and keeps as the pins D and S in the full-RC one, counts as both pins. It catches a short between pins, or a device terminal cut off from its pin, that the port check passes because other elements keep the pin connected. Without a C-coupled netlist, or with one older than the layout, it says so and does not compare. The extracted values themselves are checked by the PEX bench.
 
-**KLayout PEX** uses `sak-pex.sh --engine kpex`, which extracts with the 2.5D engine of `kpex`. `KPEX_REDUCE` (the full-RC reduction, default `ticer`), `PEX_SUB_NET` (the net the substrate port `SUB` is tied to, empty by default to keep the port) and `KPEX_UNMAPPED_CELLS` (empty here) work as described in [../ihp-sg13g2/README.md](../ihp-sg13g2/README.md), and as there the target passes no schematic to kpex. Up to kpex 0.5.1 the 2.5D engine could not extract the top metal of this PDK, see [pex_bench/README.md](pex_bench/README.md):
+**KLayout PEX** uses `sak-pex.py --engine kpex`, which extracts with the 2.5D engine of `kpex`. `KPEX_REDUCE` (the full-RC reduction, default `ticer`), `PEX_SUB_NET` (the net the substrate port `SUB` is tied to, empty by default to keep the port) and `KPEX_UNMAPPED_CELLS` (empty here) work as described in [../ihp-sg13g2/README.md](../ihp-sg13g2/README.md), and as there the target passes no schematic to kpex. Up to kpex 0.5.1 the 2.5D engine could not extract the top metal of this PDK, see [pex_bench/README.md](pex_bench/README.md):
 
 ```sh
 make klayout-pex
@@ -131,7 +131,7 @@ make klayout-pex CELL=gf180_nfet_03v3_tap
 make klayout-pex CELL=gf180_nfet_03v3_tap EXT_MODE=3
 ```
 
-**Magic PEX** uses `sak-pex.sh`, which extracts the parasitics with Magic (C-decoupled, C-coupled, or full-RC). The capacitance threshold `CTHRESH` and, for full-RC extraction (`EXT_MODE=3`), the `extresist` parameters `THRESHOLD`, `MINRES` and `MINDELAY` apply as described in [../ihp-sg13g2/README.md](../ihp-sg13g2/README.md):
+**Magic PEX** uses `sak-pex.py`, which extracts the parasitics with Magic (C-decoupled, C-coupled, or full-RC). The capacitance threshold `CTHRESH` and, for full-RC extraction (`EXT_MODE=3`), the `extresist` parameters `THRESHOLD`, `MINRES` and `MINDELAY` apply as described in [../ihp-sg13g2/README.md](../ihp-sg13g2/README.md):
 
 ```sh
 make magic-pex
@@ -198,7 +198,7 @@ make regression LAYOUT_CELLS="gf180_nwell gf180_rm2" REGRESSION_STEPS="klayout-l
 make regression STEPS=%-lvs
 ```
 
-A run restricted by `LAYOUT_CELLS`, `STEPS` or `REGRESSION_STEPS` prints a `Partial run:` line with the cells and steps it covers, at the start and again in the summary. `SAK_DRC=<path>`, `SAK_LVS=<path>` and `SAK_PEX=<path>` run the `sak-drc.sh`, `sak-lvs.sh` or `sak-pex.sh` of another SAK folder in every step, for example of an open IIC-OSIC-TOOLS pull request. The script needs the rest of its folder.
+A run restricted by `LAYOUT_CELLS`, `STEPS` or `REGRESSION_STEPS` prints a `Partial run:` line with the cells and steps it covers, at the start and again in the summary. `SAK_DRC=<path>`, `SAK_LVS=<path>` and `SAK_PEX=<path>` run the `sak-drc.py`, `sak-lvs.py` or `sak-pex.py` of another SAK folder in every step, for example of an open IIC-OSIC-TOOLS pull request. The script needs the rest of its folder.
 
 Each cell prints a `PASSED` or `FAILED` line, or one line per listed outcome (see below), and the run ends with a summary. The last summary line lists every cell with the steps that failed it, for example:
 
@@ -219,13 +219,13 @@ The following tools and flows are checked:
 
 | Tool / flow | Where it is exercised |
 | --- | --- |
-| KLayout DRC (`sak-drc.sh --engine klayout`) | `klayout-drc` |
-| KLayout LVS (`sak-lvs.sh --engine klayout`) | `klayout-lvs` |
-| Magic DRC (`sak-drc.sh --engine magic`) | `magic-drc` |
-| Magic extract + Netgen LVS (`sak-lvs.sh`) | `magic-lvs` |
-| gdscheck DRC (`sak-drc.sh --engine gdscheck`) | `gdscheck-drc` |
-| Magic PEX (`sak-pex.sh`, C-decoupled / C-coupled / full-RC), then the port check (`scripts/check_pex_ports.py`, for full-RC also `scripts/check_pex_modes.py`) | `magic-pex1` / `magic-pex2` / `magic-pex3` |
-| KLayout PEX (`sak-pex.sh --engine kpex`, the kpex 2.5D engine, C-decoupled / C-coupled / full-RC), then the same checks | `klayout-pex1` / `klayout-pex2` / `klayout-pex3` |
+| KLayout DRC (`sak-drc.py --engine klayout`) | `klayout-drc` |
+| KLayout LVS (`sak-lvs.py --engine klayout`) | `klayout-lvs` |
+| Magic DRC (`sak-drc.py --engine magic`) | `magic-drc` |
+| Magic extract + Netgen LVS (`sak-lvs.py`) | `magic-lvs` |
+| gdscheck DRC (`sak-drc.py --engine gdscheck`) | `gdscheck-drc` |
+| Magic PEX (`sak-pex.py`, C-decoupled / C-coupled / full-RC), then the port check (`scripts/check_pex_ports.py`, for full-RC also `scripts/check_pex_modes.py`) | `magic-pex1` / `magic-pex2` / `magic-pex3` |
+| KLayout PEX (`sak-pex.py --engine kpex`, the kpex 2.5D engine, C-decoupled / C-coupled / full-RC), then the same checks | `klayout-pex1` / `klayout-pex2` / `klayout-pex3` |
 
 ### Known failures
 
@@ -243,7 +243,7 @@ A cell can be broken on purpose, to check that a tool still catches the mistake.
 
 - A listed step that fails with a finding (DRC violations, layout and schematic do not match) is reported as `EXPECTED FAIL (broken on purpose, caught)` and does not fail the regression.
 - A listed step that passes is reported as `FALSE PASS` and fails the regression: the tool missed the deliberate error.
-- A listed step that fails without a finding is reported as `BROKEN` and fails the regression. The check did not run to the end, for example because the schematic could not be netlisted, so it says nothing about the cell. The regression tells the two apart by the exit code of `sak-drc.sh` or `sak-lvs.sh`, which every DRC and LVS target writes to `verification/drc/<cell>.<step>.rc` or `verification/lvs/<cell>.<step>.rc`.
+- A listed step that fails without a finding is reported as `BROKEN` and fails the regression. The check did not run to the end, for example because the schematic could not be netlisted, so it says nothing about the cell. The regression tells the two apart by the exit code of `sak-drc.py` or `sak-lvs.py`, which every DRC and LVS target writes to `verification/drc/<cell>.<step>.rc` or `verification/lvs/<cell>.<step>.rc`.
 
 ### Known false passes
 
@@ -279,7 +279,7 @@ The layouts are built from the `gf180mcu` KLayout PCells of the PDK, the BJTs fr
 - `gf180_pfet_03v3_tap`, `gf180_pfet_03v3_ring` (PASS)
 - `gf180_pfet_05v0_tap`, `gf180_pfet_05v0_ring` (PASS)
 - `gf180_pfet_06v0_tap`, `gf180_pfet_06v0_ring` (PASS)
-- `gf180_nfet_03v3_nf4`, `gf180_pfet_03v3_nf3` (PASS with the `sak-lvs.sh` of [iic-jku/IIC-OSIC-TOOLS#491](https://github.com/iic-jku/IIC-OSIC-TOOLS/pull/491)): 4 and 3 fingers
+- `gf180_nfet_03v3_nf4`, `gf180_pfet_03v3_nf3` (PASS with the `sak-lvs.py` of [iic-jku/IIC-OSIC-TOOLS#491](https://github.com/iic-jku/IIC-OSIC-TOOLS/pull/491)): 4 and 3 fingers
 - `gf180_nfet_03v3_tap_nostrap` (KNOWN FAIL: KLayout LVS, see [KNOWN_ISSUES.md](KNOWN_ISSUES.md)): butted bulk tie without the Metal1 strap
 - `gf180_nfet_03v3_tap_poly2pin` (KNOWN FAIL: Magic + Netgen LVS, see [KNOWN_ISSUES.md](KNOWN_ISSUES.md)): gate pin on Poly2_Label instead of Metal1
 - `gf180_nfet_03v3_mintap` (KNOWN FAIL: Magic DRC, see [KNOWN_ISSUES.md](KNOWN_ISSUES.md)): one tap as small as the rules allow instead of the guard ring

@@ -5,7 +5,7 @@
 #
 # magic-pex and klayout-pex give identical coupling caps but differ by 40 fF in the
 # substrate terms on the same layout. The only difference in how they drive Magic is
-# that sak-pex.sh issues "ext2spice lvs" and kpex does not. Isolate which sub-option.
+# that sak-pex.py issues "ext2spice lvs" and kpex does not. Isolate which sub-option.
 cd "$(dirname "$0")/.." || exit 1
 G=/foss/designs/ihp-sg13g2-ams-chip-template/macros/inverter/layout/inverter_top.gds
 mkdir -p runs/try9
