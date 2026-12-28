@@ -345,7 +345,7 @@ Each cell has a matching layout (`layout/<cell>.gds`) and schematic (`schematic/
 - `sg13_cmomi` (PASS)
 - `sg13_cmomf` (PASS)
 
-Magic extracts both MOM capacitors as their models since Magic 8.3.720 with the procedures of IHP-GmbH/IHP-Open-PDK#1450 (iic-jku/IHP-Open-PDK `dev` `d2852bac` or later). The flat `magic-lvs` and `magic-pex` keep the KLayout PCell with `sak-lvs.sh` and `sak-pex.sh` of iic-jku/IIC-OSIC-TOOLS#586.
+Magic extracts both MOM capacitors as their models since Magic 8.3.720 with the procedures of IHP-GmbH/IHP-Open-PDK#1450 (iic-jku/IHP-Open-PDK `dev` `d2852bac` or later). The flat `magic-lvs` and `magic-pex` keep the KLayout PCell with `sak-lvs.py` and `sak-pex.py`, which do so since iic-jku/IIC-OSIC-TOOLS#586.
 
 **Resistors**
 
