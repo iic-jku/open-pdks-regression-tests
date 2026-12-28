@@ -154,7 +154,7 @@ make regression LAYOUT_CELLS="sky130_nfet_01v8_tap sky130_res_generic_po" REGRES
 make regression STEPS=%-lvs
 ```
 
-A run restricted by `LAYOUT_CELLS`, `STEPS` or `REGRESSION_STEPS` prints a `Partial run:` line with the cells and steps it covers, at the start and again in the summary. `SAK_DRC=<path>`, `SAK_LVS=<path>` and `SAK_PEX=<path>` run another copy of `sak-drc.sh`, `sak-lvs.sh` or `sak-pex.sh` in every step, for example the one of an open IIC-OSIC-TOOLS pull request.
+A run restricted by `LAYOUT_CELLS`, `STEPS` or `REGRESSION_STEPS` prints a `Partial run:` line with the cells and steps it covers, at the start and again in the summary. `SAK_DRC=<path>`, `SAK_LVS=<path>` and `SAK_PEX=<path>` run the `sak-drc.sh`, `sak-lvs.sh` or `sak-pex.sh` of another SAK folder in every step, for example of an open IIC-OSIC-TOOLS pull request. The script needs the rest of its folder.
 
 Each cell prints a `PASSED` or `FAILED` line, or one line per listed outcome (see below), and the run ends with a summary. `make regression` exits with a non-zero status when a step fails that is not listed, or a listed step does not end the way its list says, so it can be used directly as a CI gate.
 

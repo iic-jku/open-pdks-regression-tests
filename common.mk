@@ -150,15 +150,15 @@ _KPEX_UNMAPPED_OPT = $(if $(filter $(CELL),$(KPEX_UNMAPPED_CELLS)),--keep-unmapp
 PEX_OPEN_PORTS ?=
 _PEX_OPEN_OPT = $(patsubst $(CELL):%,--open-port '%',$(filter $(CELL):%,$(PEX_OPEN_PORTS)))
 
-# sak-drc.sh to run, e.g. a newer one than the image ships (default: the one on PATH)
+# sak-drc.sh to run, e.g. the one of a newer SAK folder than the image ships (default: the one on PATH)
 # Override with: make <target> SAK_DRC=<path to sak-drc.sh>
 SAK_DRC ?= sak-drc.sh
 
-# sak-lvs.sh to run, e.g. a newer one than the image ships (default: the one on PATH)
+# sak-lvs.sh to run, e.g. the one of a newer SAK folder than the image ships (default: the one on PATH)
 # Override with: make <target> SAK_LVS=<path to sak-lvs.sh>
 SAK_LVS ?= sak-lvs.sh
 
-# sak-pex.sh to run, e.g. a newer one than the image ships (default: the one on PATH)
+# sak-pex.sh to run, e.g. the one of a newer SAK folder than the image ships (default: the one on PATH)
 # Override with: make <target> SAK_PEX=<path to sak-pex.sh>
 SAK_PEX ?= sak-pex.sh
 
@@ -323,7 +323,7 @@ help: ## Show this help message
 	@echo 'KPEX_UNMAPPED_CELLS lists the cells whose klayout-pex keeps a device kpex has no model for (sak-pex.sh --keep-unmapped), set per PDK (currently: $(or $(KPEX_UNMAPPED_CELLS),none)).'
 	@echo 'PEX_OPEN_PORTS lists the ports a layout leaves open on purpose, which the port check after magic-pex and klayout-pex accepts without a device, set per PDK (currently: $(or $(PEX_OPEN_PORTS),none)).'
 	@echo 'EV_PRECISION defaults to 5 significant digits for Xschem ev function.'
-	@echo 'SAK_DRC, SAK_LVS and SAK_PEX default to sak-drc.sh, sak-lvs.sh and sak-pex.sh on PATH. Point one at another copy to test that one, regression passes it on to every step.'
+	@echo 'SAK_DRC, SAK_LVS and SAK_PEX default to sak-drc.sh, sak-lvs.sh and sak-pex.sh on PATH. Point one at the script of another SAK folder (it needs the rest of that folder) to test that one, regression passes it on to every step.'
 	@echo 'OPEN_ARGS passes extra options to sak-open.py for the open target (e.g. --all).'
 	@echo 'REGRESSION_STEPS lists the steps regression runs per cell (currently: $(REGRESSION_STEPS)).'
 	@echo 'STEPS runs only the matching REGRESSION_STEPS, % matches any text (e.g. STEPS=%-lvs for both LVS steps).'
