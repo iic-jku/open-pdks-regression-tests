@@ -115,6 +115,8 @@ Magic reports `Minimum PPLUS area >= 0.35um^2 (PP.8a)` or `Minimum NPLUS area >=
 
 `gf180_nfet_03v3_mintap` shows it on its own: the NMOS of `gf180_nfet_03v3_ring` with a single tap as B instead of the guard ring, as small as the rules allow, 0.46 um of COMP (`DF.9`) in a 0.78 um square of Pplus (0.61 um^2).
 
+Upstream: [open-pdks#626](https://github.com/fossi-foundation/open-pdks/issues/626)
+
 ## Magic DRC merges contacts up to 0.29 um apart
 
 `KNOWN_FAILS` entries: `gf180_dnwell_nmos:magic-drc`, `gf180_dnwell_inv:magic-drc`, `gf180_nfet_03v3_ring_cogap:magic-drc`
@@ -164,17 +166,23 @@ The P+ COMP of these cells lies in the P-well, where it is a tap. When Magic rea
 
 Observed with Magic 8.3.715 and the PDK of the image `2026.12`.
 
+Upstream: [open-pdks#626](https://github.com/fossi-foundation/open-pdks/issues/626)
+
 ## Magic DRC does not count the resistor body as poly around a contact
 
 `KNOWN_FAILS` entries: `gf180_npolyf_s:magic-drc`, `gf180_ppolyf_s:magic-drc`
 
 Magic reports `Poly overlap of contact < 0.065um (CO.3)` 14 times, all at the edges of the two contacts that face the resistor. The body of these salicided resistors begins right at the contact (`RES_MK`, 110/5, from x = 0 to 1 um, contact edges at x = 0 and 1 um). Magic reads the poly under `RES_MK` as `npolysilicide` or `ppolysilicide`, and its rule `surround pc/a *poly 65` accepts no resistor type next to the contact. The drawn Poly2 is one box of 1.58 x 1.00 um that runs through from contact to contact, and overlaps them by 0.07 um at the ends (CO.3: 0.07 um) and 0.39 um at the sides.
 
+Upstream: [open-pdks#626](https://github.com/fossi-foundation/open-pdks/issues/626)
+
 ## Magic DRC wants the contacts of poly resistors at an exact position
 
 `KNOWN_FAILS` entries: `gf180_ppolyf_u_1k:magic-drc`, `gf180_ppolyf_u_1k_6p0:magic-drc`
 
-Magic reports `Unsalicided resistor spacing to poly contact must be 0.22um (PRES/LRES/HRES.7)` twice, once per contact. The contacts are 0.25 um from the salicide block. The design manual has `HRES.8` "Space from salicide block to contact on Poly2 resistor" 0.22 um, without Min or Max, and section 3.7 says "All dimensions in this document are considered minimum unless otherwise stated." Magic checks the contact for an exact position, for HRES, LRES and PRES alike: `res_cont_space_min` and `res_cont_space_max` (lines 1431-1455) want it within 0.22 to 0.44 um of the salicide block, and the marker covers the 0.03 um beyond. The `ppolyf_u` and `npolyf_u` PCells put their contacts at exactly 0.22 um, the `ppolyf_u_high_Rs` PCell at 0.25 um.
+Magic reports `Unsalicided resistor spacing to poly contact must be 0.22um (PRES/LRES/HRES.7)` twice, once per contact. The contacts are 0.25 um from the salicide block. The design manual has `HRES.8` "Space from salicide block to contact on Poly2 resistor" 0.22 um, without Min or Max, and section 3.7 says "All dimensions in this document are considered minimum unless otherwise stated." Magic checks the contact for an exact position, for HRES, LRES and PRES alike: since [open_pdks `6334365`](https://github.com/fossi-foundation/open-pdks/commit/6334365) (2026-11-14), `res_no_cont` (`libs.tech/magic/gf180mcuD-cifout.tech`) wants a contact that touches the line 0.22 um from the salicide block, and `res_cont_space_min` allows none closer. The marker covers the poly from the resistor to that line, 0.32 x 1.00 um, and the contact begins 0.03 um beyond it. The `ppolyf_u` and `npolyf_u` PCells put their contacts at exactly 0.22 um, the `ppolyf_u_high_Rs` PCell at 0.25 um. Observed with Magic 8.3.719 and open_pdks `18519922`.
+
+Upstream: [open-pdks#626](https://github.com/fossi-foundation/open-pdks/issues/626)
 
 ## Magic full-RC PEX joins a P-well inside a deep Nwell to the substrate
 
