@@ -66,7 +66,7 @@ The PEX steps extract the open gate as it is, with nothing but capacitors on G. 
 
 `EXPECTED_FAILS` entries: `sg13_lv_nmos_tap_w_mismatch:klayout-lvs`, `sg13_lv_nmos_tap_w_mismatch:magic-lvs`
 
-The layout is `sg13_lv_nmos_tap` unchanged, the schematic has `w=0.30u` instead of `0.15u`. KLayout LVS compares W and fails. Netgen matches the topology (`Final result: Circuits match uniquely.`) and reports the parameter separately, `w circuit1: 1.5e-07   circuit2: 3e-07   (delta=66.7%, cutoff=1%)` and `Property errors were found.`, and `sak-lvs.sh` fails the step on that. Both DRC steps pass.
+The layout is `sg13_lv_nmos_tap` unchanged, the schematic has `w=0.30u` instead of `0.15u`. KLayout LVS compares W and fails. Netgen matches the topology (`Final result: Circuits match uniquely.`) and reports the parameter separately, `w circuit1: 1.5e-07   circuit2: 3e-07   (delta=66.7%, cutoff=1%)` and `Property errors were found.`, and `sak-lvs.py` fails the step on that. Both DRC steps pass.
 
 ## The `sg13_*_lvsres_*` cells: one error each
 

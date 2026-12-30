@@ -107,13 +107,13 @@ Each folder switches make to its own PDK with `sak-pdk-script.sh` (the PDK guard
 
 | Step | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Tool&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | What it checks |
 | --- | --- | --- |
-| `klayout-drc` | KLayout<br>(`sak-drc.sh -k`) | DRC at `DRC_LEVEL=macro` |
-| `klayout-lvs` | KLayout<br>(`sak-lvs.sh -k`) | LVS against the Xschem CDL netlist |
-| `magic-drc` | Magic<br>(`sak-drc.sh -m`) | DRC with the full rule set of the Magic tech file |
-| `magic-lvs` | Magic + Netgen<br>(`sak-lvs.sh`) | LVS against the Xschem SPICE netlist |
-| `gdscheck-drc` | gdscheck<br>(`sak-drc.sh -g`) | DRC with the `core` suite of its built-in rule decks (`ihp-sg13g2`, `ihp-sg13cmos5l`, `gf180mcuD`) |
-| `magic-pex1`, `magic-pex2`, `magic-pex3` | Magic<br>(`sak-pex.sh`) | C-decoupled, C-coupled, and full-RC extraction |
-| `klayout-pex1`, `klayout-pex2`, `klayout-pex3` | kpex 2.5D engine<br>(`sak-pex.sh -k`) | C-decoupled, C-coupled, and full-RC extraction |
+| `klayout-drc` | KLayout<br>(`sak-drc.py --engine klayout`) | DRC at `DRC_LEVEL=macro` |
+| `klayout-lvs` | KLayout<br>(`sak-lvs.py --engine klayout`) | LVS against the Xschem CDL netlist |
+| `magic-drc` | Magic<br>(`sak-drc.py --engine magic`) | DRC with the full rule set of the Magic tech file |
+| `magic-lvs` | Magic + Netgen<br>(`sak-lvs.py`) | LVS against the Xschem SPICE netlist |
+| `gdscheck-drc` | gdscheck<br>(`sak-drc.py --engine gdscheck`) | DRC with the `core` suite of its built-in rule decks (`ihp-sg13g2`, `ihp-sg13cmos5l`, `gf180mcuD`) |
+| `magic-pex1`, `magic-pex2`, `magic-pex3` | Magic<br>(`sak-pex.py`) | C-decoupled, C-coupled, and full-RC extraction |
+| `klayout-pex1`, `klayout-pex2`, `klayout-pex3` | kpex 2.5D engine<br>(`sak-pex.py --engine kpex`) | C-decoupled, C-coupled, and full-RC extraction |
 
 After every extraction, [`scripts/check_pex_ports.py`](scripts/check_pex_ports.py) fails a netlist with a port that no element connects to, or with a port that reaches no device while nothing drives a device terminal. After a full-RC extraction, [`scripts/check_pex_modes.py`](scripts/check_pex_modes.py) compares the netlist with the C-coupled one of the same cell and fails it when a device terminal lost its port or two ports are joined through resistors. gdscheck 0.2.2 has no rule decks for `sky130A`, so that folder leaves `gdscheck-drc` out.
 
@@ -135,7 +135,7 @@ Each step then gets one of these outcomes. The outcomes in bold fail the regress
 | `EXPECTED_FAILS` | **FALSE PASS** | EXPECTED FAIL | **BROKEN** |
 | `KNOWN_FALSE_PASSES` | KNOWN FALSE PASS | **UNEXPECTED FAIL** | **BROKEN** |
 
-A finding means DRC violations or a layout that does not match its schematic, read from the exit code of `sak-drc.sh` or `sak-lvs.sh`. A step that fails without a finding never reached the check, so it says nothing about the cell. An UNEXPECTED PASS or UNEXPECTED FAIL means a bug was fixed, and the entry has to be removed or moved. `make regression` exits with a non-zero status on any bold outcome, so it works directly as a CI gate, and it ends with summary lines like these:
+A finding means DRC violations or a layout that does not match its schematic, read from the exit code of `sak-drc.py` or `sak-lvs.py`. A step that fails without a finding never reached the check, so it says nothing about the cell. An UNEXPECTED PASS or UNEXPECTED FAIL means a bug was fixed, and the entry has to be removed or moved. `make regression` exits with a non-zero status on any bold outcome, so it works directly as a CI gate, and it ends with summary lines like these:
 
 ```
 [REGRESSION] SUMMARY: KNOWN FAIL cells (tool bug, ignored): sg13_combined(magic-drc)

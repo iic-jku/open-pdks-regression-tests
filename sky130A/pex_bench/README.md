@@ -66,11 +66,11 @@ Until then the mode 3 netlists of these ten chains also failed `scripts/check_pe
 | Column | How it is produced | What it is |
 |---|---|---|
 | deck | by hand from `$PDKPATH/libs.tech/magic/sky130A-extract.tech`, variant `()` | the arithmetic the PDK specifies |
-| Magic | `sak-pex.sh`, i.e. `make magic-pex` | Magic's implementation |
+| Magic | `sak-pex.py`, i.e. `make magic-pex` | Magic's implementation |
 | kpex 2.5D | `kpex --2.5D` | a second implementation, reading its coefficients from the kpex tech protobuf |
 | FasterCap | `kpex --fastercap` | a boundary-element field solve on the kpex process stack |
 
-`make klayout-pex` runs the same kpex 2.5D engine through `sak-pex.sh -k`, so it gives the kpex 2.5D column of a single cell. The Magic engine of kpex (`kpex --magic`) is no further opinion: it drives Magic, and the coupling capacitors are bit-identical to `magic-pex`.
+`make klayout-pex` runs the same kpex 2.5D engine through `sak-pex.py --engine kpex`, so it gives the kpex 2.5D column of a single cell. The Magic engine of kpex (`kpex --magic`) is no further opinion: it drives Magic, and the coupling capacitors are bit-identical to `magic-pex`.
 
 Where Magic and kpex 2.5D disagree, exactly one of them has a bug, and FasterCap arbitrates.
 

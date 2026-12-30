@@ -3,7 +3,7 @@
 # Johannes Kepler University, Department for Integrated Circuits
 # SPDX-License-Identifier: Apache-2.0
 #
-# kpex drives Magic's full-RC extraction with a different recipe than sak-pex.sh:
+# kpex drives Magic's full-RC extraction with a different recipe than sak-pex.py:
 #   sak-pex:  ext2spice lvs; extresist threshold/mindelay/minres; extract do resistance; extract all
 #   kpex:     ext2sim; extresist tolerance 1; extresist all
 # Run the kpex recipe on the bench cases that sak-pex gets wrong.

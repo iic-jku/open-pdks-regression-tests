@@ -4,7 +4,7 @@ Every entry of `KNOWN_FAILS` and `KNOWN_FALSE_PASSES` in the [Makefile](Makefile
 
 Observed on the IIC-OSIC-TOOLS nightly image of 2026-10-22 (digest `sha256:4d34e47a6121`) with KLayout 0.30.12, Magic 8.3.685 and Netgen 1.5.325, PDK open_pdks `1689ac3`. Line numbers refer to the files of that PDK version: the Magic tech file `libs.tech/magic/sky130A.tech` and the KLayout decks `libs.tech/klayout/drc/sky130A_mr.drc` and `libs.tech/klayout/lvs/sky130.lvs`.
 
-The LVS entries are for a `sak-lvs.sh` that fails Magic + Netgen LVS on property errors and passes `-rd convert_subckts=true -rd scale=true` to the KLayout deck (see [FINDINGS.md](FINDINGS.md), "KLayout LVS needs two deck switches for Xschem netlists"). With the `sak-lvs.sh` of the image above, every `klayout-lvs` step fails and the `sky130_combined:magic-lvs` entry is an `UNEXPECTED PASS`.
+The LVS entries are for a `sak-lvs` that fails Magic + Netgen LVS on property errors and passes `-rd convert_subckts=true -rd scale=true` to the KLayout deck (see [FINDINGS.md](FINDINGS.md), "KLayout LVS needs two deck switches for Xschem netlists"). With the `sak-lvs` of the image above, every `klayout-lvs` step fails and the `sky130_combined:magic-lvs` entry is an `UNEXPECTED PASS`.
 
 ## Magic + Netgen LVS and Magic DRC fail on `sky130_diode_pd2nw_05v5_lvt` and `sky130_diode_pd2nw_05v5_hvt`
 
@@ -33,7 +33,7 @@ Magic DRC reports nine rule classes on the same layout, among them `MV Diffusion
 
 `KNOWN_FAILS` entries: `sky130_cap_vpp_11p5x11p7_m1m2m3m4_shieldl1m5:magic-lvs`, `sky130_cap_vpp_11p5x11p7_m1m2_noshield:magic-lvs`, `sky130_cap_vpp_08p6x07p8_m1m2_shieldl1:magic-lvs`, `sky130_cap_vpp_04p4x04p6_m1m2_shieldl1:magic-lvs`
 
-The Magic tech file has no device line for the VPP (MOM) capacitors: it mentions `sky130_fd_pr__cap_vpp_*` only in a comment (line 107), so Magic cannot extract the capacitor from its geometry. The extracted cell has its pins and no device, and Netgen reports `has no elements and/or nodes. Not checked.` A layout drawn with Magic's own generator (`sky130::sky130_fd_pr__cap_vpp_*_draw`), which places the fixed cell of `libs.ref` as a named subcell, does not get further through `sak-lvs.sh`, which flattens the layout first: the extraction then writes no subcircuit at all.
+The Magic tech file has no device line for the VPP (MOM) capacitors: it mentions `sky130_fd_pr__cap_vpp_*` only in a comment (line 107), so Magic cannot extract the capacitor from its geometry. The extracted cell has its pins and no device, and Netgen reports `has no elements and/or nodes. Not checked.` A layout drawn with Magic's own generator (`sky130::sky130_fd_pr__cap_vpp_*_draw`), which places the fixed cell of `libs.ref` as a named subcell, does not get further through `sak-lvs.py`, which flattens the layout first: the extraction then writes no subcircuit at all.
 
 This is the same situation as `sg13_cmomi:magic-lvs` in `ihp-sg13g2`.
 
@@ -59,7 +59,7 @@ Magic applies the rules of its GDS import within each cell. In these cells a rin
 - **Varactors.** Magic DRC passes. Magic + Netgen LVS fails in the same way on B: the li1 ring with the pin is not connected to the substrate ring below it.
 - **Magic PEX.** All seven cells have the same gap in every `EXT_MODE`: `X0 S G D w_n61_n76#` (`w_n93_n108#` for `pfet_g5v0d10v5`) and `X0 C0 C1 a_n124_n186#` (`w_n150_n212#` in the full-RC netlist), and only capacitors reach port B. In a simulation the bulk would float. `scripts/check_pex_ports.py` fails the steps.
 
-`sak-lvs.sh` flattens the layout with Magic's `flatten` after `gds read`, which is too late. The same layouts flattened with KLayout pass Magic DRC, Magic + Netgen LVS and Magic PEX in every `EXT_MODE`, with the device on B (tested on `sky130_pfet_01v8_ring_pcell` and `sky130_cap_var_lvt` outside the regression, the PEX steps also on `sky130_pfet_g5v0d10v5_ring_pcell` and `sky130_cap_var_hvt`).
+`sak-lvs.py` flattens the layout with Magic's `flatten` after `gds read`, which is too late. The same layouts flattened with KLayout pass Magic DRC, Magic + Netgen LVS and Magic PEX in every `EXT_MODE`, with the device on B (tested on `sky130_pfet_01v8_ring_pcell` and `sky130_cap_var_lvt` outside the regression, the PEX steps also on `sky130_pfet_g5v0d10v5_ring_pcell` and `sky130_cap_var_hvt`).
 
 ## Magic DRC checks RPM on a layer of its own
 
@@ -101,13 +101,13 @@ Full-RC extraction with Magic (`magic-pex3`) loses the connection between a devi
 
 - `sky130_photodiode`: the anode of the extracted diode is the node `w_n338_n339#` (`D0 w_n338_n339# C ...`), which no resistor connects to the pin A. The C-coupled netlist has `D0 A C`.
 
-Why is not known. A simulation of this netlist would leave the anode floating. `scripts/check_pex_ports.py` fails the step, since only capacitors reach A. The comparison with the C-coupled netlist (`scripts/check_pex_modes.py`) finds it too, and no other cell here. kpex 2.5D keeps the anode on A in its full-RC netlist (`klayout-pex3`, with `sak-pex.sh -u` from `KPEX_UNMAPPED_CELLS`).
+Why is not known. A simulation of this netlist would leave the anode floating. `scripts/check_pex_ports.py` fails the step, since only capacitors reach A. The comparison with the C-coupled netlist (`scripts/check_pex_modes.py`) finds it too, and no other cell here. kpex 2.5D keeps the anode on A in its full-RC netlist (`klayout-pex3`, with `sak-pex.py --keep-unmapped` from `KPEX_UNMAPPED_CELLS`).
 
 ## Magic + Netgen LVS: `VM` of the varactors is compared
 
 `KNOWN_FAILS` entry: `sky130_combined:magic-lvs`
 
-The `cap_var_lvt` and `cap_var_hvt` symbols write `VM` into the SPICE netlist (`format=... W=@W L=@L VM=@VM m=@VM`), `XC2 net1 VDD VSS sky130_fd_pr__cap_var_lvt W=1 L=0.18 VM=1` in `sky130_combined`. Magic extracts `w` and `l` only. The netgen setup (`libs.tech/netgen/sky130A_setup.tcl`) handles the varactors together with the MOS devices (lines 173-195) and deletes `as ad ps pd mult sa sb sd nf nrd nrs area perim topography` for them, but not `vm`. The topology matches (`Final result: Circuits match uniquely.`), but Netgen reports `Property VM in circuit2 has no matching property in circuit1` and `Property errors were found.`, and `sak-lvs.sh` fails the step on that. With `vm` added to both delete lines the three varactor cells and `sky130_combined` match without property errors, and a doubled `W` or `m` is still reported (tested on a copy of the setup).
+The `cap_var_lvt` and `cap_var_hvt` symbols write `VM` into the SPICE netlist (`format=... W=@W L=@L VM=@VM m=@VM`), `XC2 net1 VDD VSS sky130_fd_pr__cap_var_lvt W=1 L=0.18 VM=1` in `sky130_combined`. Magic extracts `w` and `l` only. The netgen setup (`libs.tech/netgen/sky130A_setup.tcl`) handles the varactors together with the MOS devices (lines 173-195) and deletes `as ad ps pd mult sa sb sd nf nrd nrs area perim topography` for them, but not `vm`. The topology matches (`Final result: Circuits match uniquely.`), but Netgen reports `Property VM in circuit2 has no matching property in circuit1` and `Property errors were found.`, and `sak-lvs.py` fails the step on that. With `vm` added to both delete lines the three varactor cells and `sky130_combined` match without property errors, and a doubled `W` or `m` is still reported (tested on a copy of the setup).
 
 `sky130_cap_var_lvt`, `sky130_cap_var_hvt` and `sky130_cap_var_hvt_varac5` report the same line, but they fail `magic-lvs` on pin matching already, see "Magic does not combine the top cell with a PCell below it".
 
@@ -139,7 +139,7 @@ The same short hits `sky130_dnwell_nmos` and `sky130_dnwell_inv`, where it does 
 
 `KNOWN_FAILS` entry: `sky130_npn_11v0_W1p00L1p00:klayout-lvs`
 
-The extraction of `sky130_fd_pr__npn_11v0_W1p00L1p00` (line 2115 of `sky130.lvs`) aborts on KLayout 0.30.12 with `'extract_devices': There are multiple conversion constructors available to convert object of type PolygonWithProperties to type Region for argument #1 ('other') in Region::&`. No netlist and no `.lvsdb` are written, and `sak-lvs.sh` exits with 5. It still does on KLayout 0.30.14.
+The extraction of `sky130_fd_pr__npn_11v0_W1p00L1p00` (line 2115 of `sky130.lvs`) aborts on KLayout 0.30.12 with `'extract_devices': There are multiple conversion constructors available to convert object of type PolygonWithProperties to type Region for argument #1 ('other') in Region::&`. No netlist and no `.lvsdb` are written, and `sak-lvs.py` exits with 5. It still does on KLayout 0.30.14.
 
 kpex fixed the same error in its own copy of the deck in 0.11.1 ([kpex#588](https://github.com/iic-jku/kpex/issues/588)), and `klayout-pex` extracts the transistor in all three modes since. The PDK's deck is not reported upstream.
 

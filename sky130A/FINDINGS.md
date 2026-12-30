@@ -6,7 +6,7 @@ Observed on the IIC-OSIC-TOOLS nightly image of 2026-10-22 with KLayout 0.30.12 
 
 ## The KLayout DRC deck misses rules
 
-`sak-drc.sh` runs `libs.tech/klayout/drc/sky130A_mr.drc`, which has no check for several periphery rules. Every cell below broke one of them before it was repaired, and KLayout DRC passed it:
+`sak-drc.py` runs `libs.tech/klayout/drc/sky130A_mr.drc`, which has no check for several periphery rules. Every cell below broke one of them before it was repaired, and KLayout DRC passed it:
 
 | Rule | What it asks | Cells that broke it | Magic DRC |
 | --- | --- | --- | --- |
@@ -35,7 +35,7 @@ The `sky130_fd_pr` MOS symbols write their CDL line as a subcircuit call with W 
 XM1 D G S S sky130_fd_pr__nfet_01v8 L=0.15 W=0.42 nf=1
 ```
 
-The `sky130.lvs` deck reads such lines as devices only with `-rd convert_subckts=true` (`wants_subcircuit` in `SubcircuitModelsReader`). Otherwise they stay calls of an empty subcircuit. And it only matches the micrometer values with `-rd scale=true` (`device_scaling(1000000)`). The PDK's `run_lvs.py` has no option for `convert_subckts` at all. `sak-lvs.sh` runs the deck directly and has to pass both. With both switches the MOS cells here pass KLayout LVS, with only one of them they do not. What the deck still gets wrong with both switches set is in [KNOWN_ISSUES.md](KNOWN_ISSUES.md), in the `klayout-lvs` sections.
+The `sky130.lvs` deck reads such lines as devices only with `-rd convert_subckts=true` (`wants_subcircuit` in `SubcircuitModelsReader`). Otherwise they stay calls of an empty subcircuit. And it only matches the micrometer values with `-rd scale=true` (`device_scaling(1000000)`). The PDK's `run_lvs.py` has no option for `convert_subckts` at all. `sak-lvs.py` runs the deck directly and has to pass both. With both switches the MOS cells here pass KLayout LVS, with only one of them they do not. What the deck still gets wrong with both switches set is in [KNOWN_ISSUES.md](KNOWN_ISSUES.md), in the `klayout-lvs` sections.
 
 ## Bulk tie is butted against the source
 
