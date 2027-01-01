@@ -346,12 +346,12 @@ Each cell has a matching layout (`layout/<cell>.gds`) and schematic (`schematic/
 - `sg13_cmomi` (PASS)
 - `sg13_cmomf` (PASS)
 - `sg13_moscap_n`, `sg13_moscap_p` (KNOWN FAIL: Magic + Netgen LVS, see [KNOWN_ISSUES.md](KNOWN_ISSUES.md)): the MOS capacitor PCells, 1 x 1 um
-- `sg13_moscap_n_m2` (KNOWN FAIL: KLayout LVS, Magic + Netgen LVS, see [KNOWN_ISSUES.md](KNOWN_ISSUES.md)): two capacitors in parallel, `m=2` in the schematic
-- `sg13_moscap_n_m_mismatch` (broken on purpose, EXPECTED FAIL: Magic + Netgen LVS, KNOWN FALSE PASS: KLayout LVS, see [EXPECTED_FAILS.md](EXPECTED_FAILS.md)): `m=2` in the schematic, one capacitor in the layout
+- `sg13_moscap_n_m2` (KNOWN FAIL: Magic + Netgen LVS, see [KNOWN_ISSUES.md](KNOWN_ISSUES.md)): two capacitors in parallel, `m=2` in the schematic
+- `sg13_moscap_n_m_mismatch` (broken on purpose, EXPECTED FAIL: KLayout LVS, Magic + Netgen LVS, see [EXPECTED_FAILS.md](EXPECTED_FAILS.md)): `m=2` in the schematic, one capacitor in the layout
 - `sg13_moscap_n_w_mismatch` (broken on purpose, EXPECTED FAIL: KLayout LVS, Magic + Netgen LVS, see [EXPECTED_FAILS.md](EXPECTED_FAILS.md)): schematic W 2 um, layout 1 um
 - `sg13_moscap_p_short_gb` (broken on purpose, EXPECTED FAIL: KLayout LVS, Magic + Netgen LVS, see [EXPECTED_FAILS.md](EXPECTED_FAILS.md)): gate and well shorted
 - `sg13_svaricap` (KNOWN FAIL: Magic + Netgen LVS, see [KNOWN_ISSUES.md](KNOWN_ISSUES.md)): the HV varactor PCell with one column
-- `sg13_svaricap_r90` (KNOWN FAIL: KLayout LVS, Magic + Netgen LVS, see [KNOWN_ISSUES.md](KNOWN_ISSUES.md)): the same layout, flat and rotated by 90 degrees
+- `sg13_svaricap_r90` (KNOWN FAIL: Magic + Netgen LVS, see [KNOWN_ISSUES.md](KNOWN_ISSUES.md)): the same layout, flat and rotated by 90 degrees
 - `sg13_svaricap_nx_mismatch` (broken on purpose, EXPECTED FAIL: KLayout LVS, Magic + Netgen LVS, see [EXPECTED_FAILS.md](EXPECTED_FAILS.md)): schematic `Nx=2`, layout one column
 
 Magic extracts both MOM capacitors as their models since Magic 8.3.720 with the procedures of IHP-GmbH/IHP-Open-PDK#1464 (iic-jku/IHP-Open-PDK `dev` `b2313b51` or later). The flat `magic-lvs` and `magic-pex` keep the KLayout PCell with `sak-lvs.sh` and `sak-pex.sh` of iic-jku/IIC-OSIC-TOOLS#586.
@@ -393,7 +393,7 @@ These cells need IHP-Open-PDK#1121 with the fixes of iic-jku/IHP-Open-PDK#81. #1
 
 **Bipolar transistors**
 
-- `sg13_npn13G2` (KNOWN FAIL: Magic + Netgen LVS, Magic PEX, see [KNOWN_ISSUES.md](KNOWN_ISSUES.md)): default `npn13G2` PCell (`Nx=1`, `le=0.9u`, `we=0.07u`) with `Cont` and `Metal1` around its substrate guard ring for pin S
+- `sg13_npn13G2` (KNOWN FAIL: Magic + Netgen LVS, see [KNOWN_ISSUES.md](KNOWN_ISSUES.md)): default `npn13G2` PCell (`Nx=1`, `le=0.9u`, `we=0.07u`) with `Cont` and `Metal1` around its substrate guard ring for pin S
 - `sg13_npn13G2l` (KNOWN FAIL: Magic + Netgen LVS, see [KNOWN_ISSUES.md](KNOWN_ISSUES.md)): default `npn13G2L` PCell (`Nx=1`, `le=1.0u`, `we=0.07u`) with `Cont` and `Metal1` around its substrate guard ring for pin S
 - `sg13_npn13G2v` (KNOWN FAIL: Magic + Netgen LVS, see [KNOWN_ISSUES.md](KNOWN_ISSUES.md)): default `npn13G2V` PCell (`Nx=1`, `le=1.0u`, `we=0.12u`) with `Cont` and `Metal1` around its substrate guard ring for pin S
 - `sg13_pnpMPA` (PASS): default `pnpMPA` PCell (`w=0.7u`, `l=2.0u`, `m=1`)

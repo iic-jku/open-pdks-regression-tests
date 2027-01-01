@@ -92,9 +92,10 @@ The S1 label sits on the centre tap and CT on the S1 lead. The centre tap is the
 
 One PCell with its pins each, written by [../scripts/gen_ihp_device_cells.py](../scripts/gen_ihp_device_cells.py). The layout of `sg13_<device>` passes KLayout LVS and is the counter-test. Magic does not know most of these devices ([KNOWN_ISSUES.md](KNOWN_ISSUES.md)), so as long as that is open `magic-lvs` fails on the right cells too, and its entries here do not prove that Netgen sees the error. They do for `sg13_pnpMPA_w_mismatch`, since `sg13_pnpMPA` passes `magic-lvs`.
 
-`EXPECTED_FAILS` entries: `sg13_moscap_n_w_mismatch:klayout-lvs`, `sg13_moscap_n_w_mismatch:magic-lvs`, `sg13_moscap_p_short_gb:klayout-lvs`, `sg13_moscap_p_short_gb:magic-lvs`, `sg13_svaricap_nx_mismatch:klayout-lvs`, `sg13_svaricap_nx_mismatch:magic-lvs`, `sg13_pnpMPA_w_mismatch:klayout-lvs`, `sg13_pnpMPA_w_mismatch:magic-lvs`, `sg13_diodevdd_2kv_model:klayout-lvs`, `sg13_diodevdd_2kv_model:magic-lvs`, `sg13_diodevdd_2kv_open_pad:klayout-lvs`, `sg13_diodevdd_2kv_open_pad:magic-lvs`, `sg13_diodevss_2kv_swap:klayout-lvs`, `sg13_diodevss_2kv_swap:magic-lvs`, `sg13_nmoscl_2_model:klayout-lvs`, `sg13_nmoscl_2_model:magic-lvs`
+`EXPECTED_FAILS` entries: `sg13_moscap_n_w_mismatch:klayout-lvs`, `sg13_moscap_n_w_mismatch:magic-lvs`, `sg13_moscap_n_m_mismatch:klayout-lvs`, `sg13_moscap_n_m_mismatch:magic-lvs`, `sg13_moscap_p_short_gb:klayout-lvs`, `sg13_moscap_p_short_gb:magic-lvs`, `sg13_svaricap_nx_mismatch:klayout-lvs`, `sg13_svaricap_nx_mismatch:magic-lvs`, `sg13_pnpMPA_w_mismatch:klayout-lvs`, `sg13_pnpMPA_w_mismatch:magic-lvs`, `sg13_diodevdd_2kv_model:klayout-lvs`, `sg13_diodevdd_2kv_model:magic-lvs`, `sg13_diodevdd_2kv_open_pad:klayout-lvs`, `sg13_diodevdd_2kv_open_pad:magic-lvs`, `sg13_diodevss_2kv_swap:klayout-lvs`, `sg13_diodevss_2kv_swap:magic-lvs`, `sg13_nmoscl_2_model:klayout-lvs`, `sg13_nmoscl_2_model:magic-lvs`
 
 - `sg13_moscap_n_w_mismatch`: schematic W 2 um, layout 1 um.
+- `sg13_moscap_n_m_mismatch`: `m=2` in the schematic, one capacitor in the layout.
 - `sg13_moscap_p_short_gb`: a Metal1 strap shorts the gate to the well.
 - `sg13_svaricap_nx_mismatch`: schematic `Nx=2`, layout one column.
 - `sg13_pnpMPA_w_mismatch`: schematic W 1.0 um, layout 0.7 um.
@@ -103,13 +104,12 @@ One PCell with its pins each, written by [../scripts/gen_ihp_device_cells.py](..
 - `sg13_diodevss_2kv_swap`: VDD and VSS swapped in the schematic.
 - `sg13_nmoscl_2_model`: `nmoscl_4` in the schematic, `nmoscl_2` in the layout.
 
-## The errors that KLayout LVS misses
+## The error that KLayout LVS misses
 
-`EXPECTED_FAILS` entries: `sg13_moscap_n_m_mismatch:magic-lvs`, `sg13_lv_nmos_tap_no_bondpad:magic-lvs`
+`EXPECTED_FAILS` entry: `sg13_lv_nmos_tap_no_bondpad:magic-lvs`
 
-`klayout-lvs` is in `KNOWN_FALSE_PASSES` for these cells, see [KNOWN_ISSUES.md](KNOWN_ISSUES.md). Magic does not know these devices either, and `magic-lvs` fails for that reason.
+`klayout-lvs` is in `KNOWN_FALSE_PASSES` for this cell, see [KNOWN_ISSUES.md](KNOWN_ISSUES.md). Magic does not know the bond pad either, and `magic-lvs` fails for that reason.
 
-- `sg13_moscap_n_m_mismatch`: `m=2` in the schematic, one capacitor in the layout.
 - `sg13_lv_nmos_tap_no_bondpad`: the layout of `sg13_lv_nmos_tap`, with a bond pad at the drain in the schematic.
 
 <!--

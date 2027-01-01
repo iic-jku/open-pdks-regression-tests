@@ -33,8 +33,7 @@ PEX_OPEN_PORTS ?= sg13_lv_nmos_tap_open_g:G sg13_diodevdd_2kv_open_pad:PAD
 #   EXPECTED_FAILS      the cell is broken on purpose, the step has to fail (EXPECTED_FAILS.md)
 #   KNOWN_FALSE_PASSES  the cell is broken on purpose, but a tool bug lets the step pass
 #                       (KNOWN_ISSUES.md)
-KNOWN_FAILS ?= sg13_npn13G2:magic-lvs sg13_npn13G2:magic-pex1 sg13_npn13G2:magic-pex2 sg13_npn13G2:magic-pex3 \
-	sg13_npn13G2l:magic-lvs sg13_npn13G2v:magic-lvs \
+KNOWN_FAILS ?= sg13_npn13G2:magic-lvs sg13_npn13G2l:magic-lvs sg13_npn13G2v:magic-lvs \
 	sg13_combined:magic-drc sg13_combined_wo_rfcmim:magic-drc \
 	sg13_combined_cmim_ontop:magic-drc sg13_combined_cmim_ontop_wo_rfcmim:magic-drc \
 	sg13_combined_cmim_ontop:klayout-lvs sg13_combined_cmim_ontop:klayout-pex1 sg13_combined_cmim_ontop:klayout-pex2 sg13_combined_cmim_ontop:klayout-pex3 \
@@ -46,7 +45,6 @@ KNOWN_FAILS ?= sg13_npn13G2:magic-lvs sg13_npn13G2:magic-pex1 sg13_npn13G2:magic
 	sg13_svaricap:magic-lvs sg13_svaricap_r90:magic-lvs sg13_diodevdd_2kv:magic-lvs \
 	sg13_diodevdd_4kv:magic-lvs sg13_diodevss_2kv:magic-lvs sg13_diodevss_4kv:magic-lvs \
 	sg13_nmoscl_2:magic-lvs sg13_nmoscl_4:magic-lvs sg13_inductor2:magic-lvs \
-	sg13_moscap_n_m2:klayout-lvs sg13_svaricap_r90:klayout-lvs \
 	sg13_nmoscl_2:gdscheck-drc sg13_nmoscl_4:gdscheck-drc sg13_nmoscl_2_model:gdscheck-drc
 EXPECTED_FAILS ?= sg13_dnwell_inv_nmosi_c:magic-drc sg13_dnwell_inv_nmosi_c:gdscheck-drc \
 	sg13_lv_nmos_tap_m1_a:klayout-drc sg13_lv_nmos_tap_m1_a:magic-drc sg13_lv_nmos_tap_m1_a:gdscheck-drc \
@@ -69,10 +67,11 @@ EXPECTED_FAILS ?= sg13_dnwell_inv_nmosi_c:magic-drc sg13_dnwell_inv_nmosi_c:gdsc
 	sg13_diodevdd_2kv_open_pad:klayout-lvs sg13_diodevdd_2kv_open_pad:magic-lvs \
 	sg13_diodevss_2kv_swap:klayout-lvs sg13_diodevss_2kv_swap:magic-lvs \
 	sg13_nmoscl_2_model:klayout-lvs sg13_nmoscl_2_model:magic-lvs \
-	sg13_moscap_n_m_mismatch:magic-lvs sg13_lv_nmos_tap_no_bondpad:magic-lvs sg13_inductor2_open:magic-lvs
+	sg13_moscap_n_m_mismatch:klayout-lvs sg13_moscap_n_m_mismatch:magic-lvs \
+	sg13_lv_nmos_tap_no_bondpad:magic-lvs sg13_inductor2_open:magic-lvs
 KNOWN_FALSE_PASSES ?= sg13_lv_nmos_tap_cnt_c_ptap:magic-drc \
 	sg13_ind_lvsres_swap:magic-lvs sg13_line_lvsres_swap:magic-lvs \
-	sg13_moscap_n_m_mismatch:klayout-lvs sg13_lv_nmos_tap_no_bondpad:klayout-lvs sg13_inductor2_open:klayout-lvs
+	sg13_lv_nmos_tap_no_bondpad:klayout-lvs sg13_inductor2_open:klayout-lvs
 
 include $(MAKEFILE_DIR)/../common.mk
 

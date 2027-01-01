@@ -346,12 +346,12 @@ Each cell has a matching layout (`layout/<cell>.gds`) and schematic (`schematic/
 - `sg13_cmomi` (PASS)
 - `sg13_cmomf` (PASS)
 - `sg13_moscap_n`, `sg13_moscap_p` (KNOWN FAIL: Magic + Netgen LVS, see [KNOWN_ISSUES.md](KNOWN_ISSUES.md)): the MOS capacitor PCells, 1 x 1 um
-- `sg13_moscap_n_m2` (KNOWN FAIL: KLayout LVS, Magic + Netgen LVS, see [KNOWN_ISSUES.md](KNOWN_ISSUES.md)): two capacitors in parallel, `m=2` in the schematic
-- `sg13_moscap_n_m_mismatch` (broken on purpose, EXPECTED FAIL: Magic + Netgen LVS, KNOWN FALSE PASS: KLayout LVS, see [EXPECTED_FAILS.md](EXPECTED_FAILS.md)): `m=2` in the schematic, one capacitor in the layout
+- `sg13_moscap_n_m2` (KNOWN FAIL: Magic + Netgen LVS, see [KNOWN_ISSUES.md](KNOWN_ISSUES.md)): two capacitors in parallel, `m=2` in the schematic
+- `sg13_moscap_n_m_mismatch` (broken on purpose, EXPECTED FAIL: KLayout LVS, Magic + Netgen LVS, see [EXPECTED_FAILS.md](EXPECTED_FAILS.md)): `m=2` in the schematic, one capacitor in the layout
 - `sg13_moscap_n_w_mismatch` (broken on purpose, EXPECTED FAIL: KLayout LVS, Magic + Netgen LVS, see [EXPECTED_FAILS.md](EXPECTED_FAILS.md)): schematic W 2 um, layout 1 um
 - `sg13_moscap_p_short_gb` (broken on purpose, EXPECTED FAIL: KLayout LVS, Magic + Netgen LVS, see [EXPECTED_FAILS.md](EXPECTED_FAILS.md)): gate and well shorted
 - `sg13_svaricap` (KNOWN FAIL: Magic + Netgen LVS, see [KNOWN_ISSUES.md](KNOWN_ISSUES.md)): the HV varactor PCell with one column
-- `sg13_svaricap_r90` (KNOWN FAIL: KLayout LVS, Magic + Netgen LVS, see [KNOWN_ISSUES.md](KNOWN_ISSUES.md)): the same layout, flat and rotated by 90 degrees
+- `sg13_svaricap_r90` (KNOWN FAIL: Magic + Netgen LVS, see [KNOWN_ISSUES.md](KNOWN_ISSUES.md)): the same layout, flat and rotated by 90 degrees
 - `sg13_svaricap_nx_mismatch` (broken on purpose, EXPECTED FAIL: KLayout LVS, Magic + Netgen LVS, see [EXPECTED_FAILS.md](EXPECTED_FAILS.md)): schematic `Nx=2`, layout one column
 
 Magic extracts both MOM capacitors as their models since Magic 8.3.720 with the procedures of IHP-GmbH/IHP-Open-PDK#1450 (iic-jku/IHP-Open-PDK `dev` `d2852bac` or later). The flat `magic-lvs` and `magic-pex` keep the KLayout PCell with `sak-lvs.sh` and `sak-pex.sh` of iic-jku/IIC-OSIC-TOOLS#586.

@@ -2,7 +2,7 @@
 
 Every entry of `KNOWN_FAILS` and `KNOWN_FALSE_PASSES` in the [Makefile](Makefile) has a section here. Remove both once the tool is fixed: the regression then reports the step as `UNEXPECTED PASS` (a known fail that passes) or `UNEXPECTED FAIL` (a known false pass that catches the error now) and fails.
 
-KLayout DRC and gdscheck DRC pass on every cell that is not broken on purpose, except gdscheck DRC on the ESD clamps, and so do KLayout LVS and kpex, except KLayout LVS on `sg13_dnwell_stack_hier`, `sg13_svaricap_r90` and `sg13_moscap_n_m2` and both on `sg13_combined_cmim_ontop`, where the MOM capacitors sit under the Metal5 plate of the MIM capacitor. Every other `KNOWN_FAILS` entry is an issue of Magic or of a Magic flow. Of the `KNOWN_FALSE_PASSES` entries one is a Magic issue, two are one issue of the Magic + Netgen LVS flow and three are checks that KLayout LVS does not make.
+KLayout DRC and gdscheck DRC pass on every cell that is not broken on purpose, except gdscheck DRC on the ESD clamps, and so do KLayout LVS and kpex, except KLayout LVS on `sg13_dnwell_stack_hier` and both on `sg13_combined_cmim_ontop`, where the MOM capacitors sit under the Metal5 plate of the MIM capacitor. Every other `KNOWN_FAILS` entry is an issue of Magic or of a Magic flow. Of the `KNOWN_FALSE_PASSES` entries one is a Magic issue, two are one issue of the Magic + Netgen LVS flow and two are checks that KLayout LVS does not make.
 
 ## KLayout LVS counts the Metal5 pin of a MIM capacitor as a port of a MOM capacitor under its plate
 
@@ -50,18 +50,10 @@ No list entry. `klayout-drc` runs at `DRC_LEVEL=macro`, which leaves out the IHP
 
 `KNOWN_FAILS` entries: `sg13_npn13G2:magic-lvs`, `sg13_npn13G2l:magic-lvs`, `sg13_npn13G2v:magic-lvs`
 
-- **`sg13_npn13G2`.** Magic extracts `X0 C B a_n7_n90# S npn13g2 we=70n le=0.9u` with the emitter left on an internal node instead of pin E (IHP-Open-PDK#994, #1221, #1278), so Netgen ends with `Top level cell failed pin matching.` Netgen also reports `Property le in circuit1 has no matching property in circuit2` and the same for `we`, because Xschem with `lvs_netlist 0` writes `XQ1 C B E S npn13G2 Nx=1 mm_ok=1` while Magic extracts `we` and `le`.
+- **`sg13_npn13G2`.** Connectivity matches (`Final result: Circuits match uniquely.`) since iic-jku/IHP-Open-PDK#102 (IHP-Open-PDK#1469), which connects the emitter to pin E instead of an internal node (IHP-Open-PDK#994). Netgen still reports `Property le in circuit1 has no matching property in circuit2` and the same for `we`, because Xschem with `lvs_netlist 0` writes `XQ1 C B E S npn13G2 Nx=1 mm_ok=1` while Magic extracts `we=70n` and `le=0.9u`.
 - **`sg13_npn13G2l` and `sg13_npn13G2v`.** Connectivity matches (`Final result: Circuits match uniquely.`), and Netgen fails on property errors: Magic extracts `we` and `le` (`we=70n le=1u` and `we=0.12u le=1u`), while the Xschem SPICE netlists write `El=1.0` (`XQ1 C B E S npn13G2l Nx=1 El=1.0 mm_ok=1`), so Netgen reports `le` and `we` missing in circuit2 and `El` missing in circuit1. Before iic-jku/IHP-Open-PDK `00c40379` (merge of IHP-Open-PDK#1384 for IHP-Open-PDK#1326), `libs.tech/netgen/ihp-sg13g2_setup.tcl` listed `npn13g2v` in lowercase with a case-sensitive `lsearch`, so Netgen also reported `Property Nx in circuit2 has no matching property in circuit1` on `sg13_npn13G2v`.
 
 KLayout LVS reads the CDL `lvs_format` (`le` and `we`) and passes all three NPN cells. `sg13_pnpMPA` passes both LVS flows.
-
-Upstream: [iic-jku/IHP-Open-PDK#68](https://github.com/iic-jku/IHP-Open-PDK/issues/68)
-
-## Magic PEX cuts the emitter of `npn13G2` off from its pin
-
-`KNOWN_FAILS` entries: `sg13_npn13G2:magic-pex1`, `sg13_npn13G2:magic-pex2`, `sg13_npn13G2:magic-pex3`
-
-The emitter stays on an internal node as in the LVS extraction above: all three netlists have `X0 C B a_n7_n90# S npn13g2`, and only capacitors reach port E. In a simulation the emitter would float. `scripts/check_pex_ports.py` fails the step with `port 'E' of subcircuit 'sg13_npn13G2_pex' reaches no device, and nothing drives node 'a_n7_n90#' of X0`. `sg13_npn13G2l` and `sg13_npn13G2v` keep the emitter on E and pass, and the kpex 2.5D engine (`klayout-pex`) passes all three NPN cells.
 
 Upstream: [iic-jku/IHP-Open-PDK#68](https://github.com/iic-jku/IHP-Open-PDK/issues/68)
 
@@ -80,24 +72,6 @@ KLayout LVS extracts all of these devices. Magic extracts something else, so Net
 The Magic PEX steps pass on these cells, since they only check that every port reaches something, but the netlists hold the same devices: no ESD diode, no inductor and a transistor for a MOS capacitor.
 
 Upstream: [iic-jku/IHP-Open-PDK#68](https://github.com/iic-jku/IHP-Open-PDK/issues/68)
-
-## KLayout LVS confuses the terminals of a rotated flat varactor
-
-`KNOWN_FAILS` entry: `sg13_svaricap_r90:klayout-lvs`
-
-The extractor of the KLayout LVS deck sorts the gates of the `SVaricap` by their position in the layout and not by the device. In a flat layout that is rotated by 90 or 180 degrees or mirrored at one of two axes, G1 and G2 change places. `sg13_svaricap_r90` is the right cell `sg13_svaricap`, flattened and rotated by 90 degrees, and KLayout reports `Netlists don't match`. The same rotation of the instance of the PCell in a hierarchical layout matches.
-
-Upstream: [iic-jku/IHP-Open-PDK#100](https://github.com/iic-jku/IHP-Open-PDK/issues/100) (finding 3), corrected by [IHP-GmbH/IHP-Open-PDK#1472](https://github.com/IHP-GmbH/IHP-Open-PDK/pull/1472), which is not merged yet
-
-## KLayout LVS does not compare `m` of the MOS capacitors
-
-`KNOWN_FAILS` entry: `sg13_moscap_n_m2:klayout-lvs`
-
-`KNOWN_FALSE_PASSES` entry: `sg13_moscap_n_m_mismatch:klayout-lvs`
-
-The parameter `m` of `sg13_moscap_n` and `sg13_moscap_p` is lost on the way to the comparison. Two capacitors in parallel do not match the schematic with `m=2` that they belong to (`sg13_moscap_n_m2`), and one capacitor matches the same schematic (`sg13_moscap_n_m_mismatch`), so half of the capacitance can be missing without an error. The varactor has the same problem.
-
-Upstream: [iic-jku/IHP-Open-PDK#100](https://github.com/iic-jku/IHP-Open-PDK/issues/100) (finding 2), corrected by [IHP-GmbH/IHP-Open-PDK#1475](https://github.com/IHP-GmbH/IHP-Open-PDK/pull/1475), which is not merged yet
 
 ## KLayout LVS does not notice a missing bond pad
 

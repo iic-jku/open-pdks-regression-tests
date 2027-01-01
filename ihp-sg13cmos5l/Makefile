@@ -38,7 +38,6 @@ KNOWN_FAILS ?= sg13_combined_sealring:magic-drc \
 	sg13_svaricap:magic-lvs sg13_svaricap_r90:magic-lvs sg13_diodevdd_2kv:magic-lvs \
 	sg13_diodevdd_4kv:magic-lvs sg13_diodevss_2kv:magic-lvs sg13_diodevss_4kv:magic-lvs \
 	sg13_nmoscl_2:magic-lvs sg13_nmoscl_4:magic-lvs \
-	sg13_moscap_n_m2:klayout-lvs sg13_svaricap_r90:klayout-lvs \
 	sg13_nmoscl_2:gdscheck-drc sg13_nmoscl_4:gdscheck-drc sg13_nmoscl_2_model:gdscheck-drc
 EXPECTED_FAILS ?= sg13_lv_nmos_tap_m1_a:klayout-drc sg13_lv_nmos_tap_m1_a:magic-drc sg13_lv_nmos_tap_m1_a:gdscheck-drc \
 	sg13_lv_nmos_tap_m1_b:klayout-drc sg13_lv_nmos_tap_m1_b:magic-drc sg13_lv_nmos_tap_m1_b:gdscheck-drc \
@@ -60,10 +59,11 @@ EXPECTED_FAILS ?= sg13_lv_nmos_tap_m1_a:klayout-drc sg13_lv_nmos_tap_m1_a:magic-
 	sg13_diodevdd_2kv_open_pad:klayout-lvs sg13_diodevdd_2kv_open_pad:magic-lvs \
 	sg13_diodevss_2kv_swap:klayout-lvs sg13_diodevss_2kv_swap:magic-lvs \
 	sg13_nmoscl_2_model:klayout-lvs sg13_nmoscl_2_model:magic-lvs \
-	sg13_moscap_n_m_mismatch:magic-lvs sg13_lv_nmos_tap_no_bondpad:magic-lvs
+	sg13_moscap_n_m_mismatch:klayout-lvs sg13_moscap_n_m_mismatch:magic-lvs \
+	sg13_lv_nmos_tap_no_bondpad:magic-lvs
 KNOWN_FALSE_PASSES ?= sg13_lv_nmos_tap_cnt_c_ptap:magic-drc \
 	sg13_ind_lvsres_swap:magic-lvs sg13_line_lvsres_swap:magic-lvs \
-	sg13_moscap_n_m_mismatch:klayout-lvs sg13_lv_nmos_tap_no_bondpad:klayout-lvs
+	sg13_lv_nmos_tap_no_bondpad:klayout-lvs
 
 include $(MAKEFILE_DIR)/../common.mk
 
