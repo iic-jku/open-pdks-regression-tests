@@ -184,7 +184,7 @@ The four regression workflows share the job in [`regression-common.yml`](.github
 ```text
 📁 open-pdks-regression-tests/
 ├─ common.mk                   # every target, included by the Makefile of each PDK folder
-├─ 📁 scripts/                 # PEX port and mode checks, FasterCap reference helper, bench report generator and copy check, metal resistor cell generator
+├─ 📁 scripts/                 # PEX port and mode checks, FasterCap reference helper, bench report generator and copy check, generators of the metal resistor cells and the IHP device cells
 ├─ 📁 ihp-sg13g2/              # one folder per PDK, all four with the same structure
 │  ├─ Makefile                 # REQUIRED_PDK, KNOWN_FAILS, EXPECTED_FAILS, KNOWN_FALSE_PASSES
 │  ├─ README.md                # targets, regression rules, status of every cell
