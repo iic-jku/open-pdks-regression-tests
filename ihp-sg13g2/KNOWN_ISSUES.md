@@ -50,17 +50,9 @@ No list entry. `klayout-drc` runs at `DRC_LEVEL=macro`, which leaves out the IHP
 
 `KNOWN_FAILS` entries: `sg13_npn13G2:magic-lvs`, `sg13_npn13G2l:magic-lvs`, `sg13_npn13G2v:magic-lvs`
 
-- **`sg13_npn13G2`.** Magic extracts `X0 C B a_n7_n90# S npn13g2 we=70n le=0.9u` with the emitter left on an internal node instead of pin E (IHP-Open-PDK#994, #1221, #1278), so Netgen ends with `Top level cell failed pin matching.` Netgen also reports `Property le in circuit1 has no matching property in circuit2` and the same for `we`, because Xschem with `lvs_netlist 0` writes `XQ1 C B E S npn13G2 Nx=1 mm_ok=1` while Magic extracts `we` and `le`.
+- **`sg13_npn13G2`.** Connectivity matches (`Final result: Circuits match uniquely.`) since iic-jku/IHP-Open-PDK#102 (IHP-Open-PDK#1469), which connects the emitter to pin E instead of an internal node (IHP-Open-PDK#994). Netgen still reports `Property le in circuit1 has no matching property in circuit2` and the same for `we`, because Xschem with `lvs_netlist 0` writes `XQ1 C B E S npn13G2 Nx=1 mm_ok=1` while Magic extracts `we=70n` and `le=0.9u`.
 - **`sg13_npn13G2l` and `sg13_npn13G2v`.** Connectivity matches (`Final result: Circuits match uniquely.`), and Netgen fails on property errors: Magic extracts `we` and `le` (`we=70n le=1u` and `we=0.12u le=1u`), while the Xschem SPICE netlists write `El=1.0` (`XQ1 C B E S npn13G2l Nx=1 El=1.0 mm_ok=1`), so Netgen reports `le` and `we` missing in circuit2 and `El` missing in circuit1. Before iic-jku/IHP-Open-PDK `00c40379` (merge of IHP-Open-PDK#1384 for IHP-Open-PDK#1326), `libs.tech/netgen/ihp-sg13g2_setup.tcl` listed `npn13g2v` in lowercase with a case-sensitive `lsearch`, so Netgen also reported `Property Nx in circuit2 has no matching property in circuit1` on `sg13_npn13G2v`.
 
 KLayout LVS reads the CDL `lvs_format` (`le` and `we`) and passes all three NPN cells. `sg13_pnpMPA` passes both LVS flows.
-
-Upstream: [iic-jku/IHP-Open-PDK#68](https://github.com/iic-jku/IHP-Open-PDK/issues/68)
-
-## Magic PEX cuts the emitter of `npn13G2` off from its pin
-
-`KNOWN_FAILS` entries: `sg13_npn13G2:magic-pex1`, `sg13_npn13G2:magic-pex2`, `sg13_npn13G2:magic-pex3`
-
-The emitter stays on an internal node as in the LVS extraction above: all three netlists have `X0 C B a_n7_n90# S npn13g2`, and only capacitors reach port E. In a simulation the emitter would float. `scripts/check_pex_ports.py` fails the step with `port 'E' of subcircuit 'sg13_npn13G2_pex' reaches no device, and nothing drives node 'a_n7_n90#' of X0`. `sg13_npn13G2l` and `sg13_npn13G2v` keep the emitter on E and pass, and the kpex 2.5D engine (`klayout-pex`) passes all three NPN cells.
 
 Upstream: [iic-jku/IHP-Open-PDK#68](https://github.com/iic-jku/IHP-Open-PDK/issues/68)
