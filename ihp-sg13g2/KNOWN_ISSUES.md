@@ -2,7 +2,7 @@
 
 Every entry of `KNOWN_FAILS` and `KNOWN_FALSE_PASSES` in the [Makefile](Makefile) has a section here. Remove both once the tool is fixed: the regression then reports the step as `UNEXPECTED PASS` (a known fail that passes) or `UNEXPECTED FAIL` (a known false pass that catches the error now) and fails.
 
-KLayout DRC and gdscheck DRC pass on every cell that is not broken on purpose, and so do KLayout LVS and kpex, except KLayout LVS on `sg13_dnwell_stack_hier` and both on `sg13_combined_cmim_ontop`, where the MOM capacitors sit under the Metal5 plate of the MIM capacitor. Every other `KNOWN_FAILS` entry is an issue of Magic or of a Magic flow. Of the `KNOWN_FALSE_PASSES` entries one is a Magic issue and two are one issue of the Magic + Netgen LVS flow.
+KLayout DRC and gdscheck DRC pass on every cell that is not broken on purpose, except gdscheck DRC on the ESD clamps, and so do KLayout LVS and kpex, except KLayout LVS on `sg13_dnwell_stack_hier`, `sg13_svaricap_r90` and `sg13_moscap_n_m2` and both on `sg13_combined_cmim_ontop`, where the MOM capacitors sit under the Metal5 plate of the MIM capacitor. Every other `KNOWN_FAILS` entry is an issue of Magic or of a Magic flow. Of the `KNOWN_FALSE_PASSES` entries one is a Magic issue, two are one issue of the Magic + Netgen LVS flow and three are checks that KLayout LVS does not make.
 
 ## KLayout LVS counts the Metal5 pin of a MIM capacitor as a port of a MOM capacitor under its plate
 
@@ -64,3 +64,61 @@ Upstream: [iic-jku/IHP-Open-PDK#68](https://github.com/iic-jku/IHP-Open-PDK/issu
 The emitter stays on an internal node as in the LVS extraction above: all three netlists have `X0 C B a_n7_n90# S npn13g2`, and only capacitors reach port E. In a simulation the emitter would float. `scripts/check_pex_ports.py` fails the step with `port 'E' of subcircuit 'sg13_npn13G2_pex' reaches no device, and nothing drives node 'a_n7_n90#' of X0`. `sg13_npn13G2l` and `sg13_npn13G2v` keep the emitter on E and pass, and the kpex 2.5D engine (`klayout-pex`) passes all three NPN cells.
 
 Upstream: [iic-jku/IHP-Open-PDK#68](https://github.com/iic-jku/IHP-Open-PDK/issues/68)
+
+## Magic + Netgen LVS does not know the MOS capacitors, the varactor, the ESD devices and the inductor
+
+`KNOWN_FAILS` entries: `sg13_moscap_n:magic-lvs`, `sg13_moscap_p:magic-lvs`, `sg13_moscap_n_m2:magic-lvs`, `sg13_svaricap:magic-lvs`, `sg13_svaricap_r90:magic-lvs`, `sg13_diodevdd_2kv:magic-lvs`, `sg13_diodevdd_4kv:magic-lvs`, `sg13_diodevss_2kv:magic-lvs`, `sg13_diodevss_4kv:magic-lvs`, `sg13_nmoscl_2:magic-lvs`, `sg13_nmoscl_4:magic-lvs`, `sg13_inductor2:magic-lvs`
+
+KLayout LVS extracts all of these devices. Magic extracts something else, so Netgen has no match for the device of the schematic:
+
+- **`sg13_moscap_n`, `sg13_moscap_p`, `sg13_moscap_n_m2`.** A `sg13_lv_nmos` or `sg13_lv_pmos` with source, drain and bulk on one net.
+- **`sg13_svaricap`, `sg13_svaricap_r90`.** Two lines `N0 G1 W sg13_hv_svaricap l=0.3u w=3.915u` and `N1 G2 W ...`, one per gate, instead of one device with four terminals. Netgen reads no device from them and ends with `has no elements and/or nodes.  Not checked.`
+- **`sg13_diodevdd_*`, `sg13_diodevss_*`.** An empty subcircuit.
+- **`sg13_nmoscl_2`, `sg13_nmoscl_4`.** The fingers as single `sg13_hv_nmos` transistors, 0.36 um long.
+- **`sg13_inductor2`.** An empty subcircuit, in which the metal of the coil shorts LA and LB.
+
+The Magic PEX steps pass on these cells, since they only check that every port reaches something, but the netlists hold the same devices: no ESD diode, no inductor and a transistor for a MOS capacitor.
+
+Upstream: [iic-jku/IHP-Open-PDK#68](https://github.com/iic-jku/IHP-Open-PDK/issues/68)
+
+## KLayout LVS confuses the terminals of a rotated flat varactor
+
+`KNOWN_FAILS` entry: `sg13_svaricap_r90:klayout-lvs`
+
+The extractor of the KLayout LVS deck sorts the gates of the `SVaricap` by their position in the layout and not by the device. In a flat layout that is rotated by 90 or 180 degrees or mirrored at one of two axes, G1 and G2 change places. `sg13_svaricap_r90` is the right cell `sg13_svaricap`, flattened and rotated by 90 degrees, and KLayout reports `Netlists don't match`. The same rotation of the instance of the PCell in a hierarchical layout matches.
+
+Upstream: [iic-jku/IHP-Open-PDK#100](https://github.com/iic-jku/IHP-Open-PDK/issues/100) (finding 3), corrected by [IHP-GmbH/IHP-Open-PDK#1472](https://github.com/IHP-GmbH/IHP-Open-PDK/pull/1472), which is not merged yet
+
+## KLayout LVS does not compare `m` of the MOS capacitors
+
+`KNOWN_FAILS` entry: `sg13_moscap_n_m2:klayout-lvs`
+
+`KNOWN_FALSE_PASSES` entry: `sg13_moscap_n_m_mismatch:klayout-lvs`
+
+The parameter `m` of `sg13_moscap_n` and `sg13_moscap_p` is lost on the way to the comparison. Two capacitors in parallel do not match the schematic with `m=2` that they belong to (`sg13_moscap_n_m2`), and one capacitor matches the same schematic (`sg13_moscap_n_m_mismatch`), so half of the capacitance can be missing without an error. The varactor has the same problem.
+
+Upstream: [iic-jku/IHP-Open-PDK#100](https://github.com/iic-jku/IHP-Open-PDK/issues/100) (finding 2), corrected by [IHP-GmbH/IHP-Open-PDK#1475](https://github.com/IHP-GmbH/IHP-Open-PDK/pull/1475), which is not merged yet
+
+## KLayout LVS does not notice a missing bond pad
+
+`KNOWN_FALSE_PASSES` entry: `sg13_lv_nmos_tap_no_bondpad:klayout-lvs`
+
+The symbol `bondpad` writes a line into the LVS netlist (`XX1 D bondpad`), but the KLayout LVS deck extracts no bond pad. The comparison drops the one of the schematic without an error, and a layout without the pad matches.
+
+Upstream: [iic-jku/IHP-Open-PDK#100](https://github.com/iic-jku/IHP-Open-PDK/issues/100) (finding 11)
+
+## KLayout LVS does not notice an open coil
+
+`KNOWN_FALSE_PASSES` entry: `sg13_inductor2_open:klayout-lvs`
+
+The deck recognises an inductor by its marker and the metal inside it (`ind_core_ = ind_wind.join(ind_cross)` in `rule_decks/ind_derivations.lvs`) and measures the turns on the shapes. TopVia2 is not part of that, so the coil of `sg13_inductor2_open`, in which all 16 vias between the windings in TopMetal2 and the crossing in TopMetal1 are missing, is extracted like the intact one (`nr_r=2`). It conducts no DC current, and LVS matches.
+
+Upstream: [iic-jku/IHP-Open-PDK#100](https://github.com/iic-jku/IHP-Open-PDK/issues/100) (finding 10)
+
+## gdscheck and KLayout do not agree on the channel length of the ESD clamps
+
+`KNOWN_FAILS` entries: `sg13_nmoscl_2:gdscheck-drc`, `sg13_nmoscl_4:gdscheck-drc`, `sg13_nmoscl_2_model:gdscheck-drc`
+
+The transistors of `nmoscl_2` and `nmoscl_4` are 0.36 um long. gdscheck checks them against the 0.45 um of a 3.3 V NFET and reports Gat.a3 (24 and 48 markers). The KLayout deck has the same rule and leaves the clamps out (`ext_outside(nmoscl...)` in `rule_decks/sg13g2_maximal.drc`). The layout rules (Rev. 0.4, sections 6.8.1 and 6.8.2) say that Gat.a3 does not apply to the clamps, but there Gat.a3 is the rule for the PFET, and the 0.45 um of the NFET are Gat.a2. So the decks disagree, and it is not clear what the rule is meant to say about the clamps. The entries expect the PCell of the PDK to be right.
+
+Upstream: [iic-jku/IHP-Open-PDK#101](https://github.com/iic-jku/IHP-Open-PDK/issues/101) (finding 41)
