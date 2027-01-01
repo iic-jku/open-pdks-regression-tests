@@ -320,6 +320,7 @@ Each cell has a matching layout (`layout/<cell>.gds`) and schematic (`schematic/
 - `sg13_lv_nmos_tap_short_ds` (broken on purpose, EXPECTED FAIL: KLayout LVS, Magic + Netgen LVS, see [EXPECTED_FAILS.md](EXPECTED_FAILS.md)): drain and source shorted
 - `sg13_lv_nmos_tap_open_g` (broken on purpose, EXPECTED FAIL: KLayout LVS, Magic + Netgen LVS, see [EXPECTED_FAILS.md](EXPECTED_FAILS.md)): gate not connected to its pin
 - `sg13_lv_nmos_tap_w_mismatch` (broken on purpose, EXPECTED FAIL: KLayout LVS, Magic + Netgen LVS, see [EXPECTED_FAILS.md](EXPECTED_FAILS.md)): schematic W 0.30 um, layout 0.15 um
+- `sg13_lv_nmos_tap_no_bondpad` (broken on purpose, EXPECTED FAIL: Magic + Netgen LVS, KNOWN FALSE PASS: KLayout LVS, see [EXPECTED_FAILS.md](EXPECTED_FAILS.md)): a bond pad at the drain in the schematic, none in the layout
 - `sg13_lv_pmos_tap` (PASS)
 - `sg13_lv_nmos_ring_dev` (PASS)
 - `sg13_lv_nmos_ring_pcell` (PASS)
@@ -344,6 +345,14 @@ Each cell has a matching layout (`layout/<cell>.gds`) and schematic (`schematic/
 
 - `sg13_cmomi` (PASS)
 - `sg13_cmomf` (PASS)
+- `sg13_moscap_n`, `sg13_moscap_p` (KNOWN FAIL: Magic + Netgen LVS, see [KNOWN_ISSUES.md](KNOWN_ISSUES.md)): the MOS capacitor PCells, 1 x 1 um
+- `sg13_moscap_n_m2` (KNOWN FAIL: KLayout LVS, Magic + Netgen LVS, see [KNOWN_ISSUES.md](KNOWN_ISSUES.md)): two capacitors in parallel, `m=2` in the schematic
+- `sg13_moscap_n_m_mismatch` (broken on purpose, EXPECTED FAIL: Magic + Netgen LVS, KNOWN FALSE PASS: KLayout LVS, see [EXPECTED_FAILS.md](EXPECTED_FAILS.md)): `m=2` in the schematic, one capacitor in the layout
+- `sg13_moscap_n_w_mismatch` (broken on purpose, EXPECTED FAIL: KLayout LVS, Magic + Netgen LVS, see [EXPECTED_FAILS.md](EXPECTED_FAILS.md)): schematic W 2 um, layout 1 um
+- `sg13_moscap_p_short_gb` (broken on purpose, EXPECTED FAIL: KLayout LVS, Magic + Netgen LVS, see [EXPECTED_FAILS.md](EXPECTED_FAILS.md)): gate and well shorted
+- `sg13_svaricap` (KNOWN FAIL: Magic + Netgen LVS, see [KNOWN_ISSUES.md](KNOWN_ISSUES.md)): the HV varactor PCell with one column
+- `sg13_svaricap_r90` (KNOWN FAIL: KLayout LVS, Magic + Netgen LVS, see [KNOWN_ISSUES.md](KNOWN_ISSUES.md)): the same layout, flat and rotated by 90 degrees
+- `sg13_svaricap_nx_mismatch` (broken on purpose, EXPECTED FAIL: KLayout LVS, Magic + Netgen LVS, see [EXPECTED_FAILS.md](EXPECTED_FAILS.md)): schematic `Nx=2`, layout one column
 
 Magic extracts both MOM capacitors as their models since Magic 8.3.720 with the procedures of IHP-GmbH/IHP-Open-PDK#1450 (iic-jku/IHP-Open-PDK `dev` `d2852bac` or later). The flat `magic-lvs` and `magic-pex` keep the KLayout PCell with `sak-lvs.sh` and `sak-pex.sh` of iic-jku/IIC-OSIC-TOOLS#586.
 
@@ -365,10 +374,21 @@ These cells need the `lvsres` PCell and the symbol `sg13cmos5l_pr/lvsres.sym` of
 - `sg13_line_lvsres` (PASS) - straight TopMetal1 line, a 4 um `lvsres` on the LA half and a 3 um one on the LB half
 - `sg13_line_lvsres_swap` (broken on purpose, EXPECTED FAIL: KLayout LVS, KNOWN FALSE PASS: Magic + Netgen LVS, see [EXPECTED_FAILS.md](EXPECTED_FAILS.md)) - LA and LB labels swapped
 
-**Diodes & antennas**
+**Diodes, antennas & ESD devices**
 
 - `sg13_dantenna` (PASS)
 - `sg13_dpantenna` (PASS)
+- `sg13_diodevdd_2kv`, `sg13_diodevdd_4kv`, `sg13_diodevss_2kv`, `sg13_diodevss_4kv` (KNOWN FAIL: Magic + Netgen LVS, see [KNOWN_ISSUES.md](KNOWN_ISSUES.md)): the ESD diodes
+- `sg13_diodevdd_2kv_model` (broken on purpose, EXPECTED FAIL: KLayout LVS, Magic + Netgen LVS, see [EXPECTED_FAILS.md](EXPECTED_FAILS.md)): `diodevdd_4kv` in the schematic
+- `sg13_diodevdd_2kv_open_pad` (broken on purpose, EXPECTED FAIL: KLayout LVS, Magic + Netgen LVS, see [EXPECTED_FAILS.md](EXPECTED_FAILS.md)): PAD not connected
+- `sg13_diodevss_2kv_swap` (broken on purpose, EXPECTED FAIL: KLayout LVS, Magic + Netgen LVS, see [EXPECTED_FAILS.md](EXPECTED_FAILS.md)): VDD and VSS swapped
+- `sg13_nmoscl_2`, `sg13_nmoscl_4` (KNOWN FAIL: Magic + Netgen LVS, gdscheck DRC, see [KNOWN_ISSUES.md](KNOWN_ISSUES.md)): the ESD clamps
+- `sg13_nmoscl_2_model` (broken on purpose, EXPECTED FAIL: KLayout LVS, Magic + Netgen LVS, see [EXPECTED_FAILS.md](EXPECTED_FAILS.md), KNOWN FAIL: gdscheck DRC, see [KNOWN_ISSUES.md](KNOWN_ISSUES.md)): `nmoscl_4` in the schematic
+
+**Bipolar transistors**
+
+- `sg13_pnpMPA` (PASS): default `pnpMPA` PCell (`w=0.7u`, `l=2.0u`, `m=1`)
+- `sg13_pnpMPA_w_mismatch` (broken on purpose, EXPECTED FAIL: KLayout LVS, Magic + Netgen LVS, see [EXPECTED_FAILS.md](EXPECTED_FAILS.md)): schematic W 1.0 um, layout 0.7 um
 
 **Combined test cells**
 
