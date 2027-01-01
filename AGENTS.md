@@ -17,7 +17,7 @@ The tests check the tools and the PDK decks, not a design. The cells under `<pdk
 | Path | Contents |
 | --- | --- |
 | `common.mk` | Every target (DRC, LVS, PEX, regression, clean), included by the `Makefile` of each PDK folder and of each `pex_bench/` |
-| `scripts/` | `check_pex_ports.py` (run after every extraction) and `check_pex_modes.py` (after every full-RC extraction), `make_fastercap_expected.sh` (FasterCap references of the benches), `make_pex_report.py` (the bench reports and their overview), `check_bench_copies.sh` (the bench scripts every bench carries as its own copy are identical), `gen_lvsres_cells.py` (the metal resistor cells `*_lvsres` and `*_mres` of all four PDKs) |
+| `scripts/` | `check_pex_ports.py` (run after every extraction) and `check_pex_modes.py` (after every full-RC extraction), `make_fastercap_expected.sh` (FasterCap references of the benches), `make_pex_report.py` (the bench reports and their overview), `check_bench_copies.sh` (the bench scripts every bench carries as its own copy are identical), `gen_lvsres_cells.py` (the metal resistor cells `*_lvsres` and `*_mres` of all four PDKs), `gen_ihp_device_cells.py` (the cells of both IHP PDKs with one PCell: MOS capacitors, varactor, ESD devices, `pnpMPA`, inductor) |
 | `<pdk>/Makefile` | `REQUIRED_PDK`, the default `CELL`, the lists `KNOWN_FAILS`, `EXPECTED_FAILS`, `KNOWN_FALSE_PASSES`, `KPEX_UNMAPPED_CELLS`, `PEX_OPEN_PORTS`, and the `pex-bench`, `pex-bench-defects` and `clean-all` targets that forward to `pex_bench/` |
 | `<pdk>/README.md` | Every target, the regression rules, and the status of every cell ("Supported Cells") |
 | `<pdk>/KNOWN_ISSUES.md`, `<pdk>/EXPECTED_FAILS.md`, `<pdk>/FINDINGS.md` | Why each list entry is there, what is broken in each cell broken on purpose, PDK pitfalls |
@@ -48,6 +48,7 @@ The tests check the tools and the PDK decks, not a design. The cells under `<pdk
 ## Layouts
 
 - The metal resistor cells (`*_lvsres`, `*_mres`) in `<pdk>/layout/` are written by `scripts/gen_lvsres_cells.py`. Change the generator, rerun it (its header has the command), and check that the cells you did not mean to change stay byte-identical. Never edit those GDS by hand.
+- The same holds for the device cells of both IHP PDKs (`sg13_moscap_*`, `sg13_svaricap*`, `sg13_diodev*`, `sg13_nmoscl_*`, `sg13_inductor2*`, `sg13_pnpMPA*`, `sg13_lv_nmos_tap_no_bondpad`), written by `scripts/gen_ihp_device_cells.py`. Only `sg13_pnpMPA` of `ihp-sg13g2` is drawn by hand.
 
 ## Schematics
 
